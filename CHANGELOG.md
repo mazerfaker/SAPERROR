@@ -1,4 +1,7 @@
 # Changelog
+## 1.1.0 — Live Environment V2.5 candidate
+Native PSD-layer compositor, physical cold start, analog meters, five-segment device, synchronized lamp, five-second status pulse, real game-state binding and exact CRT hit mapping. Existing BIOS/gameplay/audio controls/analytics/saves retained. Pending binary asset upload and full CI. No public release.
+
 ## 1.0.1 — Stability Hotfix (private use)
 Keep a bounded RAM-only buffer of up to four cumulative final analytics summaries across mode/difficulty switches, including in-flight transitions; erase it on revocation. Native window close saves the current session before exit. Preserve game balance, audio, art and consent model. Update game/installer version, keep repository visibility unchanged. Owner requested final archive delivery before switching to private; CI package retention is one day, no GitHub Release. CI pending; no public release.
 

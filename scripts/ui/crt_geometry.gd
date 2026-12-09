@@ -1,19 +1,22 @@
 extends RefCounted
-# The original approved CRT contour is mapped onto the corresponding 1920x1080 composition.
-const LEGACY_CANVAS := Vector2(1672, 941)
-const CANVAS := Vector2(1920, 1080)
-const ART_SCALE := CANVAS / LEGACY_CANVAS
-const LEGACY_SCREEN := Rect2(475, 119, 713, 481)
-# Pixel-aligned endpoints avoid Control snapping differences on the new canvas.
-const SCREEN := Rect2(545, 137, 819, 552)
-const RASTER := Vector2i(1426, 962)
-const GAME_GRID_AREA := Vector2(648, 608)
-const GAME_GRID_CENTER := Vector2(713, 484)
+# Exact uniform transform and CRT rectangle from approved V2.5 config.json.
+const LEGACY_CANVAS := Vector2(1672,941)
+const CANVAS := Vector2(1920,1080)
+const SCENE_SCALE: float=1.1483253588516746
+const SCENE_OFFSET := Vector2(0,-0.2870813397129268)
+const ART_SCALE := Vector2.ONE*SCENE_SCALE
+const LEGACY_SCREEN := Rect2(472,115,713,484)
+const SCREEN := Rect2(542.0095693779904,131.77033492822966,818.755980861244,555.7894736842105)
+const RASTER := Vector2i(1426,962)
+const GAME_GRID_AREA := Vector2(648,608)
+const GAME_GRID_CENTER := Vector2(713,484)
 const GAME_CELL_GAP := 4
-const CONTOUR := [Vector2(514,125),Vector2(624,119),Vector2(1000,120),Vector2(1144,130),Vector2(1168,145),Vector2(1181,178),Vector2(1186,233),Vector2(1187,470),Vector2(1181,548),Vector2(1167,578),Vector2(1142,592),Vector2(1044,599),Vector2(630,599),Vector2(522,592),Vector2(494,580),Vector2(483,555),Vector2(478,510),Vector2(475,400),Vector2(476,250),Vector2(483,178),Vector2(495,145)]
+# 21 vertices fitted to the alpha contour of the supplied Layer-33 CRT PNG.
+# Coordinates local to its native 713x484 rectangle; no artwork altered.
+const CONTOUR := [Vector2(690,34),Vector2(705,127),Vector2(712,265),Vector2(705,440),Vector2(698,461),Vector2(689,470),Vector2(678,474),Vector2(443,483),Vector2(141,482),Vector2(44,478),Vector2(19,463),Vector2(7,395),Vector2(1,257),Vector2(4,133),Vector2(12,59),Vector2(24,29),Vector2(34,18),Vector2(45,13),Vector2(362,0),Vector2(650,14),Vector2(672,18)]
 static func mask_points() -> PackedVector2Array:
 	var points := PackedVector2Array()
-	for point in CONTOUR: points.append((point - LEGACY_SCREEN.position) / LEGACY_SCREEN.size)
+	for point in CONTOUR: points.append(point/LEGACY_SCREEN.size)
 	return points
 static func fit(window: Vector2) -> Rect2:
 	var factor: float = minf(window.x / CANVAS.x, window.y / CANVAS.y)

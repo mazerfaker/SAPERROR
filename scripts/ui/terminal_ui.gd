@@ -296,7 +296,7 @@ func _show(next: String) -> void:
 	inspect_marks.clear()
 	hover_cell = -1
 	_build_terminal_header()
-	var version := _label("0.9.0-rc7",Rect2(850,82,486,48),page,24,DIM)
+	var version := _label(str(ProjectSettings.get_setting("application/config/version","1.1.0")),Rect2(850,82,486,48),page,24,DIM)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
 	line.color = DIM
@@ -1230,6 +1230,27 @@ func _protocol_lines(count: int) -> void:
 	for i in range(clampi(count,0,5)):
 		lines.append("> "+tr("K30_"+str(i)))
 	protocol_log.text = "\n\n".join(lines)
+# Presentation-only adapter: no change to gameplay rules or telemetry.
+# Preserve a result during inter-sector screens; menus clear all three lamps.
+func live_environment_status() -> String:
+	match screen:
+		"game":
+			if board!=null and board.finished(): return "LEVEL_COMPLETE" if board.won() else "ROUND_LOST"
+			return "MATCH_ACTIVE"
+		"classic":
+			if classic.board!=null and classic.board.finished(): return "LEVEL_COMPLETE" if classic.board.won() else "ROUND_LOST"
+			return "MATCH_ACTIVE"
+		"challenge","campaign_boss","campaign_archive","rewrite_trial":
+			if is_instance_valid(active_trial) and active_trial.model.valid:
+				if active_trial.model.won(): return "LEVEL_COMPLETE"
+				if active_trial.model.lost(): return "ROUND_LOST"
+				return "MATCH_ACTIVE"
+			return ""
+		"tutorial": return "MATCH_ACTIVE"
+		"campaign_recovery": return "ROUND_LOST"
+		"free_complete","ending_scene","ending_choice": return "LEVEL_COMPLETE"
+		"shop","campaign_route","campaign_intro","admin_intro","campaign_boundary","journal": return ""
+	return "MAIN_MENU"
 func _analytics_tick(_delta: float) -> void:
 	if telemetry==null or not telemetry.enabled() or DisplayServer.get_name()=="headless": return
 	# Menus and minimized/unfocused windows are not active gameplay.

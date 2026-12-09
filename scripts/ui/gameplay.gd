@@ -15,6 +15,9 @@ const CUSTOM_CURSOR_SHAPES := [Input.CURSOR_ARROW,Input.CURSOR_POINTING_HAND,Inp
 const LiveEnvironment = preload("res://scripts/environment/live_environment.gd")
 var live: LiveEnvironment
 var skip_first_launch_warning: bool=false
+# Headless QA can bypass the physical click; every native launch starts cold.
+var force_cold_start: bool=false
+var cold_waiting: bool=false
 var frame: TextureRect
 var display: TextureRect
 var raster: SubViewport
@@ -46,31 +49,16 @@ var immersion_pulse: float=0.0
 var immersion_id: String=""
 func _ready() -> void:
 	_install_mouse_cursor()
-	# Missing original is a hard error, not permission to substitute artwork.
-	if not ResourceLoader.exists(ART_PATH):
-		push_error("SAPERROR: approved terminal_original.png is missing")
-		get_tree().quit(2)
-		return
-	var art: Texture2D = load(ART_PATH) as Texture2D
-	if art == null or art.get_size() != Geometry.LEGACY_CANVAS:
-		push_error("SAPERROR: unexpected approved artwork dimensions")
-		get_tree().quit(2)
-		return
+	# Never silently substitute the previous room or run two environments.
 	var candidate := LiveEnvironment.new()
-	if candidate.setup():
-		live = candidate
-		live.name = "LiveEnvironment"
-		add_child(live)
-	else:
+	if not candidate.setup():
 		candidate.free()
-		# A source checkout without the live assets remains recoverable. CI prohibits release packaging in this state.
-		frame = TextureRect.new()
-		frame.name = "BackgroundImage"
-		frame.texture = art
-		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		frame.size = Geometry.CANVAS
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(frame)
+		push_error("SAPERROR: approved Live Environment V2.5 assets missing or invalid")
+		get_tree().quit(2)
+		return
+	live=candidate
+	live.name="LiveEnvironmentV25"
+	add_child(live)
 	raster = SubViewport.new()
 	raster.name = "CRTViewport"
 	raster.size = Geometry.RASTER
@@ -100,12 +88,12 @@ func _ready() -> void:
 	var post := ColorRect.new()
 	grade_layer=post
 	post.name = "GlobalPostProcessing"
-	post.size = Geometry.CANVAS if live==null else Geometry.SCREEN.size
-	post.position = Vector2.ZERO if live==null else Geometry.SCREEN.position
+	post.size = Geometry.SCREEN.size
+	post.position = Geometry.SCREEN.position
 	post.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grade_material = ShaderMaterial.new()
 	grade_material.shader = Grade
-	grade_material.set_shader_parameter("clip_to_crt",live!=null)
+	grade_material.set_shader_parameter("clip_to_crt",true)
 	grade_material.set_shader_parameter("contour",Geometry.mask_points())
 	post.material = grade_material
 	add_child(post)
@@ -134,10 +122,12 @@ func _ready() -> void:
 	visual_rng.randomize()
 	var quiet: bool=ui.clear_display or ui.warning_pending
 	_set_effects(0.0 if quiet else ui.amount, ui.glass and not ui.warning_pending, ui.reduced or ui.warning_pending, ui.flicker and not quiet, 0.0 if quiet else ui.global_amount, ui.glitches and not quiet)
-	if is_instance_valid(live): live.set_lamp_enabled(ui.lamp_animation and not ui.warning_pending)
 	if ui.cfg.has_section_key("settings","window_fullscreen"): _apply_window_settings()
-	_start_power_on()
-	if DisplayServer.get_name() != "headless": display.grab_focus()
+	if DisplayServer.get_name()=="headless" and not force_cold_start:
+		live.clock.start_power()
+		_start_power_on()
+	else:
+		_enter_cold()
 	_apply_lifecycle()
 func _power_animation_allowed() -> bool:
 	return DisplayServer.get_name()!="headless"
@@ -156,11 +146,44 @@ func _release_mouse_cursor() -> void:
 	mouse_cursor_texture=null
 func _exit_tree() -> void:
 	_release_mouse_cursor()
+func _enter_cold() -> void:
+	cold_waiting=true
+	lifecycle.phase=Lifecycle.Phase.OFF
+	lifecycle.elapsed=0.0
+	ui.set_process(false)
+	ui.audio.fade_hum(0.0)
+	ui.audio.fade_music(0.0)
+	display.hide()
+	grade_layer.hide()
+	power_layer.hide()
+	raster.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	live.refresh()
+func _physical_power_on() -> bool:
+	if not cold_waiting or not live.clock.start_power(): return false
+	cold_waiting=false
+	lifecycle.phase=Lifecycle.Phase.READY
+	lifecycle.elapsed=0.0
+	ui.set_process(true)
+	ui.audio.fade_hum(1.0)
+	ui.audio.fade_music(1.0)
+	raster.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	display.show()
+	grade_layer.visible=scene_effects>0.0
+	if DisplayServer.get_name()!="headless": display.grab_focus()
+	if not ui.warning_pending: ui.audio.play_event("boot")
+	_start_power_on()
+	live.refresh()
+	return true
 func _start_power_on() -> void:
+	if cold_waiting:
+		_physical_power_on()
+		return
 	# Keep the first-launch safety notice ahead of the animation.
 	if ui.warning_pending or not _power_animation_allowed():
 		lifecycle.skip_boot()
+		if not ui.warning_pending: live.clock.set_mode("MAIN_MENU")
 	else:
+		live.clock.set_mode("BOOTING")
 		lifecycle.begin_boot()
 		power_first_frame=true
 		power_dark_frames=0
@@ -184,7 +207,7 @@ func _set_effects(amount: float, glass: bool, reduced: bool, flicker: bool, glob
 	scene_effects = global_amount
 	# At zero strength, grade returns the original screen unchanged.
 	# Hide the pass to avoid an unnecessary screen-texture copy.
-	if is_instance_valid(grade_layer): grade_layer.visible=scene_effects>0.0
+	if is_instance_valid(grade_layer): grade_layer.visible=not cold_waiting and scene_effects>0.0
 	crt_material.set_shader_parameter("glass",1.0 if glass_enabled else 0.0)
 	crt_material.set_shader_parameter("strength",effects)
 	crt_material.set_shader_parameter("motion",0.0 if reduced_motion else 1.0)
@@ -204,6 +227,8 @@ func _on_protocol() -> void:
 func _on_fault() -> void:
 	fault = 1.0
 func _on_outcome(won: bool) -> void:
+	if is_instance_valid(live) and not cold_waiting and lifecycle.accepts_input() and not ui.warning_pending:
+		live.clock.set_mode("LEVEL_COMPLETE" if won else "ROUND_LOST")
 	outcome = 1.0
 	outcome_sign = 1.0 if won else -1.0
 func _apply_lifecycle() -> void:
@@ -214,6 +239,9 @@ func _apply_lifecycle() -> void:
 	var active: bool=lifecycle.phase!=Lifecycle.Phase.READY
 	var aperture: float=lifecycle.beam() if active else 1.0
 	if not is_instance_valid(power_layer): return
+	if cold_waiting:
+		power_layer.hide()
+		return
 	power_layer.visible=active
 	if not active: return
 	var level: float=lifecycle.power()
@@ -222,13 +250,18 @@ func _apply_lifecycle() -> void:
 	power_material.set_shader_parameter("screen_beam",aperture)
 	power_material.set_shader_parameter("line_strength",lifecycle.line_strength()*(0.30 if gentle else 0.75))
 func _finish_boot() -> void:
+	if cold_waiting: _physical_power_on()
+	if ui.warning_pending: return
 	lifecycle.skip_boot()
+	live.clock.set_mode("MAIN_MENU")
 	power_first_frame=false
 	ui.end_boot()
 	_apply_lifecycle()
 func _shutdown() -> void:
 	if not lifecycle.accepts_input(): return
 	pointer_captured = false
+	live.clock.begin_power_off()
+	live.refresh()
 	if not _power_animation_allowed():
 		get_tree().quit()
 		return
@@ -240,8 +273,10 @@ func _shutdown() -> void:
 func _process(delta: float) -> void:
 	if crt_material == null: return
 	if is_instance_valid(live):
-		live.set_lamp_enabled(ui.lamp_animation and not ui.warning_pending)
+		# The room lamp is independent of terminal power; retain the user's safety/mute settings.
+		live.set_lamp_enabled(ui.lamp_animation)
 		live.set_audio_settings(ui.audio.effective_sfx(),ui.audio.enabled)
+	if cold_waiting: return
 	var previous: int = lifecycle.phase
 	# Do not let a long loading/render stall skip the entire visible transition.
 	if power_first_frame:
@@ -254,15 +289,20 @@ func _process(delta: float) -> void:
 		ui.update_boot(lifecycle.bios_progress(),lifecycle.bios_started())
 	elif previous == Lifecycle.Phase.BOOT:
 		ui.end_boot()
+		live.clock.set_mode("MAIN_MENU")
 	if lifecycle.phase == Lifecycle.Phase.SHUTDOWN:
 		ui.audio.fade_hum(1.0-lifecycle.progress())
 		ui.audio.fade_music(1.0-lifecycle.progress())
 	elif lifecycle.phase == Lifecycle.Phase.OFF:
+		live.clock.finish_power_off()
 		# Present at least two black frames before destroying the window.
 		power_dark_frames+=1
 		if power_dark_frames>=3:
 			_release_mouse_cursor()
 			get_tree().quit()
+	if lifecycle.accepts_input() and not ui.warning_pending:
+		var status: String=ui.live_environment_status()
+		if not status.is_empty(): live.clock.set_mode(status)
 	_apply_lifecycle()
 	fault = move_toward(fault,0.0,delta*1.7)
 	if glitches_enabled and not reduced_motion and effects > 0.0 and lifecycle.accepts_input():
@@ -296,7 +336,14 @@ func _toggle_fullscreen() -> void:
 # Capture secret physical keys at the root input stage, before GUI focus
 # or the manually forwarded SubViewport can consume them. Feed exactly once.
 func _input(event: InputEvent) -> void:
-	if not is_instance_valid(ui) or not event is InputEventKey: return
+	if not is_instance_valid(ui) or not is_instance_valid(live): return
+	if cold_waiting:
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+			var local: Vector2=get_global_transform_with_canvas().affine_inverse()*event.position
+			if live.power_hit(local): _physical_power_on()
+		get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventKey: return
 	if not lifecycle.accepts_input():
 		ui.protocol.reset_input()
 		if lifecycle.phase==Lifecycle.Phase.BOOT and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE]: _finish_boot()
