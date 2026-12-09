@@ -35,3 +35,5 @@ Based on 1.0.0 preparation c2fd175 (its Windows CI was still running when develo
 
 ## 1.1.0 Live Environment V2.5
 Original 1.0.1 retained on visual-foundation. Separate staging branch. New PNG/WAV source bytes and browser reference frames must pass pinned manifest; no old-background fallback. Cold physical start and existing first-run safety notice, then original BIOS; existing shutdown still exits. QA pending. No new public release or main merge.
+
+2026-12-09: V2.5 initial Windows CI 48388493888 passed approved hashes, Godot import and LIVE_QA 155593 checks (24h at 100x). LONG_RUN_QA 467472 checks / 5 failures, all exact equality of fractional CRT coordinates at checkpoints; 60 sectors completed, no orphans. Align assertion tolerance to existing 0.01px test without changing geometry. GitHub artifact storage quota blocked QA upload. Native render/audio and packaging not reached. Retry held until storage available.

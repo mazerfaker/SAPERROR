@@ -339,3 +339,4 @@ jobs:
           name: SAPERROR-QA-logs
           path: build/logs/
           if-no-files-found: warn
+          retention-days: 1

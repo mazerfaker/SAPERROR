@@ -99,7 +99,9 @@ func run() -> void:
 			check(get_node_count()==menu_nodes,"same menu node count after navigation")
 			check(ui.style_bank.entries.size()<=StyleBank.LIMIT,"bounded UI cache")
 		check(ui.get_instance_id()==ui_id and game.raster.get_instance_id()==raster_id,"persistent terminal/raster")
-		check(game.display.position==Geometry.SCREEN.position and game.display.size==Geometry.SCREEN.size,"approved alignment retained")
+		# V2.5 CRT uses fractional PSD coordinates; Control stores float32 values.
+		# Match the 0.01px tolerance in live_environment_test, not a whole-pixel allowance.
+		check(game.display.position.distance_to(Geometry.SCREEN.position)<0.01 and game.display.size.distance_to(Geometry.SCREEN.size)<0.01,"approved alignment retained within 0.01px")
 		check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))<=menu_orphans,"no orphan-node growth at menu")
 		print("SOAK_CHECKPOINT hours=",hour," steps=",env.clock.steps," lamp_episodes=",env.clock.serial," sectors=",completed," menu_nodes=",get_node_count()," orphans=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)," style_cache=",ui.style_bank.entries.size()," static_memory=",Performance.get_monitor(Performance.MEMORY_STATIC))
 	check(ticks==155520 and completed==60,"72h and 60 sectors")
