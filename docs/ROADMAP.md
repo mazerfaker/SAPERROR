@@ -92,3 +92,5 @@ Alpha.7 LIAR authored boss trial, no intermediate CI. Full combined v0.5 Beta ga
 0.9.0-rc.9: verified Windows CI 46153280062 and Analytics QA 46153280076, including native analytics gate and installer handoff. 1.0.0 private-use preparation approved by owner. Final CI, private artifact delivery, manual acceptance (not performed) and rights clearance for public redistribution remain distinct gates. No public release or tag.
 
 1.0.1 Stability Hotfix: preserve pending final analytics summaries on mode switches; save on native close; repeat full regression and package verification. No new gameplay. Owner explicitly requested obtaining final archives first, then making the repository private to conserve private Actions quota. CI package upload is permitted with one-day retention; no GitHub Release. CI pending.
+
+1.1.0 Live Environment V2.5 candidate: separate live-v25-integration branch based on verified ef6c739, exact uploaded source assets, native physical power and gameplay status adapter. Full automated and native comparisons required before promotion. 1.0.1 preserved. One combined Windows CI after all V2.5 assets are uploaded.

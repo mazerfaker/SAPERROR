@@ -26,6 +26,7 @@ var audio_enabled: bool=true
 var sfx_level: float=1.0
 var last_audio_db: float=-1000.0
 var audio_gain_writes: int=0
+var audio_playbacks: int=0
 var minimized: bool=false
 var automatic: bool=true
 var lamp_enabled: bool=true
@@ -36,7 +37,7 @@ func setup(seed_value: int=0) -> bool:
 	cfg=raw
 	if int(cfg.get("width",0))!=1920 or int(cfg.get("height",0))!=1080 or int(cfg.get("nativeWidth",0))!=1672 or int(cfg.get("nativeHeight",0))!=941: return false
 	layers=cfg["assets"]
-	if layers.size()!=31 or cfg["backgrounds"]!=[29.0,30.0]: return false
+	if layers.size()!=31 or int(cfg["backgrounds"][0])!=29 or int(cfg["backgrounds"][1])!=30: return false
 	scene_scale=float(cfg["scale"])
 	scene_offset=Vector2(float(cfg["offset"][0]),float(cfg["offset"][1]))
 	for layer in layers:
@@ -59,6 +60,7 @@ func _ready() -> void:
 	add_child(player)
 	set_audio_settings(sfx_level,audio_enabled)
 	_sync_visual(true)
+	queue_redraw()
 func power_hit(local: Vector2) -> bool:
 	var p: Vector2=(local-scene_offset)/scene_scale
 	var center:=Vector2(float(cfg["powerHit"]["center"][0]),float(cfg["powerHit"]["center"][1]))
@@ -147,6 +149,7 @@ func _process(delta: float) -> void:
 		var offset: float=(clock.time_ms-clock.episode_start)/1000.0
 		if DisplayServer.get_name()!="headless" and offset<stream.get_length():
 			player.play(offset)
+			audio_playbacks+=1
 			audio_episode=seen_episode
 			audio_ms=offset*1000.0
 	var lamp: bool=clock.lamp_on()

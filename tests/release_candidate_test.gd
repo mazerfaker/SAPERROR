@@ -61,6 +61,8 @@ func run() -> void:
 	if env.ready_assets:
 		env.automatic=false
 		root.add_child(env)
+		env.clock.start_power()
+		env.clock.set_mode("MAIN_MENU")
 		env.set_lamp_enabled(false)
 		for _i in range(1800):
 			env.advance_virtual(0.1)

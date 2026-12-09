@@ -32,3 +32,6 @@ RC9 commit e30cbfa passed Windows CI 46153280062 and Analytics QA 46153280076 in
 
 ## 1.0.1 stability hotfix
 Based on 1.0.0 preparation c2fd175 (its Windows CI was still running when development began). RC9 is the last confirmed full Windows baseline at that point. Add RAM-only bounded final summary buffering and native close save. Final release CI pending, no claim of real production delivery. Owner explicitly requested downloading final CI archives before changing repository visibility because of private Actions limits. Enable short-lived CI package upload (one day), no public GitHub Release or tag. Other signed-in GitHub users may access artifacts while repository is public. QA log uploads remain private-only. Rights clearance and manual acceptance remain unconfirmed.
+
+## 1.1.0 Live Environment V2.5
+Original 1.0.1 retained on visual-foundation. Separate staging branch. New PNG/WAV source bytes and browser reference frames must pass pinned manifest; no old-background fallback. Cold physical start and existing first-run safety notice, then original BIOS; existing shutdown still exits. QA pending. No new public release or main merge.

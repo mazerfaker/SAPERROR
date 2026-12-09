@@ -54,7 +54,7 @@ func run() -> void:
 		samples+=1
 		check(audio.ambience.playing and audio.music.stream_player.playing,"continuous loop playback")
 		check(audio.music.current=="act_boot" and audio.music.requested=="act_boot","same selected cue")
-		check(env.textures==tex and env.player.get_instance_id()==lamp_id and env.drawn_level in range(7),"live frame resources")
+		check(env.textures==tex and env.player.get_instance_id()==lamp_id and env.drawn_level in range(6),"live frame resources")
 		check(env.clock.time_ms>prior_clock,"live clock advances")
 		prior_clock=env.clock.time_ms
 		if samples%20==0: print("NATIVE_SOAK_SAMPLE elapsed_ms=",72000-maxi(0,deadline-Time.get_ticks_msec())," fps=",Engine.get_frames_per_second()," engine_memory=",Performance.get_monitor(Performance.MEMORY_STATIC)," video_memory=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)," nodes=",get_node_count()," hum_wraps=",hum_wraps," music_wraps=",music_wraps)

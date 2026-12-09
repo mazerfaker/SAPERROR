@@ -1,18 +1,18 @@
 name: Windows Core + Visual QA
 on:
   push:
-    branches: [visual-foundation]
+    branches: [live-v25-integration, visual-foundation]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   core:
-    if: github.ref == 'refs/heads/visual-foundation'
+    if: github.ref == 'refs/heads/live-v25-integration' || github.ref == 'refs/heads/visual-foundation'
     runs-on: windows-2022
     timeout-minutes: 45
     env:
       GODOT_VERSION: '4.7.2-stable'
-      GAME_VERSION: '1.0.1'
+      GAME_VERSION: '1.1.0'
     steps:
       - name: Windows prerequisites
         shell: pwsh
@@ -79,24 +79,21 @@ jobs:
           if (($sizes | Sort-Object) -join ',' -ne '16,24,32,48,64,128,256') { throw 'ICO sizes mismatch' }
           'SAPERROR_ICON_READY=true' | Add-Content $env:GITHUB_ENV
           'ICON_QA approved PNG and 7 ICO sizes verified' | Set-Content build/logs/icon-qa.txt
-      - name: Verify approved live environment assets
+      - name: Verify approved Live Environment V2.5 assets
         shell: pwsh
         run: |
-          $manifest = Get-Content assets/live/approved-sha256.json -Raw | ConvertFrom-Json -AsHashtable
-          $missing = @()
+          $root = 'assets/live_v25'
+          $manifestPath = Join-Path $root 'approved-sha256.json'
+          $approved = '730dfc7fe8c3f8bc656c318e5804ab21d2e2bed334ab02a5c1853d286b13a5c0'
+          if (!(Test-Path -LiteralPath $manifestPath) -or (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $approved) { throw 'V2.5 approved manifest missing or changed; upload the exact resource bundle' }
+          $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+          if ($manifest.Count -ne 42) { throw 'Expected all 42 approved resource/reference files' }
           foreach ($entry in $manifest.GetEnumerator()) {
-            $path = Join-Path 'assets/live' $entry.Key
-            if (!(Test-Path -LiteralPath $path)) { $missing += $entry.Key; continue }
-            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower()
-            if ($hash -ne $entry.Value) { throw "Approved live asset hash mismatch: $path" }
+            $path = Join-Path $root $entry.Key
+            if (!(Test-Path -LiteralPath $path) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw "V2.5 asset missing or changed: $path" }
           }
-          if ($missing.Count -gt 0) {
-            'LIVE_ASSETS_READY=false' | Add-Content $env:GITHUB_ENV
-            "LIVE_ASSETS pending upload: $($missing -join ', ')" | Tee-Object -FilePath build/logs/live-assets.txt
-          } else {
-            'LIVE_ASSETS_READY=true' | Add-Content $env:GITHUB_ENV
-            "LIVE_ASSETS verified $($manifest.Count) exact files" | Tee-Object -FilePath build/logs/live-assets.txt
-          }
+          'LIVE_ASSETS_READY=true' | Add-Content $env:GITHUB_ENV
+          "LIVE_V25_ASSETS verified $($manifest.Count) exact files" | Tee-Object -FilePath build/logs/live-assets.txt
       - name: Import and tests
         shell: pwsh
         run: |
@@ -270,6 +267,7 @@ jobs:
           Copy-Item docs/RELEASE_CANDIDATE.md build/windows/RELEASE_CANDIDATE.md
           Copy-Item docs/RELEASE_NOTES_100.md build/windows/RELEASE_NOTES.md
           Copy-Item docs/RELEASE_NOTES_101.md build/windows/HOTFIX_NOTES.md
+          Copy-Item docs/RELEASE_NOTES_110.md build/windows/LIVE_V25_NOTES.md
           Copy-Item -Recurse licenses build/windows/licenses
           if ($env:SAPERROR_ICON_READY -eq 'true') { Copy-Item assets/icon/SAPERROR.ico build/windows/SAPERROR.ico }
           Compress-Archive -Path build/windows/* -DestinationPath "build/dist/SAPERROR_v${env:GAME_VERSION}_Windows_x64.zip"
@@ -283,8 +281,8 @@ jobs:
           # Inspect actual ZIP contents, not only the existence of output paths.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $expected = @{
-            "SAPERROR_v${env:GAME_VERSION}_Windows_x64.zip" = @('SAPERROR.exe','SAPERROR.pck','README.md','LICENSES.md','PRIVACY.md','FINAL_BETA_QA.md','SAPERROR.ico','licenses/godot/LICENSE.txt','licenses/godot/COPYRIGHT.txt','RELEASE_CANDIDATE.md','RELEASE_NOTES.md','HOTFIX_NOTES.md')
-            "SAPERROR_v${env:GAME_VERSION}_Source.zip" = @('project.godot','export_presets.cfg','docs/SAPERROR_GDD.md','assets/art/terminal_original.png','assets/live/config.json','assets/live/assets/base.png','assets/live/assets/paper_patch_overlay.png','assets/live/assets/audio/01_Old_Ballast(3).wav','assets/audio/finntastico-old-computer-click-152513.mp3','assets/audio/dragon-studio-glitch-effect-1-397982.mp3','assets/narrative/bosses/watcher.svg','assets/narrative/bosses/liar.svg','assets/narrative/bosses/loop.svg','assets/narrative/bosses/admin.svg','assets/narrative/acts/boot.svg','assets/narrative/acts/corruption.svg','assets/narrative/acts/echo.svg','assets/narrative/acts/admin.svg','assets/narrative/endings/shutdown.svg','assets/narrative/endings/containment.svg','assets/narrative/endings/rewrite.svg')
+            "SAPERROR_v${env:GAME_VERSION}_Windows_x64.zip" = @('SAPERROR.exe','SAPERROR.pck','README.md','LICENSES.md','PRIVACY.md','FINAL_BETA_QA.md','SAPERROR.ico','licenses/godot/LICENSE.txt','licenses/godot/COPYRIGHT.txt','RELEASE_CANDIDATE.md','RELEASE_NOTES.md','HOTFIX_NOTES.md','LIVE_V25_NOTES.md')
+            "SAPERROR_v${env:GAME_VERSION}_Source.zip" = @('project.godot','export_presets.cfg','docs/SAPERROR_GDD.md','assets/art/terminal_original.png','assets/live_v25/config.json','assets/live_v25/approved-sha256.json','assets/live_v25/assets/lamp_on.png','assets/live_v25/assets/lamp_off.png','assets/live_v25/assets/01_Old_Ballast(3).wav','assets/live_v25/reference/off.png','assets/audio/finntastico-old-computer-click-152513.mp3','assets/audio/dragon-studio-glitch-effect-1-397982.mp3','assets/narrative/bosses/watcher.svg','assets/narrative/bosses/liar.svg','assets/narrative/bosses/loop.svg','assets/narrative/bosses/admin.svg','assets/narrative/acts/boot.svg','assets/narrative/acts/corruption.svg','assets/narrative/acts/echo.svg','assets/narrative/acts/admin.svg','assets/narrative/endings/shutdown.svg','assets/narrative/endings/containment.svg','assets/narrative/endings/rewrite.svg')
           }
           $expected["SAPERROR_v${env:GAME_VERSION}_Patch.zip"] = @('changes.patch','patch-base.txt')
           foreach ($name in $expected.Keys) {

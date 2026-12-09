@@ -4,3 +4,6 @@
 /assets/art/terminal_original.png -text
 /assets/icon/*.png -text
 /assets/icon/*.ico -text
+
+# Preserve exact binary and reference bytes, including JSON/JS.
+/assets/live_v25/** -text

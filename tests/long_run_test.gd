@@ -33,15 +33,16 @@ func run() -> void:
 		return
 	env.automatic=false
 	env.clock.start(54321)
+	env.clock.start_power()
+	env.clock.set_mode("MATCH_ACTIVE")
 	var player_id: int=env.player.get_instance_id()
 	var texture_refs: Dictionary=env.textures.duplicate()
-	var frame_refs: Array[Texture2D]=env.high_frames.duplicate()
 	var ui_id: int=ui.get_instance_id()
 	var raster_id: int=game.raster.get_instance_id()
 	var previous_steps: int=0
 	var previous_episodes: int=0
 	var ticks: int=0
-	var min_level: int=6
+	var min_level: int=5
 	var max_level: int=0
 	var lit: int=0
 	var dark: int=0
@@ -62,7 +63,7 @@ func run() -> void:
 			max_level=maxi(max_level,level)
 			if env.drawn_lamp: lit+=1
 			else: dark+=1
-			check(level>=0 and level<env.high_frames.size() and env.high_frames[level]!=null,"valid frame")
+			check(level>=0 and level<=5 and env.clock.meters[0].angle>=-1.28 and env.clock.meters[0].angle<=1.28 and env.clock.meters[1].angle>=-1.28 and env.clock.meters[1].angle<=1.28,"valid level and meter bounds")
 			check(level==env.clock.level and env.drawn_lamp==env.clock.lamp_on(),"clock drives exact visual")
 			check(env.clock.next_step>env.clock.time_ms and env.clock.next_episode>env.clock.time_ms,"next events scheduled")
 		check(absf(env.clock.time_ms-float(hour)*3600000.0)<0.5,"virtual elapsed "+str(hour))
@@ -72,8 +73,8 @@ func run() -> void:
 		check(episode_delta>=elapsed_hours*120-1 and episode_delta<=elapsed_hours*180+1,"approved 20-30s episode density")
 		previous_steps=env.clock.steps
 		previous_episodes=env.clock.serial
-		check(min_level==0 and max_level==6 and lit>0 and dark>0,"all visual states reached")
-		check(env.textures==texture_refs and env.high_frames==frame_refs,"texture identity unchanged")
+		check(min_level==0 and max_level==5 and lit>0 and dark>0,"all visual states reached")
+		check(env.textures==texture_refs,"texture identity unchanged")
 		check(env.get_child_count()==1 and env.player.get_instance_id()==player_id,"one stable lamp player")
 		# Exercise actual game progression, save validation, and page disposal.
 		for run_step in range(12):

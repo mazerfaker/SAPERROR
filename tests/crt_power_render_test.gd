@@ -86,6 +86,19 @@ func run() -> void:
 	game.ui.clear_display=false
 	game.ui.warning_pending=false
 	game.ui.session_path="user://crt_power_test_%d.cfg" % OS.get_process_id()
+	check(game.cold_waiting and not game.display.visible and not game.power_layer.visible and game.live.clock.mode=="POWER_OFF","native cold terminal hides UI before physical power")
+	var click:=InputEventMouseButton.new()
+	click.button_index=MOUSE_BUTTON_LEFT
+	click.pressed=true
+	click.position=Vector2(100,100)
+	game._input(click)
+	check(game.cold_waiting,"outside click does not power on")
+	click.position=Vector2(1216,801)*Geometry.SCENE_SCALE+Geometry.SCENE_OFFSET
+	game._input(click)
+	check(not game.cold_waiting and game.lifecycle.phase==Life.Phase.BOOT and game.live.clock.mode=="BOOTING","physical power hit starts actual BIOS")
+	var meter_start: float=game.live.clock.meters[0].start
+	game._input(click)
+	check(game.live.clock.meters[0].start==meter_start and game.lifecycle.phase==Life.Phase.BOOT,"second click cannot restart boot")
 	game._finish_boot()
 	game._set_effects(0.0,true,false,false,0.0,false)
 	for mode in ["normal","reduced","clear"]:
