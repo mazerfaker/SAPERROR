@@ -16,3 +16,6 @@ Development branch visual-foundation. Download packages only from a successful w
 
 ## License
 Project rights retained. See LICENSES.md. Third-party audio provenance/redistribution clearance must be completed before public release.
+
+### Private build downloads (1.1.0)
+Verified Windows ZIP, Setup, Source, Patch and SHA256SUMS are delivered via an unpublished draft GitHub Release in the private repository, instead of Actions Artifacts. Delivery is gated on all mandatory tests and remote asset verification. Do not publish the draft or make the repository public. No redistribution clearance is implied.
