@@ -94,3 +94,5 @@ Alpha.7 LIAR authored boss trial, no intermediate CI. Full combined v0.5 Beta ga
 1.0.1 Stability Hotfix: preserve pending final analytics summaries on mode switches; save on native close; repeat full regression and package verification. No new gameplay. Owner explicitly requested obtaining final archives first, then making the repository private to conserve private Actions quota. CI package upload is permitted with one-day retention; no GitHub Release. CI pending.
 
 1.1.0 Live Environment V2.5 candidate: separate live-v25-integration branch based on verified ef6c739, exact uploaded source assets, native physical power and gameplay status adapter. Full automated and native comparisons required before promotion. 1.0.1 preserved. One combined Windows CI after all V2.5 assets are uploaded.
+
+1.2.0 Gameplay & UI Refinement: owner's twelve UI changes, separate stable 1.1.0 baseline, one combined validation and private draft delivery including 42 control screenshots. No new anomaly/content balance changes; CI pending.

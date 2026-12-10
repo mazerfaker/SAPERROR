@@ -1,4 +1,7 @@
 # Changelog
+## 1.2.0 — Gameplay & UI Refinement candidate
+Implement the twelve owner-requested UI changes: settings tabs and contextual Back; main menu shortcuts and removal of lesson count; expanded protocol selector; separate Classic setup and active field, Start and Restart; two-column difficulty preview; safe horizontal replacement confirmation; swapped act actions; state-preserving ESC overlay; top system status; drawn pixel hearts and eased progress; health and optional skip on free reward draft. Retain V2.5 assets, geometry and environment clocks, offline gameplay and consent. Add headless UI and native bilingual screenshot gates; delivery via private draft release. CI pending.
+
 ## 1.1.0 — Live Environment V2.5 candidate
 Native PSD-layer compositor, physical cold start, analog meters, five-segment device, synchronized lamp, five-second status pulse, real game-state binding and exact CRT hit mapping. Existing BIOS/gameplay/audio controls/analytics/saves retained. Pending binary asset upload and full CI. No public release.
 

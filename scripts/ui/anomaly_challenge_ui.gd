@@ -172,6 +172,7 @@ func _tile_input(event: InputEvent, i: int) -> void:
 			tiles[i].accept_event()
 			_move(i,false,true)
 func _move(i: int, flag: bool, chord: bool) -> void:
+	if not can_process(): return
 	var old_notice: String=model.notice
 	var old_hits: int=model.board().hits if model.valid else 0
 	if model.act(i,flag,chord):
