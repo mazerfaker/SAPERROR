@@ -138,6 +138,7 @@ func _start() -> void:
 	if playing or not selected_seed.is_valid_int(): return
 	model.start(selected_profile,selected_seed.to_int())
 	model.timer_enabled=selected_timer
+	start_button.disabled=true
 	start_requested.emit()
 func _retry() -> void:
 	if not playing: return
@@ -169,7 +170,7 @@ func _move(index: int,mode: String) -> void:
 	if model.act(index,mode): clicked.emit()
 	refresh()
 func _process(delta: float) -> void:
-	if not playing or not is_instance_valid(readout): return
+	if not playing or not can_process() or not is_instance_valid(readout): return
 	model.tick(delta)
 	if model.timer_enabled and int(model.elapsed)!=shown_second: _update_readout()
 func _update_readout() -> void:

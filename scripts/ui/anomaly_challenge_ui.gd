@@ -19,6 +19,7 @@ signal trial_completed(id: String)
 signal immersion_event(id: String)
 const Immersion=preload("res://scripts/ui/immersion.gd")
 var completion_reported: bool=false
+var keep_model_on_ready: bool=false
 var campaign_encounter: bool = false
 var guided_encounter: bool=false
 var reworked_encounter: bool=false
@@ -44,7 +45,7 @@ var scan_button: Button
 var sensor_buttons: Array[Button] = []
 var tiles: Array[Button] = []
 func _ready() -> void:
-	restart()
+	restart(not keep_model_on_ready)
 func label(value: String, pos: Vector2, extent: Vector2, font: int = 26) -> Label:
 	var l := Label.new()
 	l.text=value
@@ -60,7 +61,10 @@ func button(value: String, pos: Vector2, extent: Vector2, cb: Callable) -> Butto
 	b.position=pos
 	b.size=extent
 	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,24,text_scale,extent-Vector2(12,8),false))
-	b.pressed.connect(func(): ui_clicked.emit(); cb.call())
+	b.pressed.connect(func():
+		if not can_process(): return
+		ui_clicked.emit()
+		cb.call())
 	body.add_child(b)
 	return b
 func restart(reset_model: bool=true) -> void:

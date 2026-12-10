@@ -38,6 +38,9 @@ var frozen_page: Control
 var frozen_header: Array=[]
 var frozen_focus: Control
 var frozen_settings: Array=[]
+# Preserve campaign encounter state across in-process exit/resume; no new save format for trials.
+var suspended_trial: Challenge
+var suspended_trial_key: String=""
 const PAUSABLE := ["game","classic_play","campaign_intro","shop","campaign_boss","challenge","campaign_archive","rewrite_trial"]
 const SETTINGS_PAGES := ["settings","audio","accessibility","privacy","resolution","text_scale"]
 var profile_detail: Label
@@ -251,6 +254,7 @@ func _place(n: Control, rect: Rect2, parent: Control) -> void:
 	parent.add_child(n)
 func _label(value: String, rect: Rect2, parent: Control, font_size: int = 28, color: Color = GREEN) -> Label:
 	var l := Label.new()
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	l.text = value
 	l.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,font_size,text_scale,rect.size,true))
 	l.add_theme_color_override("font_color",Access.readable(color,high_contrast))
@@ -281,6 +285,9 @@ func _show(next: String) -> void:
 		elif next=="pause": _pause_overlay()
 		return
 	if protocol_active or (warning_pending and next!="warning"): return
+	if next=="menu" and screen in ["campaign_boss","campaign_archive","rewrite_trial"] and is_instance_valid(active_trial) and active_trial.model.valid:
+		suspended_trial=active_trial.model
+		suspended_trial_key=_trial_key(screen,active_trial.kind)
 	if next=="game" and economy.choice_mode and _shop_available(): next="shop"
 	if next=="game" and campaign.active and campaign.compact and sector_ready and board==null and not pending_sector and not campaign.boss_pending(sector_number).is_empty():
 		# Entry only; do not invent a win or reward before the encounter is solved.
@@ -300,6 +307,7 @@ func _show(next: String) -> void:
 	guide_rule_title=null
 	guide_rule_help=null
 	active_trial=null
+	analytics_status_label=null
 	if is_instance_valid(page):
 		remove_child(page)
 		page.queue_free()
@@ -443,6 +451,8 @@ func _profile_details(i: int) -> void:
 
 func _start_profile(next_profile: int, story: bool = false, finite: bool = false, reward_mode: bool = false) -> void:
 	if protocol_active: return
+	suspended_trial=null
+	suspended_trial_key=""
 	campaign=Campaign.new()
 	campaign.active=story
 	campaign.streamlined=story
@@ -825,7 +835,8 @@ func _select_resolution(value: Vector2i) -> void:
 	_save_session()
 	_show("resolution")
 func _resolution_settings() -> void:
-	_label(tr("VIS_RESOLUTION"),Rect2(124,212,1150,60),page,41)
+	_button(tr("VIS_BACK"),Rect2(124,164,260,52),page,func(): _show("settings"),24)
+	_label(tr("VIS_RESOLUTION"),Rect2(414,162,880,66),page,37)
 	var native_size: Vector2i=Vector2i.ZERO if DisplayServer.get_name()=="headless" else DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 	var native_text: String=tr("VIS_NATIVE_FULLSCREEN")
 	if native_size!=Vector2i.ZERO: native_text+=" — "+resolution_name(native_size)
@@ -849,7 +860,6 @@ func _resolution_settings() -> void:
 			b.tooltip_text=tr("VIS_RESOLUTION_UNAVAILABLE")
 			b.add_theme_color_override("font_disabled_color",Color("737973"))
 	_label(tr("VIS_RESOLUTION_NOTE"),Rect2(124,732,1040,62),page,23,DIM)
-	_button(tr("VIS_BACK"),Rect2(124,810,350,57),page,func(): _show("settings"))
 func _audio_settings() -> void:
 	_settings_nav("audio")
 	_button(tr("VIS_SOUND")+": "+_on_off(audio.enabled),Rect2(124,316,1040,54),page,func(): audio.set_levels(audio.sfx_level,audio.hum_level,not audio.enabled); _save_session(); _show("audio"))
@@ -1488,6 +1498,14 @@ func _play_immersion(id: String, force: bool=false) -> void:
 	immersion_cooldown=0.30
 	audio.play_event(Immersion.sound(id))
 	immersion_triggered.emit(id)
+func _trial_key(where: String,kind: String) -> String:
+	return "%d:%d:%s:%s" % [campaign.get_instance_id(),sector_number,where,kind]
+func _restore_trial_view(trial: ChallengeUI) -> void:
+	if suspended_trial!=null and suspended_trial_key==_trial_key(screen,trial.kind):
+		trial.model=suspended_trial
+		trial.keep_model_on_ready=true
+		suspended_trial=null
+		suspended_trial_key=""
 func _wire_trial_immersion(trial: ChallengeUI) -> void:
 	trial.immersion_event.connect(func(id: String):
 		if active_trial==trial: _play_immersion(id))
@@ -2001,6 +2019,7 @@ func _campaign_boss() -> void:
 		_save_session()
 		_advance_sector()
 		if screen=="game" and _shop_available(): _show("shop"))
+	_restore_trial_view(trial)
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
@@ -2109,6 +2128,7 @@ func _campaign_archive() -> void:
 		_save_session()
 		_advance_sector()
 		if screen=="game" and _shop_available(): _show("shop"))
+	_restore_trial_view(trial)
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
@@ -2168,6 +2188,7 @@ func _rewrite_trial() -> void:
 		campaign.rewrite_done=true
 		_save_session()
 		_show("ending_choice"))
+	_restore_trial_view(trial)
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
@@ -2471,7 +2492,8 @@ func _power_off() -> void:
 	shutdown_requested.emit()
 
 func _text_scale_page() -> void:
-	_label(tr("POLISH_TEXT_SCALE"),Rect2(124,205,1170,72),page,42)
+	_button(tr("VIS_BACK"),Rect2(124,164,260,52),page,func(): _show("accessibility"),24)
+	_label(tr("POLISH_TEXT_SCALE"),Rect2(414,162,880,72),page,37)
 	_label(tr("POLISH_SCALE_DESC"),Rect2(124,300,1170,145),page,30)
 	for i in range(4):
 		var value: float=[0.75,1.0,1.25,1.5][i]
@@ -2481,4 +2503,3 @@ func _text_scale_page() -> void:
 			_save_session()
 			_show("text_scale"),32)
 		b.name="TextScale"+str(roundi(value*100))
-	_button(tr("VIS_BACK"),Rect2(124,820,350,58),page,func(): _show("accessibility"))

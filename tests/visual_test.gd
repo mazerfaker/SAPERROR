@@ -64,7 +64,7 @@ func run() -> void:
 		check(is_instance_valid(opt),"privacy control exists")
 		if is_instance_valid(opt): opt.pressed.emit()
 		check(not game.ui.analytics_allowed and not Consent.allowed(privacy_path),"revocation persisted")
-		check(game.ui.back_shortcut() and game.ui.screen=="settings","privacy back navigation")
+		check(game.ui.back_shortcut() and game.ui.screen=="menu","privacy back navigation")
 		check(Consent.write_choice(true,privacy_path) and Consent.allowed(privacy_path),"explicit opt in persisted again")
 		var invalid:=FileAccess.open(privacy_path,FileAccess.WRITE)
 		if invalid!=null:
