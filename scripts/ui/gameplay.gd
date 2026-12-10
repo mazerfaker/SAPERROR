@@ -359,7 +359,7 @@ func _input(event: InputEvent) -> void:
 			if ui.screen in ["settings","resolution"]: ui._show(ui.screen)
 			get_viewport().set_input_as_handled()
 			return
-		if event.keycode==KEY_ESCAPE and not (raster.gui_get_focus_owner() is LineEdit) and ui.back_shortcut():
+		if event.keycode==KEY_ESCAPE and (not (raster.gui_get_focus_owner() is LineEdit) or ui.screen in ui.PAUSABLE or not ui.pause_origin.is_empty()) and ui.back_shortcut():
 			get_viewport().set_input_as_handled()
 			return
 	raster.push_input(event.duplicate(),true)

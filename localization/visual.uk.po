@@ -943,7 +943,7 @@ msgid "GUIDE_SHOP"
 msgstr "НЕОБОВ'ЯЗКОВІ ПОКРАЩЕННЯ"
 
 msgid "GUIDE_SHOP_NEXT"
-msgstr "ДАЛІ (купувати не обов'язково)"
+msgstr "Далі →"
 
 msgid "GUIDE_START"
 msgstr "РОЗПОЧАТИ РОБОТУ"

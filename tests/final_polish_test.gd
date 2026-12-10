@@ -105,6 +105,7 @@ func run() -> void:
 	ui._start_profile(1)
 	check(not ui.economy.streamlined and ui.economy.slot_limit()==3,"free run permanent slot limit")
 	# Header feedback regression: caret keeps its layout and boss art cannot cover body text.
+	ui._show("menu")
 	ui.reduced=false
 	ui.clear_display=false
 	ui.header_caret_elapsed=0.0

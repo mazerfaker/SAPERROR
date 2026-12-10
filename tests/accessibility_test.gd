@@ -56,12 +56,14 @@ func run() -> void:
 			check(ui.board.cells[index]==Board.Cell.CLOSED,"physical F removes flag")
 	else: check(false,"active generated field")
 	var before: int=ui.sector_number
-	check(ui.back_shortcut() and ui.screen=="menu" and ui.sector_number==before,"safe back preserves run")
+	check(ui.back_shortcut() and ui.screen=="pause","ESC opens pause")
+	ui._exit_paused_level()
+	check(ui.screen=="menu" and ui.sector_number==before,"safe exit preserves run")
 	ui._show("accessibility")
 	var clear:=ui.page.find_child("ClearDisplaySetting",true,false) as Button
 	clear.pressed.emit()
 	check(not ui.clear_display and is_equal_approx(game.effects,ui.amount),"CRT preference restored")
-	check(ui.back_shortcut() and ui.screen=="settings","accessibility back")
+	check(ui.back_shortcut() and ui.screen=="menu","accessibility back")
 	for lang in ["en","uk"]:
 		TranslationServer.set_locale(lang)
 		for id in ["ACC_TITLE","ACC_CONTRAST","ACC_SYMBOLS","ACC_CLEAR","ACC_KEYS","ACC_WARNING"]:

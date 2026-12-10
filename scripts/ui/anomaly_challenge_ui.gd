@@ -63,7 +63,7 @@ func button(value: String, pos: Vector2, extent: Vector2, cb: Callable) -> Butto
 	b.pressed.connect(func(): ui_clicked.emit(); cb.call())
 	body.add_child(b)
 	return b
-func restart() -> void:
+func restart(reset_model: bool=true) -> void:
 	if is_instance_valid(emblem) and is_instance_valid(emblem_host) and emblem.get_parent()==emblem_host:
 		emblem_host.remove_child(emblem)
 		emblem.queue_free()
@@ -74,9 +74,10 @@ func restart() -> void:
 	body.size=size
 	add_child(body)
 	tiles.clear()
-	completion_reported=false
-	if reworked_encounter: model.start_reworked(kind,encounter_hp,encounter_profile,encounter_seed,reward_id)
-	else: model.start(kind,encounter_hp if campaign_encounter else 3)
+	if reset_model:
+		completion_reported=false
+		if reworked_encounter: model.start_reworked(kind,encounter_hp,encounter_profile,encounter_seed,reward_id)
+		else: model.start(kind,encounter_hp if campaign_encounter else 3)
 	var identity: String=boss_identity if not boss_identity.is_empty() else BossEmblem.resolve(kind)
 	emblem=null
 	var text_width: float=1060.0 if not identity.is_empty() and not is_instance_valid(emblem_host) else 1266.0

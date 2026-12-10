@@ -943,7 +943,7 @@ msgid "GUIDE_SHOP"
 msgstr "OPTIONAL UPGRADES"
 
 msgid "GUIDE_SHOP_NEXT"
-msgstr "CONTINUE (buying is optional)"
+msgstr "Next →"
 
 msgid "GUIDE_START"
 msgstr "START WORK"

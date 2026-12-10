@@ -36,7 +36,7 @@ func label(value: String, pos: Vector2, extent: Vector2, font: int=26) -> Label:
 	l.position=pos
 	l.size=extent
 	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,font,text_scale,extent,true))
+	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,font,text_scale,extent,true))
 	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	body.add_child(l)
 	return l
@@ -45,7 +45,7 @@ func button(value: String,pos: Vector2,extent: Vector2,cb: Callable) -> Button:
 	b.text=value
 	b.position=pos
 	b.size=extent
-	b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,26,text_scale,extent-Vector2(12,8),false))
+	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,26,text_scale,extent-Vector2(12,8),false))
 	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.tooltip_text=value
 	b.pressed.connect(func(): ui_clicked.emit(); cb.call())
@@ -178,7 +178,7 @@ func _update_readout() -> void:
 	if not playing:
 		var n: int=Classic.Profiles.SIZES[selected_profile]
 		readout.text=tr("CLASSIC_READY")+"\n\n"+tr("REF_BOARD")+" %d × %d\n" % [n,n]+tr("REF_MINES")+" %d\n\n" % Classic.Profiles.MINES[selected_profile]+tr("REF_CLASSIC_PREVIEW")
-		readout.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,readout.text,28,text_scale,readout.size,true))
+		readout.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),readout.text,28,text_scale,readout.size,true))
 		return
 	var b: Board=model.board
 	var flags: int=0
@@ -189,7 +189,7 @@ func _update_readout() -> void:
 	if model.generation_failed: state="CH_INVALID"
 	elif b!=null: state="CH_VICTORY" if b.won() else ("CH_DEFEAT" if b.finished() else "CORE_ACTIVE")
 	readout.text=tr(state)+"\n\n"+tr("REF_MINES")+" %d\n" % model.mines()+tr("REF_FLAGS")+" %d\n" % flags+tr("REF_OPENED")+" %d" % (b.opened if b!=null else 0)
-	readout.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,readout.text,29,text_scale,readout.size,true))
+	readout.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),readout.text,29,text_scale,readout.size,true))
 	if is_instance_valid(timer_readout):
 		timer_readout.text="%02d:%02d" % [floori(model.elapsed/60.0),int(model.elapsed)%60]
 func refresh() -> void:
