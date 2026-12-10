@@ -36,6 +36,7 @@ func run() -> void:
 	root.add_child(ui)
 	ui.sessions=1
 	ui.tutorial_done=4
+	var stable_font: Font=ui.theme.default_font
 	for lang in ["en","uk"]:
 		ui.is_uk=lang=="uk"
 		TranslationServer.set_locale(lang)
@@ -44,6 +45,7 @@ func run() -> void:
 		for scale_value in [0.75,1.0,1.25,1.5]:
 			ui.text_scale=scale_value
 			ui.theme=ui._terminal_theme()
+			check(ui.theme.default_font==stable_font,"same font resource across text scale and locale changes")
 			ui._show("menu")
 			check(is_instance_valid(ui.header_title) and ui.tutorial_done==4,"menu branding and tutorial preserved")
 			await layout(ui,"menu "+lang)

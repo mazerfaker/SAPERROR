@@ -225,11 +225,16 @@ func _style(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	s.content_margin_top = 2
 	s.content_margin_bottom = 2
 	return s
+var terminal_font: SystemFont
 func _terminal_theme() -> Theme:
 	var t := Theme.new()
-	var mono := SystemFont.new()
-	mono.font_names = PackedStringArray(["Consolas","Cascadia Mono","DejaVu Sans Mono","Courier New"])
-	t.default_font = mono
+	# Keep the font (and its shaped-text font RIDs) alive across theme replacement.
+	# The Windows headless regression logged TextServerAdvanced _shape_run fd=null
+	# while changing text scale. Do not change the approved font family or fallback order.
+	if terminal_font==null:
+		terminal_font=SystemFont.new()
+		terminal_font.font_names=PackedStringArray(["Consolas","Cascadia Mono","DejaVu Sans Mono","Courier New"])
+	t.default_font = terminal_font
 	t.default_font_size = roundi(29*text_scale)
 	t.set_color("font_color","Label",Access.readable(GREEN,high_contrast))
 	for state in ["normal","hover","pressed","disabled","focus"]:
