@@ -233,9 +233,9 @@ jobs:
           $args = @('--path','.', '--windowed','--resolution','1280x720','--script','res://tests/native_soak_test.gd','--log-file', $log)
           try {
             $proc = Start-Process -FilePath $env:GODOT_EXE -ArgumentList $args -PassThru
-            if (!$proc.WaitForExit(135000)) { $proc.Kill(); throw 'Native soak timed out' }
-            if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'NATIVE_SOAK.*failures=0.*actual_seconds=72' -Quiet)) { throw 'Native soak did not pass' }
-            'NATIVE_SOAK confirmed 72s native loop smoke' | Set-Content build/logs/native-soak-status.txt
+            if (!$proc.WaitForExit(195000)) { $proc.Kill(); throw 'Native soak timed out' }
+            if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'NATIVE_SOAK.*failures=0.*actual_seconds=120' -Quiet)) { throw 'Native soak did not pass' }
+            'NATIVE_SOAK confirmed 120s native loop smoke' | Set-Content build/logs/native-soak-status.txt
           } catch {
             "NATIVE_SOAK UNCONFIRMED: $_ ; manual continuous playback QA required" | Tee-Object -FilePath build/logs/native-soak-status.txt
             Write-Warning 'Native soak unavailable/failed; 72h simulation does not prove real playback or hardware stability.'
