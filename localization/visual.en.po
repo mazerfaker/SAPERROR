@@ -33,7 +33,7 @@ msgid "VIS_HELP_TEXT"
 msgstr "Left click: reveal. Right click or F: flag. Middle click or Space on an open number: chord.\n\nNumbers count adjacent mines. First reveal is safe. Open every safe cell to win. Each mine costs one integrity point. Flags are hypotheses, not proof."
 
 msgid "VIS_BACK"
-msgstr "Back / Menu"
+msgstr "← Back"
 
 msgid "VIS_FULLSCREEN"
 msgstr "Toggle fullscreen"
@@ -1344,3 +1344,60 @@ msgstr "Error HTTP %d / code %d"
 
 msgid "PRIVACY_STATUS_TIME"
 msgstr "Session: %d s | Accepted: %d s | %s"
+
+msgid "REF_VIDEO"
+msgstr "Video"
+
+msgid "REF_PROFILE_GUIDED"
+msgstr "Guided story"
+
+msgid "REF_RECOMMENDED"
+msgstr "Recommended"
+
+msgid "REF_BOARD"
+msgstr "Field"
+
+msgid "REF_PROFILE_DESC_0"
+msgstr "Guided recovery with extra lives and in-field hints."
+
+msgid "REF_PROFILE_DESC_1"
+msgstr "Balanced recovery. Standard rules and resources."
+
+msgid "REF_PROFILE_DESC_2"
+msgstr "Denser fields and fewer lives. Plan each move."
+
+msgid "REF_PROFILE_DESC_3"
+msgstr "One life. A mistake can end the run."
+
+msgid "REF_CLASSIC_START"
+msgstr "Start"
+
+msgid "REF_CLASSIC_RESTART"
+msgstr "Restart"
+
+msgid "REF_CLASSIC_PREVIEW"
+msgstr "Preview. Choose parameters, then Start."
+
+msgid "REF_MINES"
+msgstr "Mines"
+
+msgid "REF_FLAGS"
+msgstr "Flags"
+
+msgid "REF_OPENED"
+msgstr "Opened"
+
+msgid "REF_PAUSE"
+msgstr "PAUSED"
+
+msgid "REF_PAUSE_CONTINUE"
+msgstr "Continue"
+
+msgid "REF_EXIT_LEVEL"
+msgstr "Exit Level"
+
+msgid "REF_YOUR_HEALTH"
+msgstr "Your Health"
+
+msgid "REF_NEXT"
+msgstr "Next →"

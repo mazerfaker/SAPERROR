@@ -31,6 +31,13 @@ var finite_selected: bool = false
 var finite_run: bool = false
 const Classic = preload("res://scripts/board/classic_game.gd")
 const ClassicUI = preload("res://scripts/ui/classic_ui.gd")
+const Hearts = preload("res://scripts/ui/pixel_hearts.gd")
+var settings_return: String="menu"
+const SETTINGS_PAGES := ["settings","audio","accessibility","privacy","resolution","text_scale"]
+var profile_detail: Label
+var profile_hearts: Hearts
+var health_hearts: Hearts
+var progress_target: float=0.0
 var classic := Classic.new()
 var act_checkpoint: Dictionary = {}
 var campaign_failed: bool = false
@@ -382,7 +389,7 @@ func _menu() -> void:
 	resume.disabled = not (campaign.active and campaign_failed) and not pending_sector and not sector_ready and (board == null or board.finished())
 	_button(tr("VIS_NEW_GAME"),Rect2(124,423,640,65),page,func(): _show("modes"))
 	_button(tr("VIS_TUTORIAL"),Rect2(124,501,640,65),page,func(): _show("tutorial"))
-	_button(tr("VIS_SETTINGS"),Rect2(124,579,640,65),page,func(): _show("settings"))
+	_button(tr("VIS_SETTINGS"),Rect2(124,579,640,65),page,func(): settings_return="menu"; _show("settings"))
 	var power_button:=_button(tr("VIS_EXIT"),Rect2(124,657,640,65),page,_power_off)
 	power_button.name="PowerOff"
 	if sessions==0 and not _has_run():
@@ -390,21 +397,33 @@ func _menu() -> void:
 		_label(tr("GUIDE_MENU_BODY"),Rect2(820,423,500,260),page,29)
 	else:
 		_label(tr("VIS_STATS")+"\n"+tr("VIS_RUNS")+" "+str(sessions)+"\n"+tr("VIS_WINS")+" "+str(wins)+"\n"+tr("VIS_LOSSES")+" "+str(losses),Rect2(820,345,500,285),page,32)
-		_label(tr("VIS_LESSONS")+" %d / 9" % tutorial_done,Rect2(820,650,500,62),page,29,AMBER)
 	if save_failed: _label(tr("VIS_SAVE_ERROR"),Rect2(820,714,500,80),page,27,RED)
 	elif save_recovered: _label(tr("VIS_SAVE_RECOVERED"),Rect2(820,714,500,80),page,25,AMBER)
-	_button(tr("CH_MENU"),Rect2(820,810,245,60),page,func(): _show("challenges"),21)
-	_button(tr("COLLECTION_MENU"),Rect2(1075,810,245,60),page,func(): _show("gallery"),21)
+	_button(tr("CH_MENU"),Rect2(124,810,315,60),page,func(): _show("challenges"),21)
+	_button(tr("COLLECTION_MENU"),Rect2(449,810,315,60),page,func(): _show("gallery"),21)
 func _profiles() -> void:
 	_label(tr("VIS_DIFFICULTY"),Rect2(124,190,1170,70),page,42)
-	if _has_run():
-		_label(tr("VIS_REPLACE_RUN"),Rect2(124,265,1170,80),page,29,AMBER)
+	if _has_run(): _label(tr("VIS_REPLACE_RUN"),Rect2(124,265,1170,70),page,27,AMBER)
+	var panel:=_panel(Rect2(684,350,610,414))
+	profile_detail=_label("",Rect2(24,16,562,294),panel,30)
+	profile_detail.name="ProfileDetails"
+	profile_hearts=Hearts.new()
+	_place(profile_hearts,Rect2(24,325,562,65),panel)
 	for i in range(4):
-		var label: String = tr("VIS_PROFILE_"+Profiles.IDS[i].to_upper())+"  //  %d×%d  ·  %d  ·  HP %d" % [Profiles.SIZES[i],Profiles.SIZES[i],Profiles.MINES[i],Profiles.HP[i]]
-		if i==0 and campaign_selected: label=tr("GUIDE_RECOMMENDED")+"  //  6×6 · 4 "+tr("GUIDE_MINES")+" · 5 HP"
-		var choice:=_button(label,Rect2(124,350+i*100,1170,74),page,_request_profile.bind(i,campaign_selected,finite_selected),32)
-		choice.tooltip_text="%s %d | %s %d" % [tr("VIS_STOCK"),Economy.START_STOCK[i],tr("VIS_HINT"),Tools.HINT_LIMITS[i]]
-	_button(tr("VIS_BACK"),Rect2(124,803,350,57),page,func(): _show("menu"))
+		var choice:=_button(tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper()),Rect2(124,350+i*104,530,88),page,_request_profile.bind(i,campaign_selected,finite_selected),30)
+		choice.name="ProfileChoice_"+str(i)
+		choice.mouse_entered.connect(_profile_details.bind(i))
+		choice.focus_entered.connect(_profile_details.bind(i))
+	_profile_details(0)
+	_button(tr("VIS_BACK"),Rect2(124,803,350,57),page,func(): _show("modes"))
+func _profile_details(i: int) -> void:
+	if not is_instance_valid(profile_detail) or not is_instance_valid(profile_hearts): return
+	var caption: String=tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper())
+	if i==0: caption+=" // "+tr("REF_RECOMMENDED")
+	profile_detail.text=caption+"\n\n"+tr("REF_PROFILE_DESC_"+str(i))+"\n\n"+tr("REF_BOARD")+" %d × %d\n" % [Profiles.SIZES[i],Profiles.SIZES[i]]+tr("GUIDE_MINES")+" %d" % Profiles.MINES[i]
+	profile_detail.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,profile_detail.text,30,text_scale,Vector2(562,294),true))
+	profile_hearts.set_health(Profiles.HP[i],Profiles.HP[i],high_contrast)
+
 func _start_profile(next_profile: int, story: bool = false, finite: bool = false, reward_mode: bool = false) -> void:
 	if protocol_active: return
 	campaign=Campaign.new()
@@ -706,44 +725,55 @@ func _help() -> void:
 	_label(tr("VIS_HELP_TEXT"),Rect2(124,215,1170,500),page,34)
 	_button(tr("VIS_BACK"),Rect2(124,790,350,62),page,func(): _show("menu"))
 	# No player-facing diagnostics entry; direct QA access is retained.
+func _settings_back() -> void:
+	_show(settings_return)
+func _settings_nav(category: String) -> void:
+	var back:=_button(tr("VIS_BACK"),Rect2(124,164,260,52),page,_settings_back,24)
+	back.name="SettingsBack"
+	_label(tr("VIS_SETTINGS"),Rect2(414,162,880,60),page,37)
+	var ids: Array[String]=["settings","audio","accessibility","privacy"]
+	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE","PRIVACY_TITLE"]
+	for i in range(ids.size()):
+		var tab:=_button(tr(keys[i]),Rect2(124+i*295,242,285,58),page,_show.bind(ids[i]),26)
+		tab.name="SettingsTab_"+ids[i]
+		if ids[i]==category:
+			tab.disabled=true
+			tab.add_theme_color_override("font_disabled_color",AMBER)
+			tab.add_theme_stylebox_override("disabled",_style(Color("1d2c1c"),AMBER,3))
 func _settings() -> void:
-	_label(tr("VIS_SETTINGS"),Rect2(124,212,1150,60),page,41)
-	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"),Rect2(124,305,300,62),page,_language,22)
+	_settings_nav("settings")
+	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"),Rect2(124,810,310,62),page,_language,22)
 	language_button.name = "LanguageSetting"
-	_button(tr("VIS_FULLSCREEN")+": "+_on_off(window_fullscreen),Rect2(444,305,350,62),page,func(): fullscreen_requested.emit(); _show("settings"),22)
-	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)),Rect2(814,305,350,62),page,func(): _show("resolution"),22)
+	_button(tr("VIS_FULLSCREEN")+": "+_on_off(window_fullscreen),Rect2(444,810,410,62),page,func(): fullscreen_requested.emit(); _show("settings"),22)
+	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)),Rect2(864,810,430,62),page,func(): _show("resolution"),22)
 	resolution_button.name="ResolutionSetting"
-	var crt_readout := _label(tr("VIS_CRT")+": "+str(roundi(amount*100))+"%",Rect2(124,382,1040,35),page,28)
+	var crt_readout := _label(tr("VIS_CRT")+": "+str(roundi(amount*100))+"%",Rect2(124,332,1170,35),page,28)
 	var crt_slider := HSlider.new()
 	crt_slider.min_value = 0.0
 	crt_slider.max_value = 1.0
 	crt_slider.step = 0.05
 	crt_slider.value = amount
-	_place(crt_slider,Rect2(124,421,1040,28),page)
+	_place(crt_slider,Rect2(124,376,1170,28),page)
 	crt_slider.value_changed.connect(func(v: float):
 		amount = v
 		crt_readout.text = tr("VIS_CRT")+": "+str(roundi(v*100))+"%"
 		_apply())
-	_button(tr("VIS_GLASS")+": "+_on_off(glass),Rect2(124,471,510,62),page,func(): glass = not glass; _apply(); _show("settings"))
-	_button(tr("VIS_GLITCHES")+": "+_on_off(glitches),Rect2(654,471,510,62),page,func(): glitches = not glitches; _apply(); _show("settings"))
-	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,553,1040,62),page,func(): reduced = not reduced; _apply(); _show("settings"))
-	_button(tr("VIS_FLICKER")+": "+_on_off(flicker),Rect2(124,635,1040,62),page,func(): flicker = not flicker; _apply(); _show("settings"))
-	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0),Rect2(124,717,1040,62),page,func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"))
-	_button(tr("VIS_BACK"),Rect2(124,803,250,57),page,func(): _show("menu"),23)
-	_button(tr("VIS_AUDIO"),Rect2(384,803,250,57),page,func(): _show("audio"),23)
-	_button(tr("ACC_TITLE"),Rect2(644,803,250,57),page,func(): _show("accessibility"),22)
-	_button(tr("PRIVACY_TITLE"),Rect2(904,803,260,57),page,func(): _show("privacy"),23)
+	_button(tr("VIS_GLASS")+": "+_on_off(glass),Rect2(124,426,575,62),page,func(): glass = not glass; _apply(); _show("settings"))
+	_button(tr("VIS_GLITCHES")+": "+_on_off(glitches),Rect2(719,426,575,62),page,func(): glitches = not glitches; _apply(); _show("settings"))
+	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,506,1170,62),page,func(): reduced = not reduced; _apply(); _show("settings"))
+	_button(tr("VIS_FLICKER")+": "+_on_off(flicker),Rect2(124,586,1170,62),page,func(): flicker = not flicker; _apply(); _show("settings"))
+	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0),Rect2(124,666,1170,62),page,func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"))
+
 func _privacy_settings() -> void:
-	_label(tr("PRIVACY_TITLE"),Rect2(124,212,1150,60),page,41)
-	_label(tr("PRIVACY_BODY"),Rect2(124,290,1040,245),page,27)
-	var toggle:=_button(tr("PRIVACY_ANALYTICS")+": "+_on_off(analytics_allowed),Rect2(124,560,1040,76),page,func():
+	_settings_nav("privacy")
+	_label(tr("PRIVACY_BODY"),Rect2(124,320,1170,224),page,27)
+	var toggle:=_button(tr("PRIVACY_ANALYTICS")+": "+_on_off(analytics_allowed),Rect2(124,558,1170,76),page,func():
 		_set_analytics_consent(not analytics_allowed),28)
 	toggle.name="AnalyticsConsent"
 	var note: String=tr("PRIVACY_SAVE_ERROR" if analytics_save_error else "PRIVACY_NOTE")
 	if not analytics_save_error and (telemetry==null or telemetry.endpoint.is_empty()): note+="\n"+tr("PRIVACY_OFFLINE")
-	_label(note,Rect2(124,650,1040,112),page,22,AMBER if analytics_save_error else DIM)
-	analytics_status_label=_label(_analytics_status(),Rect2(124,765,1040,40),page,21,DIM)
-	_button(tr("VIS_BACK"),Rect2(124,810,350,57),page,func(): _show("settings"))
+	_label(note,Rect2(124,650,1170,112),page,22,AMBER if analytics_save_error else DIM)
+	analytics_status_label=_label(_analytics_status(),Rect2(124,775,1170,65),page,21,DIM)
 func _analytics_status() -> String:
 	if telemetry==null or not telemetry.enabled(): return tr("PRIVACY_STATUS_OFF")
 	var state: String=tr("PRIVACY_STATUS_WAIT")
@@ -804,14 +834,13 @@ func _resolution_settings() -> void:
 	_label(tr("VIS_RESOLUTION_NOTE"),Rect2(124,732,1040,62),page,23,DIM)
 	_button(tr("VIS_BACK"),Rect2(124,810,350,57),page,func(): _show("settings"))
 func _audio_settings() -> void:
-	_label(tr("VIS_AUDIO"),Rect2(124,212,1150,60),page,41)
-	_button(tr("VIS_SOUND")+": "+_on_off(audio.enabled),Rect2(124,300,1040,62),page,func(): audio.set_levels(audio.sfx_level,audio.hum_level,not audio.enabled); _save_session(); _show("audio"))
+	_settings_nav("audio")
+	_button(tr("VIS_SOUND")+": "+_on_off(audio.enabled),Rect2(124,316,1040,54),page,func(): audio.set_levels(audio.sfx_level,audio.hum_level,not audio.enabled); _save_session(); _show("audio"))
 	_audio_slider(tr("VIS_MASTER"),audio.master_level,378,"master")
 	_audio_slider(tr("VIS_SFX"),audio.sfx_level,465,"sfx")
 	_audio_slider(tr("VIS_HUM"),audio.hum_level,552,"hum")
 	_audio_slider(tr("VIS_MUSIC"),audio.music_level,639,"music")
-	_button(tr("VIS_AUDIO_TEST"),Rect2(124,730,1040,55),page,func(): audio.play_event("reveal"))
-	_button(tr("VIS_BACK"),Rect2(124,810,350,57),page,func(): _show("settings"))
+	_button(tr("VIS_AUDIO_TEST"),Rect2(124,740,1040,55),page,func(): audio.play_event("reveal"))
 func _audio_slider(caption: String, value: float, y: float, channel: String) -> void:
 	var readout := _label(caption+": "+str(roundi(value*100))+"%",Rect2(124,y,1040,42),page,28)
 	var slider := HSlider.new()
@@ -1854,23 +1883,23 @@ func _challenge() -> void:
 	_play_immersion(Immersion.identity(challenge_kind),true)
 
 func _modes() -> void:
-	_label(tr("CAM_MODE"),Rect2(124,205,1170,65),page,42)
-	_label(tr("MODE_DESC"),Rect2(124,278,1170,94),page,26,DIM)
-	_button(tr("CAM_CAMPAIGN"),Rect2(124,390,1170,80),page,func():
+	_label(tr("CAM_MODE"),Rect2(124,96,1170,65),page,42)
+	_label(tr("MODE_DESC"),Rect2(124,170,1170,94),page,26,DIM)
+	_button(tr("CAM_CAMPAIGN"),Rect2(124,286,1170,104),page,func():
 		campaign_selected=true
 		finite_selected=false
 		_show("profiles"),30)
-	var free := _button(tr("MODE_FREE_TEN"),Rect2(124,490,1170,80),page,func():
+	var free := _button(tr("MODE_FREE_TEN"),Rect2(124,408,1170,104),page,func():
 		campaign_selected=false
 		finite_selected=true
 		_show("profiles"),30)
 	free.disabled=ending_gallery.is_empty()
-	_button(tr("MODE_ENDLESS"),Rect2(124,590,1170,80),page,func():
+	_button(tr("MODE_ENDLESS"),Rect2(124,530,1170,104),page,func():
 		campaign_selected=false
 		finite_selected=false
 		_show("profiles"),30)
-	_button("CLASSIC",Rect2(124,690,1170,80),page,func(): _show("classic"),30)
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
+	_button("CLASSIC",Rect2(124,652,1170,104),page,func(): _show("classic"),30)
+	_button(tr("VIS_BACK"),Rect2(124,800,350,60),page,func(): _show("menu"))
 
 func _campaign_intro() -> void:
 	var act: int=campaign.act_index(sector_number)
@@ -1887,11 +1916,11 @@ func _campaign_intro() -> void:
 	plate.reduced_motion=reduced
 	_place(plate,Rect2(850,353,470,372),page)
 	_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(),Rect2(124,705,696,52),page,27,DIM)
-	_button(tr("GUIDE_START" if act==0 else "CAM_ENTER"),Rect2(124,810,570,60),page,func():
+	_button(tr("GUIDE_START" if act==0 else "CAM_ENTER"),Rect2(714,810,570,60),page,func():
 		campaign.acknowledge(sector_number)
 		_save_session()
 		_show("shop" if _shop_available() else "game"))
-	_button(tr("VIS_BACK"),Rect2(714,810,570,60),page,func(): _show("menu"))
+	_button(tr("VIS_BACK"),Rect2(124,810,570,60),page,func(): _show("menu"))
 func _campaign_boss() -> void:
 	var id: String=campaign.boss_pending(sector_number)
 	var kind: String=campaign.phase_kind(sector_number)
@@ -2209,35 +2238,34 @@ func _performance() -> void:
 	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
 
 func _accessibility() -> void:
-	_label(tr("ACC_TITLE"),Rect2(124,205,1170,68),page,40)
-	var contrast_button:=_button(tr("ACC_CONTRAST")+": "+_on_off(high_contrast),Rect2(124,292,1170,60),page,func():
+	_settings_nav("accessibility")
+	var contrast_button:=_button(tr("ACC_CONTRAST")+": "+_on_off(high_contrast),Rect2(124,318,1170,60),page,func():
 		high_contrast=not high_contrast
 		theme=_terminal_theme()
 		_save_session()
 		_show("accessibility"))
 	contrast_button.name="ContrastSetting"
-	var symbols_button:=_button(tr("ACC_SYMBOLS")+": "+_on_off(large_symbols),Rect2(124,368,1170,60),page,func():
+	var symbols_button:=_button(tr("ACC_SYMBOLS")+": "+_on_off(large_symbols),Rect2(124,388,1170,60),page,func():
 		large_symbols=not large_symbols
 		_save_session()
 		_show("accessibility"))
 	symbols_button.name="SymbolsSetting"
-	var clear_button:=_button(tr("ACC_CLEAR")+": "+_on_off(clear_display),Rect2(124,444,1170,60),page,func():
+	var clear_button:=_button(tr("ACC_CLEAR")+": "+_on_off(clear_display),Rect2(124,458,1170,60),page,func():
 		clear_display=not clear_display
 		_apply()
 		_show("accessibility"))
 	clear_button.name="ClearDisplaySetting"
-	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,520,1170,60),page,func():
+	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,528,1170,60),page,func():
 		reduced=not reduced
 		_apply()
 		_show("accessibility"))
-	var lamp:=_button(tr("RC_LAMP")+": "+_on_off(lamp_animation),Rect2(124,596,1170,60),page,func():
+	var lamp:=_button(tr("RC_LAMP")+": "+_on_off(lamp_animation),Rect2(124,598,1170,60),page,func():
 		lamp_animation=not lamp_animation
 		_save_session()
 		_show("accessibility"))
 	lamp.name="LampSetting"
-	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100),Rect2(124,672,1170,60),page,func(): _show("text_scale"))
-	_label(tr("ACC_KEYS"),Rect2(124,742,1170,72),page,20)
-	_button(tr("VIS_BACK"),Rect2(124,820,350,58),page,func(): _show("settings"))
+	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100),Rect2(124,668,1170,60),page,func(): _show("text_scale"))
+	_label(tr("ACC_KEYS"),Rect2(124,748,1170,104),page,20)
 
 func back_shortcut() -> bool:
 	if protocol_active or warning_pending or screen=="menu": return false
@@ -2290,9 +2318,9 @@ func _request_profile(next_profile: int,story: bool,finite: bool) -> void:
 func _confirm_run() -> void:
 	_label(tr("POLISH_REPLACE_TITLE"),Rect2(124,240,1170,100),page,42,AMBER)
 	_label(tr("POLISH_REPLACE_BODY"),Rect2(124,365,1170,200),page,32)
-	var cancel:=_button(tr("POLISH_CANCEL"),Rect2(124,630,1170,72),page,func(): _show("profiles"))
+	var cancel:=_button(tr("POLISH_CANCEL"),Rect2(124,730,575,72),page,func(): _show("profiles"))
 	cancel.name="ConfirmCancel"
-	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"),Rect2(124,730,1170,72),page,func(): _start_profile(requested_profile,requested_campaign,requested_finite,true))
+	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"),Rect2(719,730,575,72),page,func(): _start_profile(requested_profile,requested_campaign,requested_finite,true))
 	confirm.name="ConfirmAction"
 func _power_off() -> void:
 	if screen!="menu" or warning_pending or protocol_active: return

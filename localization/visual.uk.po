@@ -33,7 +33,7 @@ msgid "VIS_HELP_TEXT"
 msgstr "ЛКМ: відкрити. ПКМ або F: прапорець. СКМ або пробіл на відкритому числі: відкрити сусідів.\n\nЧисла показують кількість сусідніх мін. Перший хід безпечний. Відкрийте всі безпечні клітинки. Міна забирає одиницю цілісності. Прапорець — припущення, не доказ."
 
 msgid "VIS_BACK"
-msgstr "Назад / Меню"
+msgstr "← Назад"
 
 msgid "VIS_FULLSCREEN"
 msgstr "Повноекранний режим"
@@ -1344,3 +1344,60 @@ msgstr "Помилка HTTP %d / код %d"
 
 msgid "PRIVACY_STATUS_TIME"
 msgstr "Сесія: %d с | Прийнято: %d с | %s"
+
+msgid "REF_VIDEO"
+msgstr "Відео"
+
+msgid "REF_PROFILE_GUIDED"
+msgstr "Сюжет із підказками"
+
+msgid "REF_RECOMMENDED"
+msgstr "Рекомендовано"
+
+msgid "REF_BOARD"
+msgstr "Поле"
+
+msgid "REF_PROFILE_DESC_0"
+msgstr "Відновлення з підказками та додатковими життями."
+
+msgid "REF_PROFILE_DESC_1"
+msgstr "Збалансоване відновлення. Стандартні правила та ресурси."
+
+msgid "REF_PROFILE_DESC_2"
+msgstr "Щільніше поле та менше життів. Плануй кожен хід."
+
+msgid "REF_PROFILE_DESC_3"
+msgstr "Одне життя. Помилка може завершити забіг."
+
+msgid "REF_CLASSIC_START"
+msgstr "Старт"
+
+msgid "REF_CLASSIC_RESTART"
+msgstr "Заново"
+
+msgid "REF_CLASSIC_PREVIEW"
+msgstr "Попередній перегляд. Обери параметри та натисни Старт."
+
+msgid "REF_MINES"
+msgstr "Міни"
+
+msgid "REF_FLAGS"
+msgstr "Прапорці"
+
+msgid "REF_OPENED"
+msgstr "Відкрито"
+
+msgid "REF_PAUSE"
+msgstr "ПАУЗА"
+
+msgid "REF_PAUSE_CONTINUE"
+msgstr "Продовжити"
+
+msgid "REF_EXIT_LEVEL"
+msgstr "Вийти з рівня"
+
+msgid "REF_YOUR_HEALTH"
+msgstr "Ваше здоров'я"
+
+msgid "REF_NEXT"
+msgstr "Далі →"
