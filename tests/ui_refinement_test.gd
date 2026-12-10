@@ -1,0 +1,165 @@
+extends SceneTree
+const UI=preload("res://scripts/ui/terminal_ui.gd")
+const ClassicUI=preload("res://scripts/ui/classic_ui.gd")
+const Board=preload("res://scripts/board/state.gd")
+const Economy=preload("res://scripts/run/economy.gd")
+const Profiles=preload("res://scripts/board/profiles.gd")
+var checks: int=0
+var failures: int=0
+func check(ok: bool,msg: String) -> void:
+	checks+=1
+	if not ok:
+		failures+=1
+		printerr("UI_REFINEMENT FAIL: ",msg)
+func _initialize() -> void:
+	call_deferred("run")
+func press(ui: UI,name: String) -> void:
+	var b:=ui.page.find_child(name,true,false) as Button
+	check(is_instance_valid(b) and not b.disabled,"interactive "+name)
+	if is_instance_valid(b) and not b.disabled: b.pressed.emit()
+func collect(node: Node, result: Array[Control]) -> void:
+	if node is Control and node.is_visible_in_tree() and (node is Button or node is LineEdit or node is HSlider): result.append(node)
+	for child in node.get_children(): collect(child,result)
+func layout(ui: UI,name: String) -> void:
+	await process_frame
+	var controls: Array[Control]=[]
+	collect(ui.page,controls)
+	var safe:=Rect2(45,28,1336,908)
+	for i in range(controls.size()):
+		var rect: Rect2=controls[i].get_global_rect()
+		check(safe.encloses(rect),"safe CRT bounds "+name+" "+str(controls[i].name))
+		for j in range(i):
+			check(not rect.intersects(controls[j].get_global_rect()),"no control overlap "+name)
+func run() -> void:
+	var ui:=UI.new()
+	ui.size=Vector2(1426,962)
+	root.add_child(ui)
+	ui.sessions=1
+	ui.tutorial_done=4
+	for lang in ["en","uk"]:
+		ui.is_uk=lang=="uk"
+		TranslationServer.set_locale(lang)
+		for key in ["REF_VIDEO","REF_PROFILE_GUIDED","REF_RECOMMENDED","REF_BOARD","REF_PROFILE_DESC_0","REF_PROFILE_DESC_1","REF_PROFILE_DESC_2","REF_PROFILE_DESC_3","REF_CLASSIC_START","REF_CLASSIC_RESTART","REF_CLASSIC_PREVIEW","REF_MINES","REF_FLAGS","REF_OPENED","REF_PAUSE","REF_PAUSE_CONTINUE","REF_EXIT_LEVEL","REF_YOUR_HEALTH","REF_NEXT"]:
+			check(TranslationServer.translate(key)!=key,"localized "+lang+" "+key)
+		for scale_value in [0.75,1.0,1.25,1.5]:
+			ui.text_scale=scale_value
+			ui.theme=ui._terminal_theme()
+			ui._show("menu")
+			check(is_instance_valid(ui.header_title) and ui.tutorial_done==4,"menu branding and tutorial preserved")
+			await layout(ui,"menu "+lang)
+			ui._show("settings")
+			for tab in ["audio","accessibility","privacy","settings"]:
+				press(ui,"SettingsTab_"+tab)
+				check(ui.screen==tab,"category "+tab)
+				var active:=ui.page.find_child("SettingsTab_"+tab,true,false) as Button
+				check(is_instance_valid(active) and active.disabled,"selected category")
+				await layout(ui,tab+" "+lang)
+			press(ui,"SettingsBack")
+			check(ui.screen=="menu","settings return menu")
+			ui._show("modes")
+			check(not is_instance_valid(ui.header_title) and not is_instance_valid(ui.header_cursor),"protocol logo removed")
+			await layout(ui,"modes "+lang)
+			ui._show("profiles")
+			for i in range(4):
+				ui._profile_details(i)
+				check(ui.profile_hearts.current==Profiles.HP[i] and ui.profile_hearts.maximum==Profiles.HP[i] and ui.profile_detail.text.contains(str(Profiles.MINES[i])),"profile config "+str(i))
+			await layout(ui,"profiles "+lang)
+		ui.text_scale=1.0
+		ui.theme=ui._terminal_theme()
+	ui._start_profile(1,false,false,true)
+	ui._reveal(0)
+	check(ui.board!=null,"real main field")
+	var before: Dictionary=ui._snapshot_board()
+	var board_ref: Board=ui.board
+	ui._request_profile(3,true,false)
+	await layout(ui,"confirm")
+	var cancel:=ui.page.find_child("ConfirmCancel",true,false) as Button
+	var replace:=ui.page.find_child("ConfirmAction",true,false) as Button
+	check(cancel.position.x<replace.position.x and cancel.position.y==replace.position.y and cancel.size==replace.size and cancel.has_focus(),"horizontal safe confirmation")
+	press(ui,"ConfirmCancel")
+	check(ui._snapshot_board()==before,"cancel preserves board")
+	ui._show("game")
+	check(not is_instance_valid(ui.header_title) and ui.status.position.y<153.0,"system message replaces logo")
+	check(ui.health_hearts.current==ui.board.hp and ui.health_hearts.maximum==ui._max_hp(),"real HP hearts")
+	check(absf(ui.progress_target-252.0*float(ui.board.opened)/float(ui.board.cells.size()-ui.board.mine_total))<0.01,"real progress target")
+	await layout(ui,"game")
+	var original_page: Control=ui.page
+	check(ui.back_shortcut() and ui.screen=="pause" and not original_page.can_process(),"ESC pauses same page")
+	check(not ui._open_pause(),"no stacked pause")
+	ui._reveal(1)
+	check(ui._snapshot_board()==before,"no move during pause")
+	await layout(ui,"pause")
+	press(ui,"PauseSettings")
+	check(ui.screen=="settings" and ui.pause_origin=="game","settings opened from pause")
+	press(ui,"LanguageSetting")
+	press(ui,"SettingsBack")
+	check(ui.screen=="pause","back to pause")
+	press(ui,"PauseContinue")
+	check(ui.screen=="game" and ui.board==board_ref and ui._snapshot_board()==before,"settings/continue preserves actual field")
+	check(ui.back_shortcut() and ui.back_shortcut() and ui.screen=="game","ESC toggles pause")
+	ui.back_shortcut()
+	press(ui,"PauseExitLevel")
+	check(ui.screen=="menu" and ui._snapshot_board()==before,"exit keeps existing run")
+	ui._show("classic")
+	for i in range(3):
+		var view:=ui.page.get_child(ui.page.get_child_count()-1) as ClassicUI
+		check(is_instance_valid(view) and not view.playing,"classic setup")
+		view._size(i)
+		check(view.tiles.size()==Profiles.SIZES[i]*Profiles.SIZES[i],"preview dimensions")
+		for tile in view.tiles: check(tile.disabled,"preview tile inactive")
+		var prior: Board=ui.classic.board
+		view._move(0,"reveal")
+		check(ui.classic.board==prior,"preview cannot start board")
+		view.seed_edit.text="4321"
+		view.seed_edit.text_changed.emit("4321")
+		view.selected_timer=i!=1
+		view.refresh()
+		await layout(ui,"classic setup "+str(i))
+		view._start()
+		check(ui.screen=="classic_play" and ui.classic.profile==i and ui.classic.seed_value==4321,"explicit Classic start")
+		view=ui.page.get_child(ui.page.get_child_count()-1) as ClassicUI
+		check(view.playing and view.seed_edit==null and view.timer_button==null and view.timer_readout.visible==(i!=1),"separate game controls")
+		view._move(0,"reveal")
+		check(ui.classic.board!=null,"active tile generates certified board")
+		view._process(2.0)
+		var time: float=ui.classic.elapsed
+		var field: Board=ui.classic.board
+		ui.back_shortcut()
+		view._process(3.0)
+		view._move(1,"flag")
+		check(ui.classic.elapsed==time and ui.classic.board==field,"classic timer paused")
+		ui.back_shortcut()
+		check(ui.screen=="classic_play","classic resume")
+		await layout(ui,"classic play "+str(i))
+		view._retry()
+		check(ui.classic.board==null and ui.classic.elapsed==0.0 and ui.classic.seed_value==4321,"restart resets only classic")
+		ui._show("classic")
+	check(ui._snapshot_board()==before,"classic never mutates main run")
+	ui._start_profile(1,true,false,true)
+	check(ui.screen=="campaign_intro" and ui.back_shortcut() and ui.screen=="pause","pause on act intro")
+	ui.back_shortcut()
+	check(ui.screen=="campaign_intro","act intro restored")
+	ui.campaign.acknowledge(1)
+	ui.sector_number=2
+	ui.economy.begin_sector(2)
+	ui._show("game")
+	check(ui.screen=="shop" and ui.economy.reward_choices.size()==3,"three free choices")
+	check(not is_instance_valid(ui.header_title) and is_instance_valid(ui.page.find_child("RewardHealthHearts",true,false)),"reward hearts replace logo")
+	await layout(ui,"reward")
+	ui.back_shortcut()
+	press(ui,"PauseSettings")
+	press(ui,"SettingsBack")
+	press(ui,"PauseContinue")
+	check(ui.screen=="shop","reward overlay preserved")
+	press(ui,"RewardContinue")
+	check(ui.screen=="game" and ui.economy.reward_skipped and ui.economy.owned.is_empty(),"optional reward skip")
+	var restored:=Economy.new()
+	restored.reset(ui.profile)
+	restored.restore(ui.economy.snapshot(),2,false)
+	check(restored.reward_skipped and not restored.claim_reward(restored.reward_choices[0]),"skip persists and cannot be reclaimed")
+	ui._show("menu")
+	ui._continue_run()
+	check(ui.screen=="game" and ui.economy.reward_skipped,"resume does not reopen skipped reward")
+	ui.queue_free()
+	print("UI_REFINEMENT_QA checks=",checks," failures=",failures)
+	quit(0 if failures==0 else 1)
