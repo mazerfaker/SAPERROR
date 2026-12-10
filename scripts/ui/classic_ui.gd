@@ -5,6 +5,14 @@ var large_symbols: bool=false
 const Classic = preload("res://scripts/board/classic_game.gd")
 const Board = preload("res://scripts/board/state.gd")
 signal back
+signal start_requested
+var playing: bool=false
+var selected_profile: int=0
+var selected_timer: bool=true
+var selected_seed: String="1701"
+var text_scale: float=1.0
+var timer_readout: Label
+var start_button: Button
 signal clicked
 signal ui_clicked
 const StyleBank=preload("res://scripts/ui/style_bank.gd")
@@ -18,6 +26,9 @@ var readout: Label
 var timer_button: Button
 var seed_edit: LineEdit
 func _ready() -> void:
+	selected_profile=model.profile
+	selected_timer=model.timer_enabled
+	selected_seed=str(model.seed_value)
 	rebuild()
 func label(value: String, pos: Vector2, extent: Vector2, font: int=26) -> Label:
 	var l := Label.new()
@@ -25,7 +36,8 @@ func label(value: String, pos: Vector2, extent: Vector2, font: int=26) -> Label:
 	l.position=pos
 	l.size=extent
 	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size",font)
+	l.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,font,text_scale,extent,true))
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	body.add_child(l)
 	return l
 func button(value: String,pos: Vector2,extent: Vector2,cb: Callable) -> Button:
@@ -33,7 +45,9 @@ func button(value: String,pos: Vector2,extent: Vector2,cb: Callable) -> Button:
 	b.text=value
 	b.position=pos
 	b.size=extent
-	b.add_theme_font_size_override("font_size",24)
+	b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,26,text_scale,extent-Vector2(12,8),false))
+	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.tooltip_text=value
 	b.pressed.connect(func(): ui_clicked.emit(); cb.call())
 	body.add_child(b)
 	return b
@@ -45,51 +59,96 @@ func rebuild() -> void:
 	body.size=size
 	add_child(body)
 	tiles.clear()
-	label("CLASSIC // "+tr("CLASSIC_TITLE"),Vector2(0,0),Vector2(1266,60),36)
+	seed_edit=null
+	timer_button=null
+	timer_readout=null
+	start_button=null
+	label("CLASSIC // "+tr("CLASSIC_TITLE"),Vector2(0,0),Vector2(850,60),36)
+	if playing:
+		_build_play()
+	else:
+		_build_setup()
+	refresh()
+	if playing: Access.focus_tiles(tiles)
+	else: Access.focus_first(body)
+func _build_setup() -> void:
 	for i in range(3):
-		var n: int=[6,8,10][i]
-		var b:=button("%d × %d" % [n,n],Vector2(i*200,65),Vector2(185,54),_size.bind(i))
-		b.disabled=model.profile==i
+		var n: int=Classic.Profiles.SIZES[i]
+		var b:=button("%d × %d" % [n,n],Vector2(i*170,65),Vector2(158,54),_size.bind(i))
+		b.name="ClassicSize_"+str(i)
+		b.disabled=selected_profile==i
+	_build_grid(Classic.Profiles.SIZES[selected_profile],470.0,Vector2(16,140))
+	readout=label("",Vector2(550,85),Vector2(680,230),28)
+	label(tr("CORE_SEED"),Vector2(550,328),Vector2(680,42))
+	seed_edit=LineEdit.new()
+	seed_edit.name="ClassicSeed"
+	seed_edit.position=Vector2(550,378)
+	seed_edit.size=Vector2(680,56)
+	seed_edit.text=selected_seed
+	seed_edit.text_changed.connect(func(value: String):
+		selected_seed=value
+		if is_instance_valid(start_button): start_button.disabled=not value.is_valid_int())
+	body.add_child(seed_edit)
+	timer_button=button("",Vector2(550,455),Vector2(680,60),_toggle_timer)
+	timer_button.name="ClassicTimerToggle"
+	start_button=button(tr("REF_CLASSIC_START"),Vector2(550,568),Vector2(330,65),_start)
+	start_button.name="ClassicStart"
+	start_button.disabled=not selected_seed.is_valid_int()
+	button(tr("VIS_BACK"),Vector2(900,568),Vector2(330,65),func(): back.emit())
+func _build_play() -> void:
+	readout=label("",Vector2(0,125),Vector2(300,335),29)
+	readout.name="ClassicMatchStats"
+	var retry:=button(tr("REF_CLASSIC_RESTART"),Vector2(0,485),Vector2(300,65),_retry)
+	retry.name="ClassicRestart"
+	timer_readout=label("",Vector2(905,0),Vector2(325,82),56)
+	timer_readout.name="ClassicMatchTimer"
+	timer_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	timer_readout.visible=model.timer_enabled
+	_build_grid(model.width(),620.0,Vector2(360,70))
+func _build_grid(width: int,limit: float,pos: Vector2) -> void:
 	var grid:=GridContainer.new()
-	grid.columns=model.width()
-	grid.position=Vector2(16,140)
+	grid.name="ClassicField"
+	grid.columns=width
 	grid.add_theme_constant_override("h_separation",4)
 	grid.add_theme_constant_override("v_separation",4)
 	body.add_child(grid)
-	var extent: float=floor((470.0-(model.width()-1)*4)/model.width())
+	var extent: float=floorf((limit-(width-1)*4)/width)
+	var full: float=extent*width+4*(width-1)
+	grid.position=pos+Vector2((limit-full)*0.5,(limit-full)*0.5)
 	var focus: StyleBoxFlat=Access.focus_style(high_contrast)
-	for i in range(model.width()*model.width()):
+	for i in range(width*width):
 		var tile:=Button.new()
 		tile.custom_minimum_size=Vector2(extent,extent)
-		tile.add_theme_font_size_override("font_size",int(extent*(0.76 if large_symbols else 0.62)))
+		tile.add_theme_font_size_override("font_size",maxi(14,int(extent*(0.76 if large_symbols else 0.62))))
 		tile.add_theme_stylebox_override("focus",focus)
-		tile.pressed.connect(_move.bind(i,"reveal"))
-		tile.gui_input.connect(_input_tile.bind(i))
+		tile.disabled=not playing
+		if playing:
+			tile.pressed.connect(_move.bind(i,"reveal"))
+			tile.gui_input.connect(_input_tile.bind(i))
+		else:
+			tile.focus_mode=Control.FOCUS_NONE
+			tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		grid.add_child(tile)
 		tiles.append(tile)
-	label(tr("CORE_SEED"),Vector2(520,145),Vector2(710,40))
-	seed_edit=LineEdit.new()
-	seed_edit.position=Vector2(520,190)
-	seed_edit.size=Vector2(710,52)
-	seed_edit.text=str(model.seed_value)
-	body.add_child(seed_edit)
-	timer_button=button("",Vector2(520,263),Vector2(710,56),_toggle_timer)
-	readout=label("",Vector2(520,340),Vector2(710,200),28)
-	button(tr("TUT_REPEAT"),Vector2(520,565),Vector2(340,58),_retry)
-	button(tr("VIS_BACK"),Vector2(880,565),Vector2(350,58),func(): back.emit())
-	refresh()
-	Access.focus_tiles(tiles)
 func _size(i: int) -> void:
-	model.start(i,model.seed_value)
+	if playing: return
+	selected_profile=clampi(i,0,2)
 	rebuild()
+func _start() -> void:
+	if playing or not selected_seed.is_valid_int(): return
+	model.start(selected_profile,selected_seed.to_int())
+	model.timer_enabled=selected_timer
+	start_requested.emit()
 func _retry() -> void:
-	var seed_value: int=seed_edit.text.to_int() if seed_edit.text.is_valid_int() else model.seed_value
-	model.start(model.profile,seed_value)
+	if not playing: return
+	model.start(model.profile,model.seed_value)
 	rebuild()
 func _toggle_timer() -> void:
-	model.timer_enabled=not model.timer_enabled
+	if playing: return
+	selected_timer=not selected_timer
 	refresh()
 func _input_tile(event: InputEvent,index: int) -> void:
+	if not playing or not can_process(): return
 	if Access.grid_key(event,tiles,index,model.width()): return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_RIGHT:
@@ -106,16 +165,21 @@ func _input_tile(event: InputEvent,index: int) -> void:
 			tiles[index].accept_event()
 			_move(index,"chord")
 func _move(index: int,mode: String) -> void:
-	if model.board==null and seed_edit.text.is_valid_int(): model.seed_value=seed_edit.text.to_int()
+	if not playing or not can_process(): return
 	if model.act(index,mode): clicked.emit()
 	refresh()
 func _process(delta: float) -> void:
-	if not is_instance_valid(readout): return
+	if not playing or not is_instance_valid(readout): return
 	model.tick(delta)
 	if model.timer_enabled and int(model.elapsed)!=shown_second: _update_readout()
 func _update_readout() -> void:
 	shown_second=int(model.elapsed)
 	readout_updates+=1
+	if not playing:
+		var n: int=Classic.Profiles.SIZES[selected_profile]
+		readout.text=tr("CLASSIC_READY")+"\n\n"+tr("REF_BOARD")+" %d × %d\n" % [n,n]+tr("REF_MINES")+" %d\n\n" % Classic.Profiles.MINES[selected_profile]+tr("REF_CLASSIC_PREVIEW")
+		readout.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,readout.text,28,text_scale,readout.size,true))
+		return
 	var b: Board=model.board
 	var flags: int=0
 	if b!=null:
@@ -124,12 +188,13 @@ func _update_readout() -> void:
 	var state: String="CLASSIC_READY"
 	if model.generation_failed: state="CH_INVALID"
 	elif b!=null: state="CH_VICTORY" if b.won() else ("CH_DEFEAT" if b.finished() else "CORE_ACTIVE")
-	readout.text=tr(state)+"\n"+tr("CLASSIC_MINES")+" %d / %d" % [flags,model.mines()]
-	if model.timer_enabled: readout.text+="\n"+tr("CLASSIC_TIMER")+" %02d:%02d" % [int(model.elapsed)/60,int(model.elapsed)%60]
+	readout.text=tr(state)+"\n\n"+tr("REF_MINES")+" %d\n" % model.mines()+tr("REF_FLAGS")+" %d\n" % flags+tr("REF_OPENED")+" %d" % (b.opened if b!=null else 0)
+	readout.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,readout.text,29,text_scale,readout.size,true))
+	if is_instance_valid(timer_readout):
+		timer_readout.text="%02d:%02d" % [floori(model.elapsed/60.0),int(model.elapsed)%60]
 func refresh() -> void:
-	var b: Board=model.board
-	seed_edit.editable=b==null
-	timer_button.text=tr("CLASSIC_TIMER")+" / "+tr("CLASSIC_ON" if model.timer_enabled else "CLASSIC_OFF")
+	var b: Board=model.board if playing else null
+	if is_instance_valid(timer_button): timer_button.text=tr("CLASSIC_TIMER")+" / "+tr("CLASSIC_ON" if selected_timer else "CLASSIC_OFF")
 	_update_readout()
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
@@ -139,7 +204,7 @@ func refresh() -> void:
 		elif state==Board.Cell.FLAG: tile.text="⚑"
 		elif state==Board.Cell.NEUTRALIZED: tile.text="×"
 		elif b!=null and b.finished() and not b.won() and b._mask[i]==1: tile.text="×"
-		tile.disabled=b!=null and b.finished()
+		tile.disabled=not playing or (b!=null and b.finished())
 		var fill: Color=Color("081a11") if state==Board.Cell.OPEN else Color("183b27")
 		if tile.text=="×": fill=Color("491e19")
 		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(Color("53775d"),high_contrast),2,false)

@@ -28,11 +28,11 @@ func run() -> void:
 	client.request=null
 	client.configure("https://saperror.example.test")
 	client.set_permission(true)
-	ui._show("classic")
+	ui._show("classic_play")
 	root.grab_focus()
 	await create_timer(1.5).timeout
 	check(root.has_focus(),"actual native window has focus")
-	check(ui.screen=="classic","actual classic screen")
+	check(ui.screen=="classic_play","actual classic screen")
 	var start: int=Time.get_ticks_msec()
 	var before: float=client.active_seconds
 	await create_timer(20.0).timeout
@@ -45,7 +45,7 @@ func run() -> void:
 	var paused: float=client.active_seconds
 	await create_timer(2.0).timeout
 	check(absf(client.active_seconds-paused)<0.1,"menu time excluded")
-	ui._show("classic")
+	ui._show("classic_play")
 	await create_timer(2.0).timeout
 	check(client.active_seconds>paused+1.0,"offline gameplay clock resumes")
 	client.set_permission(false)

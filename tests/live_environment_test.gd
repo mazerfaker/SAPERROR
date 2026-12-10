@@ -104,6 +104,9 @@ func run() -> void:
 	var ui=game.ui
 	ui._show("classic")
 	game._process(0.016)
+	check(game.live.clock.mode=="MAIN_MENU","classic setup has no active status")
+	ui._show("classic_play")
+	game._process(0.016)
 	check(game.live.clock.mode=="MATCH_ACTIVE","classic field yellow")
 	ui.classic.start(0,1701)
 	ui.classic.act(0)

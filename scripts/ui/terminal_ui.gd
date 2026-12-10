@@ -322,7 +322,7 @@ func _show(next: String) -> void:
 	elif screen == "confirm_run": _confirm_run()
 	elif screen == "text_scale": _text_scale_page()
 	elif screen == "modes": _modes()
-	elif screen == "classic": _classic()
+	elif screen in ["classic","classic_play"]: _classic()
 	elif screen == "free_complete": _free_complete()
 	elif screen == "campaign_intro": _campaign_intro()
 	elif screen == "campaign_boss": _campaign_boss()
@@ -1266,7 +1266,7 @@ func live_environment_status() -> String:
 		"game":
 			if board!=null and board.finished(): return "LEVEL_COMPLETE" if board.won() else "ROUND_LOST"
 			return "MATCH_ACTIVE"
-		"classic":
+		"classic_play":
 			if classic.board!=null and classic.board.finished(): return "LEVEL_COMPLETE" if classic.board.won() else "ROUND_LOST"
 			return "MATCH_ACTIVE"
 		"challenge","campaign_boss","campaign_archive","rewrite_trial":
@@ -1293,7 +1293,7 @@ func _analytics_tick(_delta: float) -> void:
 		stage=sector_number
 		if screen=="game": observed=board
 		elif is_instance_valid(active_trial) and active_trial.model.valid: observed=active_trial.model.board()
-	elif screen=="classic":
+	elif screen=="classic_play":
 		mode="classic"
 		difficulty=classic.profile
 		observed=classic.board
@@ -2187,12 +2187,15 @@ func _show_gallery_ending(id: String) -> void:
 func _classic() -> void:
 	var view:=ClassicUI.new()
 	view.model=classic
+	view.playing=screen=="classic_play"
+	view.text_scale=text_scale
 	view.position=Vector2(80,180)
 	view.size=Vector2(1266,710)
 	view.theme=theme
 	view.high_contrast=high_contrast
 	view.large_symbols=large_symbols
 	view.back.connect(func(): _show("modes"))
+	view.start_requested.connect(func(): _show("classic_play"))
 	view.clicked.connect(func(): audio.play_event("key"))
 	view.ui_clicked.connect(func(): audio.play_event("menu_click"))
 	page.add_child(view)

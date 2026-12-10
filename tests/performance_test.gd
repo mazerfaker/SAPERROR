@@ -76,6 +76,7 @@ func run() -> void:
 	game.queue_free()
 	var classic:=ClassicUI.new()
 	classic.model=Classic.new()
+	classic.playing=true
 	classic.model.start(1,1701)
 	classic.size=Vector2(1266,710)
 	root.add_child(classic)
