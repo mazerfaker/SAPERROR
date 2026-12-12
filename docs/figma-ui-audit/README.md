@@ -45,3 +45,5 @@ Retry 48999654571 did not start a job: workflow generation accidentally expanded
 
 ## Stage 5B — source-art review and capture preparation
 Stage 5A CI 48999750885 completed successfully: 10/10 source integrity, all focused regressions, 126 native captures. Prepare review-only previews from verified private release asset 870955924, pinned SHA-256, with no Godot rebuild. The previous baseline remains intact. Nine layer occurrences awaiting exact export correspond to six distinct narrative artworks (ACT 1, ACT 2, ACT 4 and three endings); gallery duplicates may be reused only after verification. Exact new ACT 4 artwork is not interchangeable with the ADMIN boss emblem. Existing act/endings stay unchanged until original art is confirmed. No new game release or visual acceptance claim.
+
+2026-12-12: review-only capture recovery passed (49002706995), 126 verified previews committed. Live Figma revision drift discovered. See REVISION_DRIFT_2026-12-12.md for exact changes, six inspected native screens, superseded export requirements, and Figma Starter call-limit blocker. Stage 5B/6 not accepted. No runtime changes.
