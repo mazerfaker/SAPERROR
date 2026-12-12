@@ -1,19 +1,19 @@
 name: Windows Core + Visual QA
 on:
   push:
-    branches: [ui-refinement, live-v25-integration, visual-foundation]
+    branches: [ui-refinement, live-v25-integration, visual-foundation, upgrade/godot-4.8]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   core:
-    if: github.ref == 'refs/heads/ui-refinement' || github.ref == 'refs/heads/live-v25-integration' || github.ref == 'refs/heads/visual-foundation'
+    if: github.ref == 'refs/heads/upgrade/godot-4.8' || github.ref == 'refs/heads/ui-refinement' || github.ref == 'refs/heads/live-v25-integration' || github.ref == 'refs/heads/visual-foundation'
     permissions:
       contents: write # draft release asset delivery; no publication
     runs-on: windows-2022
     timeout-minutes: 45
     env:
-      GODOT_VERSION: '4.7.2-stable'
+      GODOT_VERSION: '4.8-stable'
       GAME_VERSION: '1.2.0'
     steps:
       - name: Windows prerequisites
@@ -105,7 +105,7 @@ jobs:
             if (Select-String -Path "build/logs/$log" -Pattern 'SCRIPT ERROR|Parse Error|ERROR:' -Quiet) { throw "Godot reported errors: $log" }
           }
           Invoke-Godot 'version.txt' @('--version')
-          if ((Get-Content build/logs/version.txt -Raw) -notmatch '^4\.7\.2\.stable') { throw 'Unexpected Godot version' }
+          if ((Get-Content build/logs/version.txt -Raw) -notmatch '^4\.8\.stable') { throw 'Unexpected Godot version' }
           Invoke-Godot 'import.txt' @('--headless','--path','.','--editor','--import')
           Invoke-Godot 'tests.txt' @('--headless','--path','.','--script','res://tests/core_test.gd')
           if (-not (Select-String -Path build/logs/tests.txt -Pattern 'CORE_QA.*failures=0.*seeds=1000' -Quiet)) { throw 'Missing QA success marker' }
@@ -351,14 +351,14 @@ jobs:
           if ($env:GH_REPO -ne 'mazerfaker/SAPERROR' -or $env:REPO_PRIVATE -ne 'true') { throw 'Private repository required for archive delivery' }
           $privateNow = gh api "repos/$env:GH_REPO" --jq '.private'
           if ($LASTEXITCODE -ne 0 -or "$privateNow" -ne 'true') { throw 'Repository privacy could not be verified' }
-          $tag = "private-v$env:GAME_VERSION-build-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $tag = "private-v$env:GAME_VERSION-godot48-build-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
           $files = @('Windows_x64','Source','Patch','Setup','UI_QA') | ForEach-Object {
             Get-Item -LiteralPath "build/dist/SAPERROR_v${env:GAME_VERSION}_${_}.zip"
           }
           $files = @($files) + @(Get-Item -LiteralPath 'build/dist/SHA256SUMS.txt')
           $filePaths = @($files | ForEach-Object { $_.FullName })
-          $notes = "Private-use candidate, not published. Source commit: $env:GITHUB_SHA. All mandatory CI and package checks passed before delivery. Manual hardware acceptance and redistribution rights remain unconfirmed. Keep the repository private. Run: $env:GITHUB_SERVER_URL/$env:GH_REPO/actions/runs/$env:GITHUB_RUN_ID"
-          gh release create $tag @filePaths --repo $env:GH_REPO --draft --prerelease --target $env:GITHUB_SHA --title "SAPERROR $env:GAME_VERSION - private build" --notes $notes
+          $notes = "Private-use Godot 4.8 migration candidate, not published. Source commit: $env:GITHUB_SHA. All mandatory CI and package checks passed before delivery. Manual hardware acceptance and redistribution rights remain unconfirmed. Keep the repository private. Run: $env:GITHUB_SERVER_URL/$env:GH_REPO/actions/runs/$env:GITHUB_RUN_ID"
+          gh release create $tag @filePaths --repo $env:GH_REPO --draft --prerelease --target $env:GITHUB_SHA --title "SAPERROR $env:GAME_VERSION - Godot 4.8 migration test" --notes $notes
           if ($LASTEXITCODE -ne 0) { throw 'Draft release asset delivery failed' }
           $releaseJson = gh release view $tag --repo $env:GH_REPO --json databaseId,isDraft,isPrerelease,targetCommitish,url
           if ($LASTEXITCODE -ne 0) { throw 'Cannot verify draft release' }
