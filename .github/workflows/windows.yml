@@ -1,13 +1,13 @@
 name: Windows Core + Visual QA
 on:
   push:
-    branches: [ui-refinement, live-v25-integration, visual-foundation, upgrade/godot-4.8]
+    branches: [ui-refinement, live-v25-integration, visual-foundation, upgrade/godot-4.8, figma-ui-integration]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   core:
-    if: github.ref == 'refs/heads/upgrade/godot-4.8' || github.ref == 'refs/heads/ui-refinement' || github.ref == 'refs/heads/live-v25-integration' || github.ref == 'refs/heads/visual-foundation'
+    if: github.ref == 'refs/heads/figma-ui-integration' || github.ref == 'refs/heads/upgrade/godot-4.8' || github.ref == 'refs/heads/ui-refinement' || github.ref == 'refs/heads/live-v25-integration' || github.ref == 'refs/heads/visual-foundation'
     permissions:
       contents: write # draft release asset delivery; no publication
     runs-on: windows-2022
@@ -111,9 +111,6 @@ jobs:
           if (-not (Select-String -Path build/logs/tests.txt -Pattern 'CORE_QA.*failures=0.*seeds=1000' -Quiet)) { throw 'Missing QA success marker' }
           Invoke-Godot 'ui-refinement-tests.txt' @('--headless','--path','.','--script','res://tests/ui_refinement_test.gd')
           if (-not (Select-String -Path build/logs/ui-refinement-tests.txt -Pattern 'UI_REFINEMENT_QA.*failures=0' -Quiet)) { throw 'UI refinement regression failed' }
-          Invoke-Godot 'analytics-tests.txt' @('--headless','--path','.','--script','res://tests/analytics_test.gd')
-          if (-not (Select-String -Path build/logs/analytics-tests.txt -Pattern 'ANALYTICS_QA failures=0' -Quiet)) { throw 'Missing analytics QA marker' }
-          if (-not (Select-String -Path build/logs/analytics-tests.txt -Pattern 'RC8_PRIVACY_QA checks=\d+ failures=0' -Quiet)) { throw 'Missing RC8 privacy QA marker' }
           Invoke-Godot 'visual-tests.txt' @('--headless','--path','.','--script','res://tests/visual_test.gd')
           if (-not (Select-String -Path build/logs/visual-tests.txt -Pattern 'VISUAL_QA.*failures=0' -Quiet)) { throw 'Missing visual QA marker' }
           Invoke-Godot 'audio-tests.txt' @('--headless','--path','.','--script','res://tests/audio_test.gd')
@@ -185,13 +182,13 @@ jobs:
           $log = Join-Path $PWD 'build/logs/ui-refinement-render.txt'
           $args = @('--path','.', '--windowed','--resolution','1280x720','--script','res://tests/ui_refinement_render_test.gd','--log-file', $log)
           $proc = Start-Process -FilePath $env:GODOT_EXE -ArgumentList $args -PassThru
-          if (!$proc.WaitForExit(185000)) { $proc.Kill(); throw 'UI screenshot QA timeout' }
-          if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'UI_RENDER_QA failures=0.*screenshots=42' -Quiet)) {
+          if (!$proc.WaitForExit(505000)) { $proc.Kill(); throw 'UI screenshot QA timeout' }
+          if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'UI_RENDER_QA failures=0.*screenshots=124' -Quiet)) {
             if (Test-Path $log) { Get-Content $log }
             throw 'UI screenshot and native input QA failed'
           }
           $images = @(Get-ChildItem build/logs/ui-refinement -File -Filter '*.png')
-          if ($images.Count -ne 42 -or @($images | Where-Object Length -le 0).Count -gt 0) { throw 'Missing control screenshots' }
+          if ($images.Count -ne 124 -or @($images | Where-Object Length -le 0).Count -gt 0) { throw 'Missing control screenshots' }
           Get-Content $log
           Copy-Item $log build/logs/ui-refinement/QA.txt
           Copy-Item build/logs/ui-refinement-tests.txt build/logs/ui-refinement/HEADLESS_QA.txt
@@ -210,14 +207,6 @@ jobs:
             "LIVE_RENDER UNCONFIRMED: $_ ; manual GPU/audio QA required" | Tee-Object -FilePath build/logs/live-render-status.txt
             Write-Warning 'Native render or audio validation unavailable/failed. Do not treat package as visually accepted.'
           }
-      - name: Native analytics clock and offline gameplay QA
-        shell: pwsh
-        run: |
-          $log = Join-Path $PWD 'build/logs/native-analytics.txt'
-          $args = @('--path','.', '--windowed','--resolution','1280x720','--script','res://tests/native_analytics_test.gd','--log-file', $log)
-          $proc = Start-Process -FilePath $env:GODOT_EXE -ArgumentList $args -PassThru
-          if (!$proc.WaitForExit(90000)) { $proc.Kill(); throw 'Native analytics QA timed out' }
-          if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'NATIVE_ANALYTICS_QA.*failures=0' -Quiet)) { throw 'Native analytics QA failed' }
       - name: Native CRT power framebuffer QA
         shell: pwsh
         run: |
@@ -283,7 +272,6 @@ jobs:
           }
           Copy-Item README.md build/windows/README.md
           Copy-Item LICENSES.md build/windows/LICENSES.md
-          Copy-Item PRIVACY.md build/windows/PRIVACY.md
           Copy-Item docs/FINAL_BETA_QA.md build/windows/FINAL_BETA_QA.md
           Copy-Item docs/RELEASE_CANDIDATE.md build/windows/RELEASE_CANDIDATE.md
           Copy-Item docs/RELEASE_NOTES_100.md build/windows/RELEASE_NOTES.md
@@ -303,7 +291,7 @@ jobs:
           # Inspect actual ZIP contents, not only the existence of output paths.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $expected = @{
-            "SAPERROR_v${env:GAME_VERSION}_Windows_x64.zip" = @('SAPERROR.exe','SAPERROR.pck','README.md','LICENSES.md','PRIVACY.md','FINAL_BETA_QA.md','SAPERROR.ico','licenses/godot/LICENSE.txt','licenses/godot/COPYRIGHT.txt','RELEASE_CANDIDATE.md','RELEASE_NOTES.md','HOTFIX_NOTES.md','LIVE_V25_NOTES.md','UI_REFINEMENT_NOTES.md')
+            "SAPERROR_v${env:GAME_VERSION}_Windows_x64.zip" = @('SAPERROR.exe','SAPERROR.pck','README.md','LICENSES.md','FINAL_BETA_QA.md','SAPERROR.ico','licenses/godot/LICENSE.txt','licenses/godot/COPYRIGHT.txt','RELEASE_CANDIDATE.md','RELEASE_NOTES.md','HOTFIX_NOTES.md','LIVE_V25_NOTES.md','UI_REFINEMENT_NOTES.md')
             "SAPERROR_v${env:GAME_VERSION}_Source.zip" = @('project.godot','export_presets.cfg','docs/SAPERROR_GDD.md','assets/art/terminal_original.png','assets/live_v25/config.json','assets/live_v25/approved-sha256.json','assets/live_v25/assets/lamp_on.png','assets/live_v25/assets/lamp_off.png','assets/live_v25/assets/01_Old_Ballast(3).wav','assets/live_v25/reference/off.png','assets/audio/finntastico-old-computer-click-152513.mp3','assets/audio/dragon-studio-glitch-effect-1-397982.mp3','assets/narrative/bosses/watcher.svg','assets/narrative/bosses/liar.svg','assets/narrative/bosses/loop.svg','assets/narrative/bosses/admin.svg','assets/narrative/acts/boot.svg','assets/narrative/acts/corruption.svg','assets/narrative/acts/echo.svg','assets/narrative/acts/admin.svg','assets/narrative/endings/shutdown.svg','assets/narrative/endings/containment.svg','assets/narrative/endings/rewrite.svg')
           }
           $expected["SAPERROR_v${env:GAME_VERSION}_Patch.zip"] = @('changes.patch','patch-base.txt')
@@ -319,18 +307,10 @@ jobs:
             } finally { $zip.Dispose() }
             Get-FileHash $path | Out-File -Append build/logs/artifact-hashes.txt
           }
-      - name: Build final Retro98 installer
-        shell: pwsh
-        run: |
-          if (!(Test-Path 'installer/setup_art.png') -or !(Test-Path 'installer/setup_icon.ico')) {
-            throw 'Release build requires approved installer artwork and icon.'
-          } else {
-            & ./installer/build.ps1 -Version $env:GAME_VERSION -Smoke
-          }
       - name: Verify final archives and write SHA256 manifest
         shell: pwsh
         run: |
-          $names = @('Windows_x64','Source','Patch','Setup','UI_QA')
+          $names = @('Windows_x64','Source','Patch','UI_QA')
           $manifest = foreach ($name in $names) {
             $path = "build/dist/SAPERROR_v${env:GAME_VERSION}_${name}.zip"
             if (!(Test-Path $path) -or (Get-Item $path).Length -le 0) { throw "Missing final archive: $path" }
@@ -352,7 +332,7 @@ jobs:
           $privateNow = gh api "repos/$env:GH_REPO" --jq '.private'
           if ($LASTEXITCODE -ne 0 -or "$privateNow" -ne 'true') { throw 'Repository privacy could not be verified' }
           $tag = "private-v$env:GAME_VERSION-godot48-build-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-          $files = @('Windows_x64','Source','Patch','Setup','UI_QA') | ForEach-Object {
+          $files = @('Windows_x64','Source','Patch','UI_QA') | ForEach-Object {
             Get-Item -LiteralPath "build/dist/SAPERROR_v${env:GAME_VERSION}_${_}.zip"
           }
           $files = @($files) + @(Get-Item -LiteralPath 'build/dist/SHA256SUMS.txt')
@@ -384,6 +364,6 @@ jobs:
         run: |
           if (Test-Path build/logs) {
             Get-ChildItem build/logs -File -Filter '*.txt' | ForEach-Object {
-              Select-String -LiteralPath $_.FullName -Pattern 'LIVE_RENDER|NATIVE_SOAK|CRT_POWER_QA|NATIVE_ANALYTICS_QA|LONG_RUN_QA|LIVE_QA|UI_REFINEMENT_QA|UI_RENDER_QA|FAIL:|SCRIPT ERROR|Parse Error' | Select-Object -Last 12
+              Select-String -LiteralPath $_.FullName -Pattern 'LIVE_RENDER|NATIVE_SOAK|CRT_POWER_QA|LONG_RUN_QA|LIVE_QA|UI_REFINEMENT_QA|UI_RENDER_QA|FAIL:|SCRIPT ERROR|Parse Error' | Select-Object -Last 12
             }
           }

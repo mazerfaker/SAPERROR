@@ -42,7 +42,7 @@ var frozen_settings: Array=[]
 var suspended_trial: Challenge
 var suspended_trial_key: String=""
 const PAUSABLE := ["game","classic_play","campaign_intro","shop","campaign_boss","challenge","campaign_archive","rewrite_trial"]
-const SETTINGS_PAGES := ["settings","audio","accessibility","privacy","resolution","text_scale"]
+const SETTINGS_PAGES := ["settings","audio","accessibility","resolution","text_scale"]
 var profile_detail: Label
 var profile_hearts: Hearts
 var health_hearts: Hearts
@@ -74,13 +74,6 @@ signal immersion_triggered(id: String)
 const Immersion=preload("res://scripts/ui/immersion.gd")
 var immersion_cooldown: float=0.0
 const Access=preload("res://scripts/ui/accessibility.gd")
-const AnalyticsConsent=preload("res://scripts/save/analytics_consent.gd")
-const AnalyticsClient=preload("res://scripts/analytics/client.gd")
-var telemetry: AnalyticsClient
-var analytics_consent_path: String=AnalyticsConsent.PATH
-var analytics_allowed: bool=false
-var analytics_save_error: bool=false
-var analytics_status_label: Label
 var high_contrast: bool=false
 var large_symbols: bool=false
 var clear_display: bool=false
@@ -194,12 +187,6 @@ var glitches: bool = true
 var global_amount: float = 0.0
 func _ready() -> void:
 	_load_session()
-	if DisplayServer.get_name()!="headless" or analytics_consent_path!=AnalyticsConsent.PATH:
-		analytics_allowed=AnalyticsConsent.allowed(analytics_consent_path)
-	telemetry=AnalyticsClient.new()
-	telemetry.configure(str(ProjectSettings.get_setting("saperror/analytics/endpoint","")))
-	telemetry.set_permission(analytics_allowed)
-	add_child(telemetry)
 	warning_pending=require_content_warning and not warning_acknowledged
 	warning_sound=bool(cfg.get_value("settings","sound",true))
 	TranslationServer.set_locale("uk" if is_uk else "en")
@@ -340,7 +327,6 @@ func _show(next: String) -> void:
 	guide_rule_help=null
 	active_trial=null
 	outcome_banner=null
-	analytics_status_label=null
 	if is_instance_valid(page):
 		remove_child(page)
 		page.queue_free()
@@ -360,7 +346,7 @@ func _build_screen() -> void:
 	header_cursor=null
 	header_emblem_slot=null
 	if not no_logo: _build_terminal_header()
-	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
+	if screen not in ["menu","settings","audio","accessibility","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
 		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
@@ -372,7 +358,6 @@ func _build_screen() -> void:
 	elif screen == "game": _game()
 	elif screen == "settings": _settings()
 	elif screen == "resolution": _resolution_settings()
-	elif screen == "privacy": _privacy_settings()
 	elif screen == "help": _help()
 	elif screen == "performance": _performance()
 	elif screen == "audio": _audio_settings()
@@ -411,7 +396,7 @@ func _build_screen() -> void:
 func _build_terminal_header() -> void:
 	var title_text: String="SAPERROR"
 	var width: float=550.0
-	if screen in ["settings","audio","accessibility","privacy","resolution","confirm_run"]:
+	if screen in ["settings","audio","accessibility","resolution","confirm_run"]:
 		title_text=tr("VIS_SETTINGS")
 		width=1059.0
 	elif screen=="profiles":
@@ -552,6 +537,15 @@ func _profile_details(i: int) -> void:
 
 func _start_profile(next_profile: int, story: bool = false, finite: bool = false, reward_mode: bool = false) -> void:
 	if protocol_active: return
+	# Generate once per new run, before the initial checkpoint and save.
+	var previous_seed: int = active_seed
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	active_seed = (int(rng.randi() & 0x7fffffff) << 32) | int(rng.randi())
+	while active_seed == previous_seed:
+		active_seed = (int(rng.randi() & 0x7fffffff) << 32) | int(rng.randi())
+	seed_value = str(active_seed)
+	if is_instance_valid(seed_input): seed_input.text = seed_value
 	suspended_trial=null
 	suspended_trial_key=""
 	campaign=Campaign.new()
@@ -938,8 +932,8 @@ func _settings_back() -> void:
 func _settings_nav(category: String) -> void:
 	var back:=_figma_nav(tr("VIS_BACK"),Rect2(124,835,250,57),_settings_back)
 	back.name="SettingsBack"
-	var ids: Array[String]=["settings","audio","accessibility","privacy"]
-	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE","PRIVACY_TITLE"]
+	var ids: Array[String]=["settings","audio","accessibility"]
+	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE"]
 	for i in range(ids.size()):
 		var tab:=_button(tr(keys[i]),Rect2(124+i*295,242,285,58),page,_show.bind(ids[i]),26)
 		tab.name="SettingsTab_"+ids[i]
@@ -972,33 +966,6 @@ func _settings() -> void:
 	_button(tr("VIS_FLICKER")+": "+_on_off(flicker),Rect2(124,586,575,62),page,func(): flicker = not flicker; _apply(); _show("settings"))
 	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0),Rect2(124,666,575,62),page,func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"))
 
-func _privacy_settings() -> void:
-	_settings_nav("privacy")
-	_label(tr("PRIVACY_BODY"),Rect2(124,320,1170,224),page,27)
-	var toggle:=_button(tr("PRIVACY_ANALYTICS")+": "+_on_off(analytics_allowed),Rect2(124,558,1170,76),page,func():
-		_set_analytics_consent(not analytics_allowed),28)
-	toggle.name="AnalyticsConsent"
-	var note: String=tr("PRIVACY_SAVE_ERROR" if analytics_save_error else "PRIVACY_NOTE")
-	if not analytics_save_error and (telemetry==null or telemetry.endpoint.is_empty()): note+="\n"+tr("PRIVACY_OFFLINE")
-	_label(note,Rect2(124,650,1170,112),page,22,AMBER if analytics_save_error else DIM)
-	analytics_status_label=_label(_analytics_status(),Rect2(124,743,1170,65),page,21,DIM)
-func _analytics_status() -> String:
-	if telemetry==null or not telemetry.enabled(): return tr("PRIVACY_STATUS_OFF")
-	var state: String=tr("PRIVACY_STATUS_WAIT")
-	if telemetry.in_flight: state=tr("PRIVACY_STATUS_SENDING")
-	elif telemetry.last_http_code==204 and telemetry.last_transport_result==HTTPRequest.RESULT_SUCCESS: state=tr("PRIVACY_STATUS_OK")
-	elif telemetry.last_transport_result!=-1: state=tr("PRIVACY_STATUS_ERROR") % [telemetry.last_http_code,telemetry.last_transport_result]
-	return tr("PRIVACY_STATUS_TIME") % [floori(telemetry.active_seconds),telemetry.accepted_seconds,state]
-func _set_analytics_consent(value: bool) -> void:
-	# Headless test runs must not change the real player's preference.
-	if DisplayServer.get_name()=="headless" and analytics_consent_path==AnalyticsConsent.PATH: return
-	# Revoke in-memory before attempting any disk write, including failed writes.
-	if not value and telemetry!=null: telemetry.set_permission(false)
-	analytics_save_error=not AnalyticsConsent.write_choice(value,analytics_consent_path)
-	if not value and analytics_save_error: DirAccess.remove_absolute(ProjectSettings.globalize_path(analytics_consent_path))
-	analytics_allowed=value and not analytics_save_error and AnalyticsConsent.allowed(analytics_consent_path)
-	if telemetry!=null: telemetry.set_permission(analytics_allowed)
-	_show("privacy")
 static func resolution_name(value: Vector2i) -> String:
 	return "%d × %d" % [value.x,value.y]
 static func fit_window_resolution(requested: Vector2i, available: Vector2i) -> Vector2i:
@@ -1342,7 +1309,7 @@ func _after_action(sound: String = "") -> void:
 		else:
 			losses += 1
 			if campaign.active: campaign_failed=true
-		if telemetry!=null and not protocol_active: telemetry.outcome(board.get_instance_id(),board.won())
+
 		outcome_triggered.emit(board.won())
 		_refresh()
 		if not protocol_active: _show_outcome(board.won())
@@ -1499,7 +1466,7 @@ func _protocol_lines(count: int) -> void:
 	for i in range(clampi(count,0,5)):
 		lines.append("> "+tr("K30_"+str(i)))
 	protocol_log.text = "\n\n".join(lines)
-# Presentation-only adapter: no change to gameplay rules or telemetry.
+# Presentation-only adapter: no change to gameplay rules.
 # Preserve a result during inter-sector screens; menus clear all three lamps.
 func live_environment_status() -> String:
 	if not pause_origin.is_empty(): return ""
@@ -1521,38 +1488,9 @@ func live_environment_status() -> String:
 		"free_complete","ending_scene","ending_choice": return "LEVEL_COMPLETE"
 		"shop","campaign_route","campaign_intro","admin_intro","campaign_boundary","journal": return ""
 	return "MAIN_MENU"
-func _analytics_tick(_delta: float) -> void:
-	if telemetry==null or not telemetry.enabled() or DisplayServer.get_name()=="headless": return
-	# Menus and minimized/unfocused windows are not active gameplay.
-	var mode: String=""
-	var difficulty: int=4
-	var stage: int=0
-	var observed: Board=null
-	var observed_screen: String=screen if pause_origin.is_empty() else pause_origin
-	if observed_screen in ["game","campaign_boss"] and not protocol_active:
-		mode="campaign" if campaign.active else ("free" if finite_run else "endless")
-		difficulty=profile
-		stage=sector_number
-		if observed_screen=="game": observed=board
-		elif is_instance_valid(active_trial) and active_trial.model.valid: observed=active_trial.model.board()
-	elif observed_screen=="classic_play":
-		mode="classic"
-		difficulty=classic.profile
-		observed=classic.board
-	elif observed_screen=="challenge":
-		mode="lab"
-		if is_instance_valid(active_trial) and active_trial.model.valid: observed=active_trial.model.board()
-	# TerminalUI lives in a SubViewport; use the actual native root Window.
-	var main_window: Window=get_tree().root
-	var focused: bool=main_window.has_focus() and main_window.mode!=Window.MODE_MINIMIZED
-	var finished_id: int=observed.get_instance_id() if observed!=null and observed.finished() else 0
-	telemetry.observe_clock(mode,difficulty,stage,Time.get_ticks_msec(),focused and pause_origin.is_empty() and not mode.is_empty() and finished_id==0,finished_id)
-	if finished_id!=0: telemetry.outcome(finished_id,observed.won())
 func _process(delta: float) -> void:
-	_analytics_tick(delta)
 	if screen=="game" and pause_origin.is_empty() and is_instance_valid(progress_fill):
 		progress_fill.size.x=progress_target if reduced else move_toward(progress_fill.size.x,progress_target,delta*520.0)
-	if screen=="privacy" and is_instance_valid(analytics_status_label): analytics_status_label.text=_analytics_status()
 	immersion_cooldown=maxf(0.0,immersion_cooldown-delta)
 	_update_header_caret(delta)
 	if not pause_origin.is_empty() or not protocol_active: return
@@ -2710,11 +2648,11 @@ func back_shortcut() -> bool:
 		return true
 	if screen in PAUSABLE: return _open_pause()
 	if screen=="menu": return false
-	if screen in ["settings","audio","accessibility","privacy"]:
+	if screen in ["settings","audio","accessibility"]:
 		_settings_back()
 		return true
 	var parent_screen: String={
-		"audio":"settings","resolution":"settings","privacy":"settings","accessibility":"settings","text_scale":"accessibility","confirm_run":"profiles","performance":"menu",
+		"audio":"settings","resolution":"settings":"settings","accessibility":"settings","text_scale":"accessibility","confirm_run":"profiles","performance":"menu",
 		"classic":"modes","profiles":"modes","challenge":"challenges",
 		"archive_preview":"archives","gallery_preview":"gallery","archives":"collection","gallery":"collection",
 		"campaign_archive":"campaign_route","rewrite_trial":"ending_choice"

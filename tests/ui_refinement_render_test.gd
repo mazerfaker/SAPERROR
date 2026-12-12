@@ -49,7 +49,6 @@ func run() -> void:
 	game.set_process(false)
 	var ui: UI=game.ui
 	ui.session_path="user://ui_render_%d.cfg" % OS.get_process_id()
-	ui.telemetry.set_permission(false)
 	ui.amount=0.45
 	ui.glass=true
 	ui.clear_display=false
@@ -85,7 +84,7 @@ func run() -> void:
 		ui._show("menu")
 		ui._show("collection")
 		await capture(game,vp,lang+"_14_collection")
-		for tab in ["settings","audio","accessibility","privacy"]:
+		for tab in ["settings","audio","accessibility"]:
 			ui._show(tab)
 			await capture(game,vp,lang+"_02_"+tab)
 		ui._show("modes")
@@ -207,7 +206,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		ui._reveal(0)
 		await capture(game,vp,"resolution_%dx%d_game" % [res.x,res.y])
-	check(frames==126,"all requested screenshots captured")
+	check(frames==124,"all requested screenshots captured")
 	print("UI_RENDER_QA failures=",failures," checks=",checks," screenshots=",frames)
 	game.queue_free()
 	quit(0 if failures==0 else 1)

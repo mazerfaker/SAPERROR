@@ -50,7 +50,7 @@ func run() -> void:
 			check(is_instance_valid(ui.header_title) and ui.tutorial_done==4,"menu branding and tutorial preserved")
 			await layout(ui,"menu "+lang)
 			ui._show("settings")
-			for tab in ["audio","accessibility","privacy","settings"]:
+			for tab in ["audio","accessibility","settings"]:
 				press(ui,"SettingsTab_"+tab)
 				check(ui.screen==tab,"category "+tab)
 				check(ui.header_title.text==ui.tr("VIS_SETTINGS"),"Figma settings title")
@@ -77,8 +77,14 @@ func run() -> void:
 			await layout(ui,"collection "+lang)
 		ui.text_scale=1.0
 		ui.theme=ui._terminal_theme()
-	ui._start_profile(1,false,false,true)
+	var seeds: Dictionary={}
+	for i in range(16):
+		ui._start_profile(1,false,false,true)
+		check(not seeds.has(ui.active_seed),"new run has fresh random seed")
+		seeds[ui.active_seed]=true
+		check(ui.seed_input.text==str(ui.active_seed),"new run seed shown before first click")
 	ui._reveal(0)
+	check(ui.active_seed==int(ui.seed_input.text),"first click keeps selected run seed")
 	check(ui.board!=null,"real main field")
 	var before: Dictionary=ui._snapshot_board()
 	var board_ref: Board=ui.board

@@ -8,7 +8,7 @@ Verified beta baseline: 6826dcd / CI 46047792977 (30 suites, 686123 assertions, 
 - Manual Windows acceptance and fixes: clean install/upgrade, fullscreen/windowed, physical displays, audio listening, actual hardware performance, novice and experienced players, all difficulty profiles, screenshots, both locales.
 - Review remaining GDD gaps, especially text scale and first-run flow. No unapproved mechanic expansion.
 ## RC.3 (proposed)
-- Installer and opt-in analytics only as separately reviewed release preparation, preserve offline gameplay, no credentials in repo, no analytics activated without consent. Audit asset license evidence and Steam package/capsules; release notes and checksums.
+- Portable Windows build only; no telemetry or collection. Audit asset license evidence and Steam package/capsules; release notes and checksums.
 ## Release gate
 No 1.0 until confirmed manual acceptance, unresolved critical/high issues closed, audio redistribution rights documented, verified Windows/source/patch, and explicit approval. Existing GitHub runner Node 20 warning is noncritical. Native smoke is not a real 72-hour hardware run.
 
@@ -17,8 +17,8 @@ Baseline RC.7 commit 64abdbfc6ccb1e59deb9fb2f71f4b05cc2aca9ca. Analytics unit, i
 
 ### Manual release acceptance (not yet confirmed)
 - [ ] Install the new Retro98 package on a real Windows PC; default unchecked; launch and play without internet, then test the portable package.
-- [ ] With explicit consent, play Classic or Campaign actively for at least 65 seconds; verify the RC.8 version/mode in the authenticated dashboard. This is a real voluntary session, not an automated production write.
-- [ ] Withdraw consent in Settings > Privacy; play again and confirm no new session or updates from that client; accepted records are retained according to PRIVACY.md.
+- [ ] Verify new saved runs receive different seeds and loading an existing save retains its seed.
+- [ ] Verify portable Windows ZIP launches offline without any telemetry settings or client.
 - [ ] Restart after withdrawal, confirm Off; opt in again and verify a fresh session. Disconnect internet while opted in and ensure gameplay continues.
 - [ ] Review clean install/upgrade/uninstall, both locales, accessibility and physical display/audio performance.
 - [ ] Obtain documented redistribution rights for all external audio identified in LICENSES.md, including the ballast recording; review source-package rights.
@@ -48,3 +48,6 @@ Verified baseline: 1.1.0 9ff4faf / CI 48400575025; five draft release assets ver
 2026-12-10: Windows CI 48565612005 (3475835) verified original PNG, icons, all V2.5 assets and import. New UI headless suite reported 23059 checks, zero assertion failures, but strict Godot log gate rejected TextServerAdvanced `_shape_run` `Parameter fd is null` at ui_refinement_test.gd:46 (theme replacement). Keep a stable SystemFont resource for the terminal lifetime, with unchanged family list and fallback order, and assert resource identity across all scale/locale cycles. This is a targeted hypothesis, not a confirmed engine fix. Strict ERROR detection unchanged. Native screenshots, remaining tests and packaging were not reached. Retry one comprehensive CI run.
 
 2026-12-10: CI 48566950493 (9dfe3ff) passed strict headless imports and UI_REFinement 23067 checks / 0 failures, UI_RENDER 93 checks / 42 screenshots / 0 failures, LONG_RUN 467472 / 0, FINAL_POLISH 12870 / 0, CRT and analytics gates, and exported Windows smoke/icon. Native soak was UNCONFIRMED despite the workflow step reporting success: 542 checks, one failure, hum wraps=1 and music wraps=1 at 72s; runner about 18 FPS. Packaging correctly refused this status. Extend native soak to 120 real seconds (with larger timeouts) retaining minimum one actual hum wrap and two actual music wraps, continuous playback, unchanged player/resource identity and all existing packaging gates. No game code/audio changes and no suppression of failures. WASAPI output initialization warnings on hosted runner mean physical sound output is not confirmed. No new release assets until all gates pass.
+
+## Technical revision (1.2.0)
+Installer and analytics client/backend sources and related workflows removed from this branch. Existing save format and approved game assets retained. New runs receive a random initial seed before saving. Historical records above refer to earlier builds, not current requirements. Existing deployed Cloudflare services and historical data are outside this repository change. CI pending.
