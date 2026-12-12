@@ -1413,3 +1413,18 @@ msgstr "Записи пам’яті"
 
 msgid "FIGMA_ENDING_GALLERY"
 msgstr "Галерея кінцівок"
+
+msgid "FIGMA_ROUND_WON"
+msgstr "СЕКТОР ЗАВЕРШЕНО"
+
+msgid "FIGMA_ROUND_LOST"
+msgstr "СИГНАЛ ВТРАЧЕНО"
+
+msgid "FIGMA_ROUND_RESTORED"
+msgstr "Архів відновлено."
+
+msgid "FIGMA_ROUND_EXHAUSTED"
+msgstr "Здоров’я вичерпано."
+
+msgid "FIGMA_ROUND_PREVIEW"
+msgstr "Перегляд: наступний сектор"

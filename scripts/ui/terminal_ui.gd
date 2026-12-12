@@ -337,6 +337,7 @@ func _show(next: String) -> void:
 	guide_rule_title=null
 	guide_rule_help=null
 	active_trial=null
+	outcome_banner=null
 	analytics_status_label=null
 	if is_instance_valid(page):
 		remove_child(page)
@@ -357,7 +358,7 @@ func _build_screen() -> void:
 	header_cursor=null
 	header_emblem_slot=null
 	if not no_logo: _build_terminal_header()
-	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial"] and not (screen=="shop" and economy.choice_mode):
+	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
 		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
@@ -416,6 +417,33 @@ func _build_terminal_header() -> void:
 	elif screen in ["classic","classic_play"]:
 		title_text="CLASSIC // "+tr("CLASSIC_TITLE")
 		width=862.0
+	elif screen=="campaign_intro":
+		var act: int=campaign.act_index(sector_number)
+		title_text="ACT %d // %s" % [act+1,Campaign.ACT_IDS[act]]
+		width=float([784,893,722,706][act])
+	elif screen=="campaign_route":
+		title_text=tr("CAM_ROUTE")
+		width=690.0
+	elif screen=="campaign_archive" and campaign.compact:
+		title_text=tr("COL_TITLE_MEMORY_%02d" % sector_number)
+		width=856.0
+	elif screen=="archive_preview":
+		title_text=tr("COL_TITLE_"+archive_preview)
+		width=856.0
+	elif screen=="ending_choice":
+		title_text=tr("CAM_FINAL_CHOICE")
+		width=959.0
+	elif screen in ["ending_scene","gallery_preview"]:
+		var id: String=campaign.ending if screen=="ending_scene" else gallery_preview
+		if id!="SHUTDOWN":
+			title_text="MINE // "+id
+			width=895.0 if id=="CONTAINMENT" else 732.0
+	elif screen=="gallery":
+		title_text=tr("CAM_GALLERY")+" %d/3" % ending_gallery.size()
+		width=889.0
+	elif screen=="archives":
+		title_text=tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size()
+		width=818.0
 	elif screen=="tutorial":
 		title_text=tr("VIS_TUTORIAL").to_upper()
 		width=820.0
@@ -447,6 +475,8 @@ func _build_terminal_header() -> void:
 		var id: String=campaign.boss_pending(sector_number)
 		var tint:=Color("d36c60") if id=="ADMIN" else (Color("a0c2c4") if id=="LOOP" else GREEN)
 		for l in [header_title,header_cursor]: l.add_theme_color_override("font_color",Access.readable(tint,high_contrast))
+	if screen=="campaign_intro" and campaign.act_index(sector_number)==3:
+		for l in [header_title,header_cursor]: l.add_theme_color_override("font_color",Access.readable(Color("d36c60"),high_contrast))
 	header_emblem_slot=Control.new()
 	header_emblem_slot.name="HeaderEmblemSlot"
 	header_emblem_slot.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -783,24 +813,104 @@ func end_boot() -> void:
 		boot_overlay = null
 		if is_instance_valid(page): page.show()
 func _show_outcome(won: bool) -> void:
-	if is_instance_valid(outcome_banner):
-		outcome_banner.queue_free()
-	var banner := Panel.new()
-	outcome_banner = banner
-	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tint: Color = GREEN if won else RED
-	banner.add_theme_stylebox_override("panel",_style(Color("0b2115") if won else Color("341b17"),tint,3))
-	_place(banner,Rect2(376,399,674,170),page)
-	var headline := _label(tr("VIS_WIN_BANNER" if won else "VIS_LOSS_BANNER"),Rect2(12,16,650,76),banner,40,tint)
-	headline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	headline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var hint := _label(tr("CORE_WIN" if won else "CORE_LOSS"),Rect2(12,94,650,60),banner,30,tint)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tween := banner.create_tween()
-	tween.tween_interval(1.1)
-	if not reduced: tween.tween_property(banner,"modulate:a",0.0,0.35)
-	tween.tween_callback(banner.queue_free)
+	# Figma 63:9151 / 63:9226. Presentation only: render the real completed
+	# board in native read-only cells. Keep the existing game state and route.
+	if board==null or not board.finished() or protocol_active or screen!="game": return
+	if is_instance_valid(outcome_banner): return
+	for child in page.get_children():
+		if child is Control and child!=next_button: child.hide()
+	var result:=Control.new()
+	result.name="RoundResult"
+	result.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	outcome_banner=result
+	_place(result,Rect2(Vector2.ZERO,page.size),page)
+	var tint: Color=GREEN if won else Color("f18b7d")
+	_result_heading(tr("FIGMA_ROUND_WON" if won else "FIGMA_ROUND_LOST"),Rect2(124,88,1170,54),result,tint)
+	var line:=ColorRect.new()
+	line.color=DIM
+	line.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_place(line,Rect2(80,142,1266,2),result)
+	var review:=GridContainer.new()
+	review.name="RoundReviewBoard"
+	review.columns=board.width
+	review.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	review.add_theme_constant_override("h_separation",4)
+	review.add_theme_constant_override("v_separation",4)
+	var cell:=Geometry.grid_metrics(Vector2(520,520),board.width,board.height,4.0)
+	var extent:=Vector2(board.width,board.height)*cell+Vector2(board.width-1,board.height-1)*4.0
+	if board.width==board.height: extent=Vector2(520,520)
+	_place(review,Rect2(Vector2(124,240)+(Vector2(520,520)-extent)*0.5,extent),result)
+	for i in range(board.cells.size()):
+		var state: int=board.cells[i]
+		var ink: Color=DIM
+		var fill:=Color("0c2117")
+		var value: String="·"
+		if state==Board.Cell.OPEN:
+			var clue: int=board.clue(i,board.rule)
+			value="" if clue==0 else str(clue)
+			ink=GREEN
+			fill=Color("244a30")
+		elif state==Board.Cell.FLAG:
+			value="P"
+			ink=GREEN
+		elif state==Board.Cell.NEUTRALIZED:
+			value="×"
+			ink=RED
+			fill=Color("491e19")
+		var tile:=Panel.new()
+		tile.name="ReviewCell_"+str(i)
+		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		tile.custom_minimum_size=cell
+		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		tile.add_theme_stylebox_override("panel",_style(fill,Access.readable(DIM,high_contrast),1))
+		review.add_child(tile)
+		var glyph:=_label(value,Rect2(Vector2.ZERO,cell),tile,maxi(14,roundi(cell.x*0.42)),ink)
+		glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_heading(tr("FIGMA_ROUND_RESTORED" if won else "FIGMA_ROUND_EXHAUSTED"),Rect2(740,300,550,72),result,tint)
+	var hearts:=Hearts.new()
+	hearts.name="RoundHealth"
+	_place(hearts,Rect2(740,406,mini(_max_hp()*61,550),54),result)
+	hearts.set_health(board.hp,_max_hp(),high_contrast)
+	# Reuse the primary button and its existing campaign/reward route.
+	next_button.name="RoundPrimary"
+	next_button.position=Vector2(740,650)
+	next_button.text=tr("REF_NEXT" if won else "TUT_REPEAT")
+	next_button.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,next_button.text,27,text_scale,Vector2(534,62),false))
+	next_button.size=Vector2(550,70)
+	next_button.add_theme_stylebox_override("normal",_style(Color("0c2117"),AMBER,2))
+	next_button.show()
+	var back:=_button(tr("VIS_BACK"),Rect2(740,745,550,70),result,func(): _show("menu"),27)
+	back.name="RoundBack"
+	if won:
+		# The prototype previews the next route, not a second playable field.
+		# Do not generate or advance a sector until the primary button is used.
+		var preview:=_label(_round_route_preview(),Rect2(740,510,550,112),result,24,DIM)
+		preview.name="RoundRoutePreview"
+		preview.hide()
+		var toggle:=_button(tr("FIGMA_ROUND_PREVIEW"),Rect2(740,835,550,60),result,func(): preview.visible=not preview.visible,24)
+		toggle.name="RoundPreview"
+	next_button.grab_focus()
+var result_font: SystemFont
+func _result_heading(value: String,rect: Rect2,parent: Control,tint: Color) -> void:
+	if result_font==null:
+		result_font=SystemFont.new()
+		result_font.font_names=terminal_font.font_names
+		result_font.font_weight=700
+	var heading:=_label(value,rect,parent,38,tint)
+	heading.add_theme_font_override("font",result_font)
+	heading.add_theme_font_size_override("font_size",Access.fit_font(result_font,value,38,text_scale,rect.size,true))
+func _round_route_preview() -> String:
+	if campaign.active:
+		if campaign.archive_pending(sector_number): return tr("CAM_ROUTE")
+		var boss: String=campaign.boss_pending(sector_number)
+		if not boss.is_empty(): return tr("CAM_BOSS")+" // "+boss
+		if sector_number>=10: return tr("CAM_FINAL_CHOICE")
+	if finite_run and sector_number>=10: return tr("MODE_FREE_COMPLETE")
+	return tr("VIS_SECTOR")+" %02d" % (sector_number+1)
+
 func _language() -> void:
 	if screen!="settings" or protocol_active: return
 	is_uk = not is_uk
@@ -1057,21 +1167,27 @@ func _game() -> void:
 	seed_input.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,"-9223372036854775808",22,text_scale,Vector2(218,36),false))
 	_place(seed_input,Rect2(184,892,230,44),page)
 	seed_input.visible=not (_guided_early() or _simple_campaign())
-	next_button = _button(tr("CORE_NEW"),Rect2(910,881,391,52),page,func():
-		if pending_sector:
-			_advance_sector()
-			if screen=="game" and _shop_available(): _show("shop")
-		elif _shop_available(): _show("shop")
-		elif campaign.active and campaign_failed: _show("campaign_recovery")
-		else: _show("modes"),28)
+	next_button = _button(tr("CORE_NEW"),Rect2(910,881,391,52),page,_game_next,28)
 	_refresh()
 	progress_fill.size.x=progress_target
+	if board!=null and board.finished() and not protocol_active: _show_outcome(board.won())
+func _game_next() -> void:
+	if is_instance_valid(outcome_banner) and board!=null and board.finished() and not board.won():
+		if campaign.active and campaign_failed: _show("campaign_recovery")
+		else: _start_profile(profile,false,finite_run,economy.choice_mode)
+	elif pending_sector:
+		_advance_sector()
+		if screen=="game" and _shop_available(): _show("shop")
+	elif _shop_available(): _show("shop")
+	elif campaign.active and campaign_failed: _show("campaign_recovery")
+	else: _show("modes")
 func _reset() -> void:
 	if protocol_active: return
 	pending_sector = false
 	sector_ready = true
 	_reset_tools()
-	if is_instance_valid(outcome_banner): outcome_banner.queue_free()
+	var had_result: bool=is_instance_valid(outcome_banner)
+	if had_result: outcome_banner.queue_free()
 	board = null
 	certificate.clear()
 	last_hits = 0
@@ -1079,7 +1195,8 @@ func _reset() -> void:
 	first_cell = -1
 	if is_instance_valid(seed_input): seed_input.editable = true
 	_save_session()
-	_refresh()
+	if had_result: _show("game")
+	else: _refresh()
 func _reveal(i: int) -> void:
 	if not pause_origin.is_empty() or protocol_active or pending_sector: return
 	if not inspect_mode.is_empty():
@@ -1216,8 +1333,8 @@ func _after_action(sound: String = "") -> void:
 			if campaign.active: campaign_failed=true
 		if telemetry!=null and not protocol_active: telemetry.outcome(board.get_instance_id(),board.won())
 		outcome_triggered.emit(board.won())
-		if not protocol_active: _show_outcome(board.won())
 		_refresh()
+		if not protocol_active: _show_outcome(board.won())
 	_save_session()
 func _refresh() -> void:
 	if is_instance_valid(next_button):
@@ -1321,6 +1438,9 @@ func _refresh() -> void:
 	_refresh_simple_hud()
 	_layout_game_tools()
 	_refresh_transmission()
+	if is_instance_valid(outcome_banner) and board!=null and board.finished():
+		next_button.text=tr("REF_NEXT" if board.won() else "TUT_REPEAT")
+		next_button.show()
 
 # Hidden input is intercepted before forwarding normal UI key events.
 func protocol_input(event: InputEventKey) -> bool:
@@ -2056,11 +2176,10 @@ func _modes() -> void:
 
 func _campaign_intro() -> void:
 	var act: int=campaign.act_index(sector_number)
-	var tint: Color=ActPlate.TINTS[act]
-	_label("ACT %d // %s" % [act+1,Campaign.ACT_IDS[act]],Rect2(124,215,1170,80),page,42,tint)
+	var tint: Color=[Color("a1d8a0"),Color("e5b86c"),Color("a0c2c4"),Color("d36c60")][act]
 	var ranges: Array[String]=["01–03","04–06","07–09","10"]
-	_label(tr("CAM_ACT_RANGE")+" "+ranges[act]+"  //  "+tr("CAM_ACT_SIGNAL_%d" % act),Rect2(124,298,1170,48),page,25,tint)
-	var dialogue:=_label(tr("CAM_ACT_%d" % act),Rect2(124,363,696,300),page,30)
+	_label(tr("CAM_ACT_RANGE")+" "+ranges[act]+"  //  "+tr("CAM_ACT_SIGNAL_%d" % act),Rect2(124,306 if act==2 else (277 if act==3 else 298),1170,48),page,25,tint)
+	var dialogue:=_label(tr("CAM_ACT_%d" % act),Rect2(124,371 if act==2 else (343 if act==3 else 363),696,300),page,30)
 	dialogue.name="ActDialogue"
 	_animate_transmission(dialogue)
 	var plate:=ActPlate.new()
@@ -2171,7 +2290,6 @@ func _campaign_recovery() -> void:
 	_button(tr("VIS_BACK"),Rect2(714,810,570,60),page,func(): _show("menu"))
 func _campaign_route() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
-	_label(tr("CAM_ROUTE"),Rect2(124,215,1170,80),page,42,AMBER)
 	var route_dialogue:=_label(tr("NARR_ARCHIVE_%02d" % sector_number)+"\n\n"+tr("RC7_ARCHIVE_DESC" if economy.choice_mode else ("COMPACT_ROUTE_DESC" if campaign.compact else "CAM_ROUTE_DESC")),Rect2(124,310,1170,220),page,30)
 	_animate_transmission(route_dialogue)
 	_button(tr("COMPACT_READ" if campaign.compact else "CAM_ARCHIVE"),Rect2(124,575,1170,80),page,func(): _show("campaign_archive"))
@@ -2193,7 +2311,6 @@ func _campaign_archive() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
 	if campaign.compact:
 		var record: String="MEMORY_%02d" % sector_number
-		_label(tr("COL_TITLE_"+record),Rect2(124,215,1170,90),page,38,AMBER)
 		var text_record:=_label(tr("COL_BODY_"+record),Rect2(124,320,1170,380),page,30)
 		text_record.name="RecoveredRecord"
 		_animate_transmission(text_record)
@@ -2251,15 +2368,16 @@ func _ending_choice() -> void:
 	if not campaign.ending.is_empty():
 		_show("ending_scene")
 		return
-	_label(tr("CAM_FINAL_CHOICE"),Rect2(124,205,1170,70),page,40,AMBER)
 	_label(tr("CAM_FINAL_DESC")+"  "+tr("CAM_RECORDS")+" %d/3" % campaign.records.size(),Rect2(124,282,1170,100),page,27)
 	var y: int=400
 	for id in Campaign.ENDINGS:
 		var choice := _button(id,Rect2(124,y,490,75),page,_choose_ending.bind(id),29)
+		choice.name="EndingChoice_"+id
 		choice.disabled=not campaign.can_end(id)
 		_label(tr("CAM_REQUIRE_"+id),Rect2(635,y,650,80),page,25,DIM)
 		y+=96
 	var rewrite := _button(tr("CAM_REWRITE_TRIAL"),Rect2(124,705,1170,65),page,func(): _show("rewrite_trial"),25)
+	rewrite.name="EndingRewriteTrial"
 	rewrite.disabled=campaign.records.size()!=3 or campaign.rewrite_done
 	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
 func _rewrite_trial() -> void:
@@ -2297,9 +2415,9 @@ func _choose_ending(id: String) -> void:
 	_show("ending_scene")
 func _ending_scene(id: String) -> void:
 	if id not in Campaign.ENDINGS: return
-	var tint: Color=EndingPlate.TINTS[id]
+	var tint: Color=Color("d36c60") if id=="SHUTDOWN" else (Color("e5b86c") if id=="CONTAINMENT" else Color("a1d8a0"))
 	var replay: bool=screen=="gallery_preview"
-	_label("MINE // "+id,Rect2(124,215,1170,80),page,48,tint)
+	if id=="SHUTDOWN": _label("MINE // "+id,Rect2(124,215,1170,80),page,48,tint)
 	_label(tr("CAM_FINAL_STATUS")+" // "+tr("CAM_END_STATUS_"+id),Rect2(124,298,1170,48),page,25,tint)
 	var dialogue:=_label(tr("CAM_END_"+id),Rect2(124,365,696,340),page,30)
 	dialogue.name="EndingDialogue"
@@ -2323,7 +2441,6 @@ func _collection_menu() -> void:
 	endings.name="CollectionEndings"
 	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("menu"))
 func _gallery() -> void:
-	_label(tr("CAM_GALLERY")+" %d/3" % ending_gallery.size(),Rect2(124,205,1170,70),page,42)
 	_label(tr("COLLECTION_DESC"),Rect2(124,280,1170,48),page,24,DIM)
 	for i in range(Campaign.ENDINGS.size()):
 		var id: String=Campaign.ENDINGS[i]
@@ -2374,7 +2491,6 @@ func _update_music() -> void:
 	audio.select_music(Atmosphere.scene_theme(screen,campaign.active,campaign.act_index(sector_number),campaign.boss_pending(sector_number),ending_id,challenge_kind))
 
 func _archives() -> void:
-	_label(tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size(),Rect2(124,205,1170,70),page,42)
 	_label(tr("COLLECTION_ARCHIVE_DESC"),Rect2(124,280,1170,80),page,25,DIM)
 	for i in range(Collection.RECORDS.size()):
 		var id: String=Collection.RECORDS[i]
@@ -2391,8 +2507,7 @@ func _archive_preview() -> void:
 	if not Collection.RECORDS.has(archive_preview) or not collection.archives.has(archive_preview):
 		_show("archives")
 		return
-	_label(archive_preview+" // "+tr("COL_TITLE_"+archive_preview),Rect2(124,215,1170,90),page,38,AMBER)
-	var record:=_label(tr("COL_BODY_"+archive_preview),Rect2(124,345,1170,365),page,30)
+	var record:=_label(tr("COL_BODY_"+archive_preview),Rect2(124,320,1170,380),page,30)
 	record.name="ArchiveText"
 	_label(tr("COLLECTION_READ_ONLY"),Rect2(124,727,1170,50),page,24,DIM)
 	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("archives"))

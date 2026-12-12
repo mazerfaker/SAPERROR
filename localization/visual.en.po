@@ -1413,3 +1413,18 @@ msgstr "Memory records"
 
 msgid "FIGMA_ENDING_GALLERY"
 msgstr "Ending gallery"
+
+msgid "FIGMA_ROUND_WON"
+msgstr "SECTOR COMPLETED"
+
+msgid "FIGMA_ROUND_LOST"
+msgstr "SIGNAL LOST"
+
+msgid "FIGMA_ROUND_RESTORED"
+msgstr "Archive restored."
+
+msgid "FIGMA_ROUND_EXHAUSTED"
+msgstr "Health depleted."
+
+msgid "FIGMA_ROUND_PREVIEW"
+msgstr "Preview: next route"

@@ -12,7 +12,7 @@ func check(ok: bool,msg: String) -> void:
 		failures+=1
 		printerr("UI_RENDER FAIL: ",msg)
 func _initialize() -> void:
-	create_timer(320.0).timeout.connect(func(): printerr("UI_RENDER timeout"); quit(1))
+	create_timer(480.0).timeout.connect(func(): printerr("UI_RENDER timeout"); quit(1))
 	call_deferred("run")
 func capture(game,vp: SubViewport,name: String) -> void:
 	game._process(0.016)
@@ -134,6 +134,56 @@ func run() -> void:
 		ui.economy.begin_sector(2)
 		ui._show("game")
 		await capture(game,vp,lang+"_12_reward")
+		# Real UI with controlled progression fixtures, not a static board mock.
+		ui.reduced=true
+		ui._start_profile(1,true,false,true)
+		for sector in [4,7,10]:
+			ui.sector_number=sector
+			ui._show("campaign_intro")
+			await capture(game,vp,lang+"_18_act_"+str(sector))
+		for sector in [2,5,8]:
+			ui.sector_number=sector
+			ui.pending_sector=true
+			ui._show("campaign_route")
+			await capture(game,vp,lang+"_19_route_"+str(sector))
+			ui._show("campaign_archive")
+			await capture(game,vp,lang+"_20_record_"+str(sector))
+		ui.campaign.cleared.assign([3,6,9,10])
+		ui.sector_number=10
+		ui.campaign.records.clear()
+		ui._show("ending_choice")
+		await capture(game,vp,lang+"_21_final_locked")
+		ui.campaign.records.assign(["MEMORY_02","MEMORY_05","MEMORY_08"])
+		ui._show("ending_choice")
+		await capture(game,vp,lang+"_21_final_trial")
+		ui.campaign.rewrite_done=true
+		ui._show("ending_choice")
+		await capture(game,vp,lang+"_21_final_ready")
+		for id in ["SHUTDOWN","CONTAINMENT","REWRITE"]:
+			ui.campaign.ending=""
+			ui._choose_ending(id)
+			check(ui.screen=="ending_scene" and ui.campaign.ending==id,"real ending selection")
+			await capture(game,vp,lang+"_22_ending_"+id.to_lower())
+		ui.collection.archives.assign(["MEMORY_02","MEMORY_05","MEMORY_08"])
+		ui._show("gallery")
+		await capture(game,vp,lang+"_23_gallery")
+		ui._show("archives")
+		await capture(game,vp,lang+"_24_archives")
+		ui._start_profile(1,false,false,true)
+		ui._reveal(0)
+		for i in range(ui.board.cells.size()):
+			if ui.board._mask[i]==0 and not ui.board.finished(): ui.board.reveal(i)
+		if not is_instance_valid(ui.outcome_banner): ui._after_action()
+		check(ui.board.won() and is_instance_valid(ui.outcome_banner),"actual winning result")
+		await capture(game,vp,lang+"_25_round_won")
+		ui._start_profile(3,false,false,true)
+		ui._reveal(0)
+		for i in range(ui.board.cells.size()):
+			if ui.board._mask[i]==1 and not ui.board.finished(): ui.board.reveal(i)
+		if not is_instance_valid(ui.outcome_banner): ui._after_action()
+		check(ui.board.finished() and not ui.board.won() and is_instance_valid(ui.outcome_banner),"actual losing result")
+		await capture(game,vp,lang+"_25_round_lost")
+		ui.reduced=false
 		ui._show("classic")
 		for i in range(3):
 			var view:=ui.page.get_child(ui.page.get_child_count()-1) as ClassicUI
@@ -154,7 +204,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		ui._reveal(0)
 		await capture(game,vp,"resolution_%dx%d_game" % [res.x,res.y])
-	check(frames==88,"all requested screenshots captured")
+	check(frames==126,"all requested screenshots captured")
 	print("UI_RENDER_QA failures=",failures," checks=",checks," screenshots=",frames)
 	game.queue_free()
 	quit(0 if failures==0 else 1)
