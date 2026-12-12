@@ -10,3 +10,6 @@
 
 # Preserve original author-provided SVG bytes even with Windows core.autocrlf.
 /assets/narrative/figma_bosses/*.svg -text
+
+# Preserve sourced font bytes and original licensing notices.
+/assets/fonts/figma/** -text

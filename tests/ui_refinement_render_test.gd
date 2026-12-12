@@ -99,8 +99,11 @@ func run() -> void:
 		ui._reveal(0)
 		ui._request_profile(1,true,false)
 		await capture(game,vp,lang+"_08_confirm")
+		# Capture complete narrative, not the first animation frame.
+		ui.reduced=true
 		ui._start_profile(1,true,false,true)
 		await capture(game,vp,lang+"_09_act_intro")
+		ui.reduced=false
 		ui.campaign.acknowledge(1)
 		ui._show("game")
 		ui._reveal(0)

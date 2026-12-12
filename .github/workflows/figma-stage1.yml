@@ -2,12 +2,12 @@ name: Figma stage 5 native UI QA
 on:
   push:
     branches: [figma-ui-integration]
-    paths: ['scripts/ui/**', 'assets/narrative/figma_bosses/**', 'localization/**', 'tests/**', '.github/workflows/figma-stage1.yml']
+    paths: ['scripts/ui/**', 'assets/narrative/figma_bosses/**', 'assets/fonts/figma/**', 'localization/**', 'tests/**', '.github/workflows/figma-stage1.yml']
 permissions:
   contents: read
 jobs:
   qa:
-    if: github.repository == 'mazerfaker/SAPERROR' && github.event.repository.private == true
+    if: github.repository == 'mazerfaker/SAPERROR' && github.event.repository.private == true && !contains(github.event.head_commit.message, '[prepare-fonts]')
     permissions:
       contents: write # private draft QA delivery only
     runs-on: windows-2022
@@ -33,6 +33,18 @@ jobs:
             if ($actual -ne $icon.sha256) { throw "Original SVG SHA-256 mismatch: $($icon.path) expected=$($icon.sha256) actual=$actual" }
           }
           Write-Host 'FIGMA_SVG_SOURCE_QA verified=10/10 failures=0'
+      - name: Verify sourced Figma font resources before import
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -Raw assets/fonts/figma/SOURCES.json | ConvertFrom-Json
+          $files = @($manifest.files)
+          if ($files.Count -ne 2) { throw 'Expected two sourced font files' }
+          foreach ($item in $files) {
+            $actual = (Get-FileHash -LiteralPath ("assets/fonts/figma/" + $item.filename) -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $item.sha256) { throw "Font checksum mismatch: $($item.filename)" }
+          }
+          Write-Host 'FIGMA_FONT_SOURCE_QA verified=2/2'
       - name: Install pinned Godot and templates (release SHA-512 verification)
         shell: pwsh
         run: |

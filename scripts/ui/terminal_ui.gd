@@ -226,6 +226,8 @@ func _style(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	s.content_margin_bottom = 2
 	return s
 var terminal_font: SystemFont
+var figma_boot_title_font: Font
+var figma_boot_body_font: Font
 func _terminal_theme() -> Theme:
 	var t := Theme.new()
 	# Keep the font (and its shaped-text font RIDs) alive across theme replacement.
@@ -462,12 +464,18 @@ func _build_terminal_header() -> void:
 	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
 	header_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var font_size: int=Access.fit_font(theme.default_font,title_text+" ▌",72,text_scale,Vector2(width,92),false)
+	var title_font: Font=theme.default_font
+	if screen=="campaign_intro" and campaign.act_index(sector_number)==0:
+		title_font=_boot_font(true)
+		header_title.add_theme_font_override("font",title_font)
+	var font_size: int=Access.fit_font(title_font,title_text+" ▌",72,text_scale,Vector2(width,92),false)
 	header_title.add_theme_font_size_override("font_size",font_size)
-	var prefix_width: float=theme.default_font.get_string_size(title_text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-	var title_width: float=theme.default_font.get_string_size(title_text+" ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	var prefix_width: float=title_font.get_string_size(title_text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	var title_width: float=title_font.get_string_size(title_text+" ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	header_cursor=_label("▌",Rect2(origin.x+prefix_width,origin.y,maxf(30.0,title_width-prefix_width+4.0),92),page,72)
 	header_cursor.name="TerminalHeaderCursor"
+	if screen=="campaign_intro" and campaign.act_index(sector_number)==0:
+		header_cursor.add_theme_font_override("font",title_font)
 	header_cursor.add_theme_font_size_override("font_size",font_size)
 	header_cursor.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	header_cursor.autowrap_mode=TextServer.AUTOWRAP_OFF
@@ -2177,8 +2185,58 @@ func _modes() -> void:
 	_button("CLASSIC",Rect2(124,652,1170,104),page,func(): _show("classic"),30)
 	_figma_nav(tr("VIS_BACK"),Rect2(124,802,250,60),func(): _show("menu"))
 
+# Latest Figma 63:7112. Scope the new font families to this verified frame.
+# Keep the existing theme as an explicit development fallback until the
+# upstream font resources are imported. Release QA requires both resources.
+func _boot_font(title: bool) -> Font:
+	var cached: Font=figma_boot_title_font if title else figma_boot_body_font
+	if cached!=null: return cached
+	var path: String="res://assets/fonts/figma/DotGothic16-Regular.ttf" if title else "res://assets/fonts/figma/PublicPixel.ttf"
+	if ResourceLoader.exists(path):
+		var source:=load(path) as Font
+		if source!=null:
+			if title: figma_boot_title_font=source
+			else: figma_boot_body_font=source
+			return source
+	return theme.default_font
+func _boot_label(value: String,rect: Rect2,point: int,tint: Color,center: bool) -> Label:
+	var item:=_label(value,rect,page,point,tint)
+	var face: Font=_boot_font(false)
+	item.add_theme_font_override("font",face)
+	item.add_theme_font_size_override("font_size",Access.fit_font(face,value,point,text_scale,rect.size,true))
+	if center: item.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	item.size=rect.size
+	return item
+func _boot_button_style(item: Button,rect: Rect2,wrapped: bool) -> void:
+	var face: Font=_boot_font(false)
+	item.add_theme_font_override("font",face)
+	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,27,text_scale,rect.size-Vector2(16,8),wrapped))
+	item.size=rect.size
+func _campaign_boot_intro() -> void:
+	var signal_text:=_boot_label(tr("CAM_ACT_RANGE")+" 01–03  //  "+tr("CAM_ACT_SIGNAL_0"),Rect2(88,230,1258,48),25,Color("a1d8a0"),true)
+	signal_text.name="BootSignal"
+	var dialogue:=_boot_label(tr("CAM_ACT_0"),Rect2(124,381,1170,300),30,GREEN,true)
+	dialogue.name="ActDialogue"
+	_animate_transmission(dialogue)
+	var records:=_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(),Rect2(124,705,696,52),27,DIM,false)
+	records.name="BootRecords"
+	var start_rect:=Rect2(987,810,300,90)
+	var start:=_button(tr("GUIDE_START").replace(" ","\n"),start_rect,page,func():
+		campaign.acknowledge(sector_number)
+		_save_session()
+		_show("shop" if _shop_available() else "game"))
+	start.name="BootStart"
+	start.tooltip_text=tr("GUIDE_START")
+	_boot_button_style(start,start_rect,true)
+	var back_rect:=Rect2(124,825,250,60)
+	var back:=_figma_nav(tr("VIS_BACK"),back_rect,func(): _show("menu"))
+	back.name="BootBack"
+	_boot_button_style(back,back_rect,false)
 func _campaign_intro() -> void:
 	var act: int=campaign.act_index(sector_number)
+	if act==0:
+		_campaign_boot_intro()
+		return
 	var tint: Color=[Color("a1d8a0"),Color("e5b86c"),Color("a0c2c4"),Color("d36c60")][act]
 	var ranges: Array[String]=["01–03","04–06","07–09","10"]
 	_label(tr("CAM_ACT_RANGE")+" "+ranges[act]+"  //  "+tr("CAM_ACT_SIGNAL_%d" % act),Rect2(124,306 if act==2 else (277 if act==3 else 298),1170,48),page,25,tint)
