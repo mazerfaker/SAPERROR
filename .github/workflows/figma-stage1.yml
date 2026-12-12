@@ -7,6 +7,9 @@ permissions:
   contents: read
 jobs:
   qa:
+    if: github.repository == 'mazerfaker/SAPERROR' && github.event.repository.private == true
+    permissions:
+      contents: write # private draft QA delivery only
     runs-on: windows-2022
     timeout-minutes: 18
     env:
@@ -71,10 +74,46 @@ jobs:
           Get-Content $log
           Copy-Item $log build/logs/ui-refinement/QA.txt
           Copy-Item build/logs/ui-refinement-tests.txt build/logs/ui-refinement/HEADLESS_QA.txt
-      - name: Upload stage 1 captures and logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: SAPERROR-Figma-stage1-QA
-          path: build/logs
-          retention-days: 7
+      - name: Deliver stage 1 QA ZIP to private draft
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $privateNow = gh api "repos/$env:GH_REPO" --jq '.private'
+          if ($LASTEXITCODE -ne 0 -or "$privateNow" -ne 'true' -or $env:GH_REPO -ne 'mazerfaker/SAPERROR') { throw 'Private repository required' }
+          $zip = "build/dist/SAPERROR_Figma_Stage1_QA_$env:GITHUB_RUN_ID.zip"
+          Compress-Archive -Path build/logs/ui-refinement/* -DestinationPath $zip
+          $file = Get-Item -LiteralPath $zip
+          $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($file.Name)" | Set-Content -Encoding ascii build/dist/SHA256SUMS.txt
+          $tag = "private-figma-stage1-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          gh release create $tag $file.FullName build/dist/SHA256SUMS.txt --repo $env:GH_REPO --draft --prerelease --target $env:GITHUB_SHA --title "SAPERROR Figma Stage 1 - QA only" --notes "42 native Godot screenshots and test logs from $env:GITHUB_SHA. Not a game release. Visual acceptance pending."
+          if ($LASTEXITCODE -ne 0) { throw 'Draft QA delivery failed' }
+          $json = gh release view $tag --repo $env:GH_REPO --json databaseId,isDraft,isPrerelease,targetCommitish,url
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot verify draft QA release' }
+          $release = $json | ConvertFrom-Json
+          if (-not $release.isDraft -or -not $release.isPrerelease -or $release.targetCommitish -ne $env:GITHUB_SHA) { throw 'Unexpected draft state or SHA' }
+          $assetJson = gh api "repos/$env:GH_REPO/releases/$($release.databaseId)/assets?per_page=100"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot verify QA release assets' }
+          $assets = @($assetJson | ConvertFrom-Json)
+          if ($assets.Count -ne 2) { throw 'Missing QA delivery files' }
+          $remote = @($assets | Where-Object { $_.name -eq $file.Name })
+          if ($remote.Count -ne 1 -or $remote[0].state -ne 'uploaded' -or $remote[0].size -ne $file.Length -or ($remote[0].digest -and $remote[0].digest -ne "sha256:$hash")) { throw 'QA archive verification failed' }
+          $sum = Get-Item -LiteralPath build/dist/SHA256SUMS.txt
+          $sumRemote = @($assets | Where-Object { $_.name -eq $sum.Name })
+          $sumHash = (Get-FileHash -LiteralPath $sum.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sumRemote.Count -ne 1 -or $sumRemote[0].state -ne 'uploaded' -or $sumRemote[0].size -ne $sum.Length -or ($sumRemote[0].digest -and $sumRemote[0].digest -ne "sha256:$sumHash")) { throw 'QA checksum file verification failed' }
+          "FIGMA_STAGE1_DELIVERY_OK draft=true screenshots=42 sha256=$hash url=$($release.url)"
+          "QA screenshots: $($release.url)" | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: Report failure logs without artifact storage
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build/logs) {
+            Get-ChildItem build/logs -File -Filter '*.txt' | ForEach-Object {
+              Select-String -LiteralPath $_.FullName -Pattern 'FAIL:|SCRIPT ERROR|Parse Error|ERROR:|UI_REFINEMENT_QA|UI_RENDER_QA' | Select-Object -Last 25
+            }
+          }

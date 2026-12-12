@@ -53,8 +53,8 @@ func run() -> void:
 			for tab in ["audio","accessibility","privacy","settings"]:
 				press(ui,"SettingsTab_"+tab)
 				check(ui.screen==tab,"category "+tab)
-			check(ui.header_title.text==ui.tr("VIS_SETTINGS"),"Figma settings title")
-			check(ui.page.find_child("SettingsBack",true,false).get_rect()==Rect2(124,835,250,57),"Figma settings back rect")
+				check(ui.header_title.text==ui.tr("VIS_SETTINGS"),"Figma settings title")
+				check(ui.page.find_child("SettingsBack",true,false).get_rect()==Rect2(124,835,250,57),"Figma settings back rect")
 				var active:=ui.page.find_child("SettingsTab_"+tab,true,false) as Button
 				check(is_instance_valid(active) and active.disabled,"selected category")
 				await layout(ui,tab+" "+lang)
