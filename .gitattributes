@@ -7,3 +7,6 @@
 
 # Preserve exact binary and reference bytes, including JSON/JS.
 /assets/live_v25/** -text
+
+# Preserve original author-provided SVG bytes even with Windows core.autocrlf.
+/assets/narrative/figma_bosses/*.svg -text
