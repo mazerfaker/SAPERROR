@@ -51,9 +51,9 @@ func run() -> void:
 		var index: int=ui.board.cells.find(Board.Cell.CLOSED)
 		if index>=0:
 			ui._flag_action(index)
-			check(ui.buttons[index].text=="⚑" and ui.refresh_style_writes>0,"changed flag refreshed")
+			check(ui.board.cells[index]==Board.Cell.FLAG and ui.buttons[index].text=="P" and ui.refresh_style_writes>0,"changed flag refreshed")
 			ui._flag_action(index)
-			check(ui.buttons[index].text=="·","flag removed")
+			check(ui.board.cells[index]==Board.Cell.CLOSED and ui.buttons[index].text=="·","flag removed")
 		else: check(false,"closed cell available")
 	var env=game.live
 	if is_instance_valid(env):
