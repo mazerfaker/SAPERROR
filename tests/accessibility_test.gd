@@ -35,7 +35,18 @@ func run() -> void:
 	check(game.effects==0.0 and not game.grade_layer.visible,"clear mode bypasses CRT grade")
 	check(game.display.position==Geometry.SCREEN.position and game.raster.size==Geometry.RASTER,"unchanged approved CRT geometry")
 	ui._start_profile(1)
-	check(ui.buttons[0].get_theme_font_size("font_size")>=int(ui.buttons[0].custom_minimum_size.x*0.78),"larger field symbols")
+	var large_size: int=ui.buttons[0].get_theme_font_size("font_size")
+	var tile_size: Vector2=ui.buttons[0].custom_minimum_size
+	var field_rect: Rect2=ui.grid.get_rect()
+	check(large_size==maxi(14,roundi(tile_size.x*0.60)),"large symbols use current Figma field scale")
+	ui.large_symbols=false
+	ui._show("game")
+	var normal_size: int=ui.buttons[0].get_theme_font_size("font_size")
+	check(normal_size==maxi(14,roundi(tile_size.x*44.0/94.0)) and large_size>normal_size,"larger field symbols")
+	check(ui.grid.get_rect()==field_rect and ui.buttons[0].custom_minimum_size==tile_size,"symbol toggle preserves board geometry")
+	ui.large_symbols=true
+	ui._show("game")
+	check(ui.buttons[0].get_theme_font_size("font_size")==large_size,"large symbols restored")
 	ui.buttons[0].grab_focus()
 	ui._cell_input(key(KEY_RIGHT,KEY_RIGHT),0)
 	check(ui.buttons[1].has_focus(),"arrow navigation before first reveal")
