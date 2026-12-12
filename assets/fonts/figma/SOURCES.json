@@ -1,0 +1,33 @@
+{
+  "note": "Upstream font releases; artist's exact Figma-installed versions have not been compared.",
+  "files": [
+    {
+      "filename": "DotGothic16-Regular.ttf",
+      "sha256": "3ad9af88726d42b40f7f365f0dcac785af73cf20ea6f1d5b44e57cc21150b8f1",
+      "source": "https://raw.githubusercontent.com/google/fonts/d5ef175583bb5f7a3b01bc6c4603dd4a1f445f34/ofl/dotgothic16/DotGothic16-Regular.ttf",
+      "license": "OFL-1.1",
+      "git_blob_sha1": "844fc6373c3d5716eb9bde1d0663d8fffa4f8f06",
+      "family": "DotGothic16",
+      "styles": [
+        "Regular"
+      ],
+      "versions": [
+        "Version 1.100"
+      ]
+    },
+    {
+      "filename": "PublicPixel.ttf",
+      "sha256": "931eb4bf9ef25a6d4bb31783b8681712a42b7408988d53971a3070a2f7443ccf",
+      "source": "https://opengameart.org/sites/default/files/public_pixel_font_1_24.zip",
+      "source_zip_sha256": "6643467db8d15eea7c89b6612d3abc5e160fe02705806f47a4073c350dfb5c78",
+      "license": "CC0-1.0",
+      "family": "Public Pixel",
+      "styles": [
+        "Regular"
+      ],
+      "versions": [
+        "1.24"
+      ]
+    }
+  ]
+}
