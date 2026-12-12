@@ -36,3 +36,6 @@ Use the links below to select the **individual artwork layer** in the approved F
 
 ## Validation
 `python tools/figma_asset_bundle_check.py /path/to/exports.zip` checks the ZIP without extracting or modifying it, reports SHA-256, rejects missing/duplicate/unexpected SVG filenames, external links and whole-frame dimensions. It does not certify Figma origin or pixel equality. After actual export delivery, compare dimensions, transparency, colors, aspect ratio and original byte hashes, integrate the exact separate variants, then capture and compare native Godot renders. Cascadia Mono Regular is currently a system font preference, not a verified embedded font. No runtime edits, no Windows CI triggered, no temporary export URLs committed, no public release.
+
+## Owner bundle received: 00.zip
+Ten named icons are now integrated as the shared boss set (see manifest `received_bundle`). The 24 layer occurrences in the earlier checklist are not 24 unique files. Remaining exact artwork verification focuses on ACT 4 and any distinct variants, plus original-labelled act/ending plates. Do not mark the entire checklist complete merely because ten boss icons were delivered.

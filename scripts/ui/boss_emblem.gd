@@ -1,16 +1,25 @@
 extends Control
 # Original vector assets rendered inside the existing CRT. No gameplay effects.
 const ART := {
-	"WATCHER": preload("res://assets/narrative/bosses/watcher.svg"),
-	"LIAR": preload("res://assets/narrative/bosses/liar.svg"),
-	"LOOP": preload("res://assets/narrative/bosses/loop.svg"),
-	"ADMIN": preload("res://assets/narrative/bosses/admin.svg"),
-	"DOUBLE": preload("res://assets/narrative/bosses/double.svg"),
-	"MIMIC": preload("res://assets/narrative/bosses/mimic.svg"),
-	"NULL": preload("res://assets/narrative/bosses/null.svg"),
-	"INSTABILITY": preload("res://assets/narrative/bosses/instability.svg"),
-	"MAGNET": preload("res://assets/narrative/bosses/magnet.svg"),
-	"REWRITE": preload("res://assets/narrative/bosses/rewrite.svg")
+	"WATCHER": preload("res://assets/narrative/figma_bosses/watcher.svg"),
+	"LIAR": preload("res://assets/narrative/figma_bosses/liar.svg"),
+	"LOOP": preload("res://assets/narrative/figma_bosses/loop.svg"),
+	"ADMIN": preload("res://assets/narrative/figma_bosses/admin.svg"),
+	"DOUBLE": preload("res://assets/narrative/figma_bosses/double.svg"),
+	"MIMIC": preload("res://assets/narrative/figma_bosses/mimic.svg"),
+	"NULL": preload("res://assets/narrative/figma_bosses/null.svg"),
+	"INSTABILITY": preload("res://assets/narrative/figma_bosses/instability.svg"),
+	"MAGNET": preload("res://assets/narrative/figma_bosses/magnet.svg"),
+	"REWRITE": preload("res://assets/narrative/figma_bosses/rewrite.svg")
+}
+# Individual author-supplied SVGs are preserved byte-for-byte; the old art stays
+# in assets/narrative/bosses for reference. Exact frame slots for campaign art
+# from the approved Figma layer metadata, without stretching the SVG.
+const CAMPAIGN_SLOTS := {
+	"ADMIN": Rect2(1237,40,108.6700058,97.4395599),
+	"LOOP": Rect2(1266,52,80.4550781,88.7699890),
+	"LIAR": Rect2(1263,44,79.2147293,88),
+	"WATCHER": Rect2(1239.0576172,51.0589600,91.9430389,91.9520340)
 }
 const TINTS := {"WATCHER":Color("a1d8a0"),"LIAR":Color("e5b86c"),"LOOP":Color("a0c2c4"),"ADMIN":Color("d36c60"),"DOUBLE":Color("a0c2c4"),"MIMIC":Color("b3ce9a"),"NULL":Color("94a9b7"),"INSTABILITY":Color("d4b27b"),"MAGNET":Color("d08d7d"),"REWRITE":Color("a0c2c4")}
 var boss_id: String="WATCHER"
