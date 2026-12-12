@@ -53,6 +53,8 @@ func run() -> void:
 			for tab in ["audio","accessibility","privacy","settings"]:
 				press(ui,"SettingsTab_"+tab)
 				check(ui.screen==tab,"category "+tab)
+			check(ui.header_title.text==ui.tr("VIS_SETTINGS"),"Figma settings title")
+			check(ui.page.find_child("SettingsBack",true,false).get_rect()==Rect2(124,835,250,57),"Figma settings back rect")
 				var active:=ui.page.find_child("SettingsTab_"+tab,true,false) as Button
 				check(is_instance_valid(active) and active.disabled,"selected category")
 				await layout(ui,tab+" "+lang)
@@ -62,6 +64,7 @@ func run() -> void:
 			check(not is_instance_valid(ui.header_title) and not is_instance_valid(ui.header_cursor),"protocol logo removed")
 			await layout(ui,"modes "+lang)
 			ui._show("profiles")
+			check(ui.header_title.text==ui.tr("VIS_DIFFICULTY"),"Figma difficulty title")
 			for i in range(4):
 				ui._profile_details(i)
 				check(ui.profile_hearts.current==Profiles.HP[i] and ui.profile_hearts.maximum==Profiles.HP[i] and ui.profile_detail.text.contains(str(Profiles.MINES[i])),"profile config "+str(i))
@@ -77,7 +80,7 @@ func run() -> void:
 	await layout(ui,"confirm")
 	var cancel:=ui.page.find_child("ConfirmCancel",true,false) as Button
 	var replace:=ui.page.find_child("ConfirmAction",true,false) as Button
-	check(cancel.position.x<replace.position.x and cancel.position.y==replace.position.y and cancel.size==replace.size and cancel.has_focus(),"horizontal safe confirmation")
+	check(cancel.position.x>replace.position.x and cancel.position.y==replace.position.y and cancel.size==replace.size and cancel.has_focus(),"horizontal safe confirmation")
 	press(ui,"ConfirmCancel")
 	check(ui._snapshot_board()==before,"cancel preserves board")
 	ui._show("game")
@@ -107,6 +110,8 @@ func run() -> void:
 		var view:=ui.page.get_child(ui.page.get_child_count()-1) as ClassicUI
 		check(is_instance_valid(view) and not view.playing,"classic setup")
 		view._size(i)
+		check(view.seed_edit.get_global_rect()==Rect2(755,241,170,60),"Figma Classic seed rect")
+		check(view.timer_button.get_global_rect()==Rect2(1166,241,180,60),"Figma Classic timer rect")
 		check(view.tiles.size()==Profiles.SIZES[i]*Profiles.SIZES[i],"preview dimensions")
 		for tile in view.tiles: check(tile.disabled,"preview tile inactive")
 		var prior: Board=ui.classic.board
@@ -121,6 +126,7 @@ func run() -> void:
 		check(ui.screen=="classic_play" and ui.classic.profile==i and ui.classic.seed_value==4321,"explicit Classic start")
 		view=ui.page.get_child(ui.page.get_child_count()-1) as ClassicUI
 		check(view.playing and view.seed_edit==null and view.timer_button==null and view.timer_readout.visible==(i!=1),"separate game controls")
+		check(view.body.find_child("ClassicRestart",true,false).get_global_rect()==Rect2(80,805,300,65),"Figma Classic restart rect")
 		view._move(0,"reveal")
 		check(ui.classic.board!=null,"active tile generates certified board")
 		view._process(2.0)

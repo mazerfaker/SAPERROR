@@ -535,7 +535,7 @@ msgid "CAM_MODE_DESC"
 msgstr "Campaign follows the station's story. Free Run is endless. Starting either replaces the current run."
 
 msgid "CAM_CAMPAIGN"
-msgstr "CAMPAIGN // INCIDENT 17"
+msgstr "CAMPAIGN [INCIDENT 17]"
 
 msgid "CAM_FREE"
 msgstr "FREE RUN // ENDLESS"
@@ -703,10 +703,10 @@ msgid "MODE_DESC"
 msgstr "Campaign and run modes replace the current run. Free Run unlocks after any ending. Classic is independent."
 
 msgid "MODE_FREE_TEN"
-msgstr "FREE RUN // 10 SECTORS"
+msgstr "FREE RUN [10 SECTORS]"
 
 msgid "MODE_ENDLESS"
-msgstr "ENDLESS // UNBOUNDED"
+msgstr "ENDLESS [UNBOUNDED]"
 
 msgid "MODE_FREE_COMPLETE"
 msgstr "FREE RUN COMPLETE"
@@ -1249,7 +1249,7 @@ msgid "RC7_REWARD_TITLE"
 msgstr "Choose a boost"
 
 msgid "RC7_REWARD_CHOOSE"
-msgstr "Choose exactly one of three. No credits or prices."
+msgstr "Choose only one of three!"
 
 msgid "RC7_REWARD_LOCKED"
 msgstr "Boost selected. The other choices are locked."
@@ -1401,3 +1401,6 @@ msgstr "Your Health"
 
 msgid "REF_NEXT"
 msgstr "Next →"
+
+msgid "FIGMA_FULLSCREEN"
+msgstr "Fullscreen"

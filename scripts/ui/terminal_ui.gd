@@ -230,10 +230,10 @@ func _terminal_theme() -> Theme:
 	var t := Theme.new()
 	# Keep the font (and its shaped-text font RIDs) alive across theme replacement.
 	# The Windows headless regression logged TextServerAdvanced _shape_run fd=null
-	# while changing text scale. Do not change the approved font family or fallback order.
+	# while changing text scale. Figma specifies Cascadia Mono Regular first.
 	if terminal_font==null:
 		terminal_font=SystemFont.new()
-		terminal_font.font_names=PackedStringArray(["Consolas","Cascadia Mono","DejaVu Sans Mono","Courier New"])
+		terminal_font.font_names=PackedStringArray(["Cascadia Mono","Consolas","DejaVu Sans Mono","Courier New"])
 	t.default_font = terminal_font
 	t.default_font_size = roundi(29*text_scale)
 	t.set_color("font_color","Label",Access.readable(GREEN,high_contrast))
@@ -257,6 +257,31 @@ func _place(n: Control, rect: Rect2, parent: Control) -> void:
 	n.position = rect.position
 	n.size = rect.size
 	parent.add_child(n)
+# Native controls for the approved Figma secondary actions and slider geometry.
+func _figma_nav(value: String, rect: Rect2, action: Callable) -> Button:
+	var b:=_button(value,rect,page,action,27)
+	b.add_theme_stylebox_override("normal",_style(Color("26563f"),Color("26563f"),0))
+	b.add_theme_stylebox_override("hover",_style(Color("244a30"),GREEN,2))
+	b.add_theme_stylebox_override("pressed",_style(Color("396a43"),GREEN,2))
+	return b
+func _figma_slider(slider: HSlider, show_handle: bool) -> void:
+	var track:=_style(Color("284436"),Color("284436"),0)
+	var fill:=_style(GREEN,GREEN,0)
+	track.content_margin_top=4.5 if show_handle else 4.0
+	track.content_margin_bottom=track.content_margin_top
+	fill.content_margin_top=track.content_margin_top
+	fill.content_margin_bottom=track.content_margin_bottom
+	slider.add_theme_stylebox_override("slider",track)
+	slider.add_theme_stylebox_override("grabber_area",fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight",fill)
+	var gradient:=Gradient.new()
+	gradient.colors=PackedColorArray([GREEN,GREEN])
+	var handle:=GradientTexture2D.new()
+	handle.gradient=gradient
+	handle.width=24 if show_handle else 1
+	handle.height=30 if show_handle else 8
+	for state in ["grabber","grabber_highlight","grabber_disabled"]:
+		slider.add_theme_icon_override(state,handle)
 func _label(value: String, rect: Rect2, parent: Control, font_size: int = 28, color: Color = GREEN) -> Label:
 	var l := Label.new()
 	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -332,8 +357,9 @@ func _build_screen() -> void:
 	header_cursor=null
 	header_emblem_slot=null
 	if not no_logo: _build_terminal_header()
-	var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
-	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play"] and not (screen=="shop" and economy.choice_mode):
+		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
+		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
 	line.color = DIM
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -379,13 +405,25 @@ func _build_screen() -> void:
 		var cancel:=page.find_child("ConfirmCancel",true,false) as Button
 		if is_instance_valid(cancel): cancel.grab_focus()
 func _build_terminal_header() -> void:
-	header_title=_label("SAPERROR",Rect2(88,52,550,92),page,72)
+	var title_text: String="SAPERROR"
+	var width: float=550.0
+	if screen in ["settings","audio","accessibility","privacy","resolution","confirm_run"]:
+		title_text=tr("VIS_SETTINGS")
+		width=1059.0
+	elif screen=="profiles":
+		title_text=tr("VIS_DIFFICULTY")
+	elif screen in ["classic","classic_play"]:
+		title_text="CLASSIC // "+tr("CLASSIC_TITLE")
+		width=862.0
+	elif screen=="menu": width=1059.0
+	header_title=_label(title_text,Rect2(88,52,width,92),page,72)
+	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
 	header_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var font_size: int=Access.fit_font(theme.default_font,"SAPERROR ▌",72,text_scale,Vector2(550,92),false)
+	var font_size: int=Access.fit_font(theme.default_font,title_text+" ▌",72,text_scale,Vector2(width,92),false)
 	header_title.add_theme_font_size_override("font_size",font_size)
-	var prefix_width: float=theme.default_font.get_string_size("SAPERROR ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-	var title_width: float=theme.default_font.get_string_size("SAPERROR ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	var prefix_width: float=theme.default_font.get_string_size(title_text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	var title_width: float=theme.default_font.get_string_size(title_text+" ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	header_cursor=_label("▌",Rect2(88.0+prefix_width,52,maxf(30.0,title_width-prefix_width+4.0),92),page,72)
 	header_cursor.name="TerminalHeaderCursor"
 	header_cursor.add_theme_font_size_override("font_size",font_size)
@@ -432,24 +470,23 @@ func _menu() -> void:
 	_button(tr("CH_MENU"),Rect2(124,810,315,60),page,func(): _show("challenges"),21)
 	_button(tr("COLLECTION_MENU"),Rect2(449,810,315,60),page,func(): _show("gallery"),21)
 func _profiles() -> void:
-	_label(tr("VIS_DIFFICULTY"),Rect2(124,190,1170,70),page,42)
-	if _has_run(): _label(tr("VIS_REPLACE_RUN"),Rect2(124,265,1170,70),page,27,AMBER)
-	var panel:=_panel(Rect2(684,350,610,414))
+	if _has_run(): _label(tr("VIS_REPLACE_RUN"),Rect2(124,212,530,70),page,27,AMBER)
+	var panel:=_panel(Rect2(684,312,610,414))
 	profile_detail=_label("",Rect2(24,16,562,294),panel,30)
 	profile_detail.name="ProfileDetails"
 	profile_hearts=Hearts.new()
 	_place(profile_hearts,Rect2(24,325,562,65),panel)
 	for i in range(4):
-		var choice:=_button(tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper()),Rect2(124,350+i*104,530,88),page,_request_profile.bind(i,campaign_selected,finite_selected),30)
+		var choice:=_button(tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper()),Rect2(124,319+i*104,530,88),page,_request_profile.bind(i,campaign_selected,finite_selected),30)
 		choice.name="ProfileChoice_"+str(i)
 		choice.mouse_entered.connect(_profile_details.bind(i))
 		choice.focus_entered.connect(_profile_details.bind(i))
 	_profile_details(0)
-	_button(tr("VIS_BACK"),Rect2(124,803,350,57),page,func(): _show("modes"))
+	_figma_nav(tr("VIS_BACK"),Rect2(124,802,250,60),func(): _show("modes"))
 func _profile_details(i: int) -> void:
 	if not is_instance_valid(profile_detail) or not is_instance_valid(profile_hearts): return
 	var caption: String=tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper())
-	if i==0: caption+=" // "+tr("REF_RECOMMENDED")
+	if i==0: caption+="\n"+tr("REF_RECOMMENDED")
 	profile_detail.text=caption+"\n\n"+tr("REF_PROFILE_DESC_"+str(i))+"\n\n"+tr("REF_BOARD")+" %d × %d\n" % [Profiles.SIZES[i],Profiles.SIZES[i]]+tr("GUIDE_MINES")+" %d" % Profiles.MINES[i]
 	profile_detail.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,profile_detail.text,30,text_scale,Vector2(562,294),true))
 	profile_hearts.set_health(Profiles.HP[i],Profiles.HP[i],high_contrast)
@@ -760,9 +797,8 @@ func _help() -> void:
 func _settings_back() -> void:
 	_show("pause" if not pause_origin.is_empty() else settings_return)
 func _settings_nav(category: String) -> void:
-	var back:=_button(tr("VIS_BACK"),Rect2(124,164,260,52),page,_settings_back,24)
+	var back:=_figma_nav(tr("VIS_BACK"),Rect2(124,835,250,57),_settings_back)
 	back.name="SettingsBack"
-	_label(tr("VIS_SETTINGS"),Rect2(414,162,880,60),page,37)
 	var ids: Array[String]=["settings","audio","accessibility","privacy"]
 	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE","PRIVACY_TITLE"]
 	for i in range(ids.size()):
@@ -774,10 +810,10 @@ func _settings_nav(category: String) -> void:
 			tab.add_theme_stylebox_override("disabled",_style(Color("1d2c1c"),AMBER,3))
 func _settings() -> void:
 	_settings_nav("settings")
-	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"),Rect2(124,810,310,62),page,_language,22)
+	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"),Rect2(720,506,574,62),page,_language,22)
 	language_button.name = "LanguageSetting"
-	_button(tr("VIS_FULLSCREEN")+": "+_on_off(window_fullscreen),Rect2(444,810,410,62),page,func(): fullscreen_requested.emit(); _show("settings"),22)
-	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)),Rect2(864,810,430,62),page,func(): _show("resolution"),22)
+	_button(tr("FIGMA_FULLSCREEN")+": "+_on_off(window_fullscreen),Rect2(719,586,575,62),page,func(): fullscreen_requested.emit(); _show("settings"),22)
+	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)),Rect2(719,666,575,62),page,func(): _show("resolution"),22)
 	resolution_button.name="ResolutionSetting"
 	var crt_readout := _label(tr("VIS_CRT")+": "+str(roundi(amount*100))+"%",Rect2(124,332,1170,35),page,28)
 	var crt_slider := HSlider.new()
@@ -785,16 +821,17 @@ func _settings() -> void:
 	crt_slider.max_value = 1.0
 	crt_slider.step = 0.05
 	crt_slider.value = amount
-	_place(crt_slider,Rect2(124,376,1170,28),page)
+	_figma_slider(crt_slider,true)
+	_place(crt_slider,Rect2(124,375,1170,30),page)
 	crt_slider.value_changed.connect(func(v: float):
 		amount = v
 		crt_readout.text = tr("VIS_CRT")+": "+str(roundi(v*100))+"%"
 		_apply())
 	_button(tr("VIS_GLASS")+": "+_on_off(glass),Rect2(124,426,575,62),page,func(): glass = not glass; _apply(); _show("settings"))
 	_button(tr("VIS_GLITCHES")+": "+_on_off(glitches),Rect2(719,426,575,62),page,func(): glitches = not glitches; _apply(); _show("settings"))
-	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,506,1170,62),page,func(): reduced = not reduced; _apply(); _show("settings"))
-	_button(tr("VIS_FLICKER")+": "+_on_off(flicker),Rect2(124,586,1170,62),page,func(): flicker = not flicker; _apply(); _show("settings"))
-	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0),Rect2(124,666,1170,62),page,func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"))
+	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,506,575,62),page,func(): reduced = not reduced; _apply(); _show("settings"))
+	_button(tr("VIS_FLICKER")+": "+_on_off(flicker),Rect2(124,586,575,62),page,func(): flicker = not flicker; _apply(); _show("settings"))
+	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0),Rect2(124,666,575,62),page,func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"))
 
 func _privacy_settings() -> void:
 	_settings_nav("privacy")
@@ -805,7 +842,7 @@ func _privacy_settings() -> void:
 	var note: String=tr("PRIVACY_SAVE_ERROR" if analytics_save_error else "PRIVACY_NOTE")
 	if not analytics_save_error and (telemetry==null or telemetry.endpoint.is_empty()): note+="\n"+tr("PRIVACY_OFFLINE")
 	_label(note,Rect2(124,650,1170,112),page,22,AMBER if analytics_save_error else DIM)
-	analytics_status_label=_label(_analytics_status(),Rect2(124,775,1170,65),page,21,DIM)
+	analytics_status_label=_label(_analytics_status(),Rect2(124,743,1170,65),page,21,DIM)
 func _analytics_status() -> String:
 	if telemetry==null or not telemetry.enabled(): return tr("PRIVACY_STATUS_OFF")
 	var state: String=tr("PRIVACY_STATUS_WAIT")
@@ -840,8 +877,8 @@ func _select_resolution(value: Vector2i) -> void:
 	_save_session()
 	_show("resolution")
 func _resolution_settings() -> void:
-	_button(tr("VIS_BACK"),Rect2(124,164,260,52),page,func(): _show("settings"),24)
-	_label(tr("VIS_RESOLUTION"),Rect2(414,162,880,66),page,37)
+	_figma_nav(tr("VIS_BACK"),Rect2(124,835,250,57),func(): _show("settings"))
+	_label(tr("VIS_RESOLUTION"),Rect2(114,204,880,66),page,37)
 	var native_size: Vector2i=Vector2i.ZERO if DisplayServer.get_name()=="headless" else DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 	var native_text: String=tr("VIS_NATIVE_FULLSCREEN")
 	if native_size!=Vector2i.ZERO: native_text+=" — "+resolution_name(native_size)
@@ -881,6 +918,7 @@ func _audio_slider(caption: String, value: float, y: float, channel: String) -> 
 	slider.step = 0.05
 	slider.value = value
 	slider.name="AudioSlider_"+channel
+	_figma_slider(slider,false)
 	_place(slider,Rect2(124,y+45,1040,34),page)
 	slider.value_changed.connect(func(v: float):
 		readout.text = caption+": "+str(roundi(v*100))+"%"
@@ -1677,24 +1715,24 @@ func _shop() -> void:
 	_button(tr("VIS_BACK"),Rect2(714,836,570,64),page,func(): _show("menu"),28)
 func _reward_shop() -> void:
 	economy.prepare_rewards(active_seed,run_hp<_max_hp())
-	_label(tr("RC7_REWARD_TITLE")+" // %02d" % sector_number,Rect2(124,185,1170,65),page,40)
+	_label(tr("RC7_REWARD_TITLE")+" %02d" % sector_number,Rect2(124,185,1170,65),page,40)
 	var selected: String=economy.chosen_reward
 	var hearts:=Hearts.new()
 	hearts.name="RewardHealthHearts"
-	_place(hearts,Rect2(88,52,470,82),page)
+	_place(hearts,Rect2(735,52,470,82),page)
 	hearts.set_health(run_hp,_max_hp(),high_contrast)
-	_label(tr("REF_YOUR_HEALTH"),Rect2(585,59,540,70),page,33)
+	_label(tr("REF_YOUR_HEALTH")+" :",Rect2(88,52,645,92),page,72)
 	_label(tr("RC7_REWARD_CHOOSE" if selected.is_empty() and not economy.reward_skipped else "RC7_REWARD_LOCKED"),Rect2(124,260,1170,60),page,28,AMBER)
 	for i in range(economy.reward_choices.size()):
 		var id: String=economy.reward_choices[i]
 		var y: int=340+i*145
 		var name_text: String=tr("RC7_REPAIR" if id=="REPAIR" else "MOD_"+id)
-		var b:=_button(("✓ " if selected==id else "")+name_text,Rect2(124,y,510,112),page,_claim_reward.bind(id),30)
+		var b:=_button(("✓ " if selected==id else "")+name_text,Rect2(124,y,348,112),page,_claim_reward.bind(id),30)
 		b.name="Reward_"+id
 		b.disabled=not selected.is_empty() or economy.reward_skipped
 		if b.disabled: b.add_theme_color_override("font_disabled_color",AMBER if selected==id else Color("737973"))
-		_label(tr("RC7_REWARD_"+id),Rect2(654,y,630,112),page,27,DIM if not selected.is_empty() and selected!=id else GREEN)
-	var onward:=_button(tr("REF_NEXT"),Rect2(714,836,570,64),page,_leave_reward_shop,28)
+		_label(tr("RC7_REWARD_"+id),Rect2(568,y,630,112),page,27,DIM if not selected.is_empty() and selected!=id else GREEN).vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	var onward:=_figma_nav(tr("REF_NEXT"),Rect2(1050,836,250,64),_leave_reward_shop)
 	onward.name="RewardContinue"
 func _leave_reward_shop() -> void:
 	if screen!="shop" or not economy.choice_mode: return
@@ -1961,7 +1999,7 @@ func _modes() -> void:
 		finite_selected=false
 		_show("profiles"),30)
 	_button("CLASSIC",Rect2(124,652,1170,104),page,func(): _show("classic"),30)
-	_button(tr("VIS_BACK"),Rect2(124,800,350,60),page,func(): _show("menu"))
+	_figma_nav(tr("VIS_BACK"),Rect2(124,802,250,60),func(): _show("menu"))
 
 func _campaign_intro() -> void:
 	var act: int=campaign.act_index(sector_number)
@@ -2371,7 +2409,7 @@ func _pause_overlay() -> void:
 	var panel:=_panel(Rect2(396,237,634,488))
 	panel.mouse_filter=Control.MOUSE_FILTER_STOP
 	var caption:=_label(tr("REF_PAUSE"),Rect2(32,26,570,70),panel,40,AMBER)
-	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	var resume:=_button(tr("REF_PAUSE_CONTINUE"),Rect2(42,122,550,82),panel,_resume_pause,32)
 	resume.name="PauseContinue"
 	var settings:=_button(tr("VIS_SETTINGS"),Rect2(42,222,550,82),panel,func(): _show("settings"),32)
@@ -2487,9 +2525,11 @@ func _request_profile(next_profile: int,story: bool,finite: bool) -> void:
 func _confirm_run() -> void:
 	_label(tr("POLISH_REPLACE_TITLE"),Rect2(124,240,1170,100),page,42,AMBER)
 	_label(tr("POLISH_REPLACE_BODY"),Rect2(124,365,1170,200),page,32)
-	var cancel:=_button(tr("POLISH_CANCEL"),Rect2(124,730,575,72),page,func(): _show("profiles"))
+	var cancel:=_button(tr("POLISH_CANCEL"),Rect2(719,730,575,72),page,func(): _show("profiles"))
 	cancel.name="ConfirmCancel"
-	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"),Rect2(719,730,575,72),page,func(): _start_profile(requested_profile,requested_campaign,requested_finite,true))
+	cancel.add_theme_color_override("font_focus_color",AMBER)
+	cancel.add_theme_stylebox_override("focus",_style(Color("1d2c1c"),AMBER,3))
+	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"),Rect2(124,730,575,72),page,func(): _start_profile(requested_profile,requested_campaign,requested_finite,true))
 	confirm.name="ConfirmAction"
 func _power_off() -> void:
 	if screen!="menu" or warning_pending or protocol_active: return

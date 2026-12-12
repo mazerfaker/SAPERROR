@@ -535,7 +535,7 @@ msgid "CAM_MODE_DESC"
 msgstr "Кампанія розкриває історію станції. Вільний забіг нескінченний. Новий режим замінює поточний забіг."
 
 msgid "CAM_CAMPAIGN"
-msgstr "КАМПАНІЯ // ІНЦИДЕНТ 17"
+msgstr "КАМПАНІЯ [ІНЦИДЕНТ 17]"
 
 msgid "CAM_FREE"
 msgstr "ВІЛЬНИЙ ЗАБІГ"
@@ -703,10 +703,10 @@ msgid "MODE_DESC"
 msgstr "Кампанія та забіги замінюють поточний забіг. Free Run відкривається після будь-якої кінцівки. Classic незалежний."
 
 msgid "MODE_FREE_TEN"
-msgstr "FREE RUN // 10 СЕКТОРІВ"
+msgstr "FREE RUN [10 СЕКТОРІВ]"
 
 msgid "MODE_ENDLESS"
-msgstr "ENDLESS // БЕЗ МЕЖІ"
+msgstr "ENDLESS [БЕЗ МЕЖІ]"
 
 msgid "MODE_FREE_COMPLETE"
 msgstr "ВІЛЬНИЙ ЗАБІГ ЗАВЕРШЕНО"
@@ -1249,7 +1249,7 @@ msgid "RC7_REWARD_TITLE"
 msgstr "Обери підсилення"
 
 msgid "RC7_REWARD_CHOOSE"
-msgstr "Обери лише одне з трьох. Без кредитів і цін."
+msgstr "Обери лише одне з трьох!"
 
 msgid "RC7_REWARD_LOCKED"
 msgstr "Підсилення отримано. Інші варіанти заблоковано."
@@ -1401,3 +1401,6 @@ msgstr "Ваше здоров'я"
 
 msgid "REF_NEXT"
 msgstr "Далі →"
+
+msgid "FIGMA_FULLSCREEN"
+msgstr "Повноекранний"

@@ -1,0 +1,80 @@
+name: Figma stage 1 native UI QA
+on:
+  push:
+    branches: [figma-ui-integration]
+    paths: ['scripts/ui/**', 'localization/**', 'tests/**', '.github/workflows/figma-stage1.yml']
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    env:
+      GODOT_VERSION: '4.8-stable'
+      GAME_VERSION: '1.2.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Godot and templates (release SHA-512 verification)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force build/logs, build/windows, build/dist | Out-Null
+          $v = $env:GODOT_VERSION
+          $base = "https://github.com/godotengine/godot-builds/releases/download/$v"
+          $editor = "Godot_v${v}_win64.exe.zip"
+          
+          $dir = Join-Path $env:RUNNER_TEMP 'godot-pinned'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Invoke-WebRequest -UseBasicParsing "$base/SHA512-SUMS.txt" -OutFile "$dir/SHA512-SUMS.txt"
+          foreach ($file in @($editor)) {
+            Invoke-WebRequest -UseBasicParsing "$base/$file" -OutFile "$dir/$file"
+            $line = Get-Content "$dir/SHA512-SUMS.txt" | Where-Object { $_ -match ('\s\*?' + [regex]::Escape($file) + '$') } | Select-Object -First 1
+            if (-not $line) { throw "Missing checksum: $file" }
+            $expected = ($line -split '\s+')[0]
+            $actual = (Get-FileHash "$dir/$file" -Algorithm SHA512).Hash
+            if ($actual -ne $expected) { throw "Checksum mismatch: $file" }
+            "$file $actual" | Add-Content build/logs/checksums.txt
+          }
+          Expand-Archive "$dir/$editor" "$dir/editor" -Force
+          $exe = Get-ChildItem "$dir/editor" -Recurse -Filter '*console.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'Console Godot executable missing' }
+          "GODOT_EXE=$($exe.FullName)" | Add-Content $env:GITHUB_ENV
+      - name: Import and focused regressions
+        shell: pwsh
+        run: |
+          function Invoke-Godot([string]$log, [string[]]$params) {
+            & $env:GODOT_EXE --no-header @params 2>&1 | Tee-Object -FilePath "build/logs/$log"
+            if ($LASTEXITCODE -ne 0) { throw "Godot failed: $log" }
+            if (Select-String -Path "build/logs/$log" -Pattern 'SCRIPT ERROR|Parse Error|ERROR:' -Quiet) { throw "Godot reported errors: $log" }
+          }
+          Invoke-Godot 'import.txt' @('--headless','--path','.','--editor','--import')
+          Invoke-Godot 'ui-refinement-tests.txt' @('--headless','--path','.','--script','res://tests/ui_refinement_test.gd')
+          if (-not (Select-String -Path build/logs/ui-refinement-tests.txt -Pattern 'UI_REFINEMENT_QA.*failures=0' -Quiet)) { throw 'UI regression failed' }
+          Invoke-Godot 'final-polish.txt' @('--headless','--path','.','--script','res://tests/final_polish_test.gd')
+          Invoke-Godot 'classic.txt' @('--headless','--path','.','--script','res://tests/classic_test.gd')
+          Invoke-Godot 'visual.txt' @('--headless','--path','.','--script','res://tests/visual_test.gd')
+      - name: Native UI screenshots and input QA
+        shell: pwsh
+        run: |
+          $log = Join-Path $PWD 'build/logs/ui-refinement-render.txt'
+          $args = @('--path','.', '--windowed','--resolution','1280x720','--script','res://tests/ui_refinement_render_test.gd','--log-file', $log)
+          $proc = Start-Process -FilePath $env:GODOT_EXE -ArgumentList $args -PassThru
+          if (!$proc.WaitForExit(185000)) { $proc.Kill(); throw 'UI screenshot QA timeout' }
+          if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'UI_RENDER_QA failures=0.*screenshots=42' -Quiet)) {
+            if (Test-Path $log) { Get-Content $log }
+            throw 'UI screenshot and native input QA failed'
+          }
+          $images = @(Get-ChildItem build/logs/ui-refinement -File -Filter '*.png')
+          if ($images.Count -ne 42 -or @($images | Where-Object Length -le 0).Count -gt 0) { throw 'Missing control screenshots' }
+          Get-Content $log
+          Copy-Item $log build/logs/ui-refinement/QA.txt
+          Copy-Item build/logs/ui-refinement-tests.txt build/logs/ui-refinement/HEADLESS_QA.txt
+      - name: Upload stage 1 captures and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: SAPERROR-Figma-stage1-QA
+          path: build/logs
+          retention-days: 7

@@ -63,7 +63,6 @@ func rebuild() -> void:
 	timer_button=null
 	timer_readout=null
 	start_button=null
-	label("CLASSIC // "+tr("CLASSIC_TITLE"),Vector2(0,0),Vector2(850,60),36)
 	if playing:
 		_build_play()
 	else:
@@ -74,33 +73,34 @@ func rebuild() -> void:
 func _build_setup() -> void:
 	for i in range(3):
 		var n: int=Classic.Profiles.SIZES[i]
-		var b:=button("%d × %d" % [n,n],Vector2(i*170,65),Vector2(158,54),_size.bind(i))
+		var b:=button("%d × %d" % [n,n],Vector2(i*170,61),Vector2(158,54),_size.bind(i))
 		b.name="ClassicSize_"+str(i)
 		b.disabled=selected_profile==i
-	_build_grid(Classic.Profiles.SIZES[selected_profile],470.0,Vector2(16,140))
-	readout=label("",Vector2(550,85),Vector2(680,230),28)
-	label(tr("CORE_SEED"),Vector2(550,328),Vector2(680,42))
+	_build_grid(Classic.Profiles.SIZES[selected_profile],468.0,Vector2(17,141))
+	readout=label("",Vector2(550,196),Vector2(680,272),28)
+	label(tr("CORE_SEED")+":",Vector2(550,68),Vector2(125,42),36)
 	seed_edit=LineEdit.new()
 	seed_edit.name="ClassicSeed"
-	seed_edit.position=Vector2(550,378)
-	seed_edit.size=Vector2(680,56)
+	seed_edit.position=Vector2(675,61)
+	seed_edit.size=Vector2(170,60)
 	seed_edit.text=selected_seed
 	seed_edit.text_changed.connect(func(value: String):
 		selected_seed=value
 		if is_instance_valid(start_button): start_button.disabled=not value.is_valid_int())
 	body.add_child(seed_edit)
-	timer_button=button("",Vector2(550,455),Vector2(680,60),_toggle_timer)
+	label(tr("CLASSIC_TIMER")+":",Vector2(922,70),Vector2(164,42),36)
+	timer_button=button("",Vector2(1086,61),Vector2(180,60),_toggle_timer)
 	timer_button.name="ClassicTimerToggle"
-	start_button=button(tr("REF_CLASSIC_START"),Vector2(550,568),Vector2(330,65),_start)
+	start_button=button(tr("REF_CLASSIC_START"),Vector2(936,544),Vector2(330,65),_start)
 	start_button.name="ClassicStart"
 	start_button.disabled=not selected_seed.is_valid_int()
-	button(tr("VIS_BACK"),Vector2(900,568),Vector2(330,65),func(): back.emit())
+	button(tr("VIS_BACK"),Vector2(546,544),Vector2(330,65),func(): back.emit())
 func _build_play() -> void:
-	readout=label("",Vector2(0,125),Vector2(300,335),29)
+	readout=label("",Vector2(0,70),Vector2(300,335),29)
 	readout.name="ClassicMatchStats"
-	var retry:=button(tr("REF_CLASSIC_RESTART"),Vector2(0,485),Vector2(300,65),_retry)
+	var retry:=button(tr("REF_CLASSIC_RESTART"),Vector2(0,625),Vector2(300,65),_retry)
 	retry.name="ClassicRestart"
-	timer_readout=label("",Vector2(905,0),Vector2(325,82),56)
+	timer_readout=label("",Vector2(905,-113),Vector2(325,82),56)
 	timer_readout.name="ClassicMatchTimer"
 	timer_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	timer_readout.visible=model.timer_enabled
@@ -189,24 +189,29 @@ func _update_readout() -> void:
 	var state: String="CLASSIC_READY"
 	if model.generation_failed: state="CH_INVALID"
 	elif b!=null: state="CH_VICTORY" if b.won() else ("CH_DEFEAT" if b.finished() else "CORE_ACTIVE")
-	readout.text=tr(state)+"\n\n"+tr("REF_MINES")+" %d\n" % model.mines()+tr("REF_FLAGS")+" %d\n" % flags+tr("REF_OPENED")+" %d" % (b.opened if b!=null else 0)
+	readout.text=tr("REF_MINES")+" %d\n" % model.mines()+tr("REF_FLAGS")+" %d\n" % flags+tr("REF_OPENED")+" %d" % (b.opened if b!=null else 0)
+	if state in ["CH_INVALID","CH_VICTORY","CH_DEFEAT"]: readout.text+="\n\n"+tr(state)
+	readout.tooltip_text=tr(state)
 	readout.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),readout.text,29,text_scale,readout.size,true))
 	if is_instance_valid(timer_readout):
 		timer_readout.text="%02d:%02d" % [floori(model.elapsed/60.0),int(model.elapsed)%60]
 func refresh() -> void:
 	var b: Board=model.board if playing else null
-	if is_instance_valid(timer_button): timer_button.text=tr("CLASSIC_TIMER")+" / "+tr("CLASSIC_ON" if selected_timer else "CLASSIC_OFF")
+	if is_instance_valid(timer_button): timer_button.text=tr("CLASSIC_ON" if selected_timer else "CLASSIC_OFF")
 	_update_readout()
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
 		var state: int=Board.Cell.CLOSED if b==null else b.cells[i]
 		tile.text="·"
-		if state==Board.Cell.OPEN: tile.text=str(b.clue(i,0))
-		elif state==Board.Cell.FLAG: tile.text="⚑"
+		if state==Board.Cell.OPEN: tile.text="" if b.clue(i,0)==0 else str(b.clue(i,0))
+		elif state==Board.Cell.FLAG: tile.text="P"
 		elif state==Board.Cell.NEUTRALIZED: tile.text="×"
 		elif b!=null and b.finished() and not b.won() and b._mask[i]==1: tile.text="×"
 		tile.disabled=not playing or (b!=null and b.finished())
-		var fill: Color=Color("081a11") if state==Board.Cell.OPEN else Color("183b27")
+		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
+		var ink: Color=Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")
+		if tile.text=="×": ink=Color("f18b7d")
+		for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,Access.readable(ink,high_contrast))
 		if tile.text=="×": fill=Color("491e19")
 		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(Color("53775d"),high_contrast),2,false)
 		if tile.get_theme_stylebox("normal")!=style: tile.add_theme_stylebox_override("normal",style)
