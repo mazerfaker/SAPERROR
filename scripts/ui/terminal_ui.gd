@@ -2652,7 +2652,7 @@ func back_shortcut() -> bool:
 		_settings_back()
 		return true
 	var parent_screen: String={
-		"audio":"settings","resolution":"settings":"settings","accessibility":"settings","text_scale":"accessibility","confirm_run":"profiles","performance":"menu",
+		"audio":"settings","resolution":"settings","accessibility":"settings","text_scale":"accessibility","confirm_run":"profiles","performance":"menu",
 		"classic":"modes","profiles":"modes","challenge":"challenges",
 		"archive_preview":"archives","gallery_preview":"gallery","archives":"collection","gallery":"collection",
 		"campaign_archive":"campaign_route","rewrite_trial":"ending_choice"
