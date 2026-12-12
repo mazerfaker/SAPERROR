@@ -12,7 +12,7 @@ func check(ok: bool,msg: String) -> void:
 		failures+=1
 		printerr("UI_RENDER FAIL: ",msg)
 func _initialize() -> void:
-	create_timer(160.0).timeout.connect(func(): printerr("UI_RENDER timeout"); quit(1))
+	create_timer(320.0).timeout.connect(func(): printerr("UI_RENDER timeout"); quit(1))
 	call_deferred("run")
 func capture(game,vp: SubViewport,name: String) -> void:
 	game._process(0.016)
@@ -68,6 +68,21 @@ func run() -> void:
 		await capture(game,vp,lang+"_01_menu")
 		ui._show("challenges")
 		await capture(game,vp,lang+"_13_lab")
+		for kind in ["LOOP","DOUBLE","WATCHER","LIAR","MIMIC","NULL","INSTABILITY","MAGNET"]:
+			ui._start_challenge(kind)
+			await capture(game,vp,lang+"_15_lab_"+kind.to_lower())
+		ui._show("tutorial")
+		for lesson in range(9):
+			await capture(game,vp,lang+"_16_tutorial_"+str(lesson+1))
+			if lesson<8: ui.tutorial._next()
+		ui._start_profile(1,true,false,true)
+		for sector in [3,6,9,10]:
+			ui.sector_number=sector
+			ui.pending_sector=true
+			ui._show("campaign_boss")
+			check(is_instance_valid(ui.active_trial) and ui.active_trial.model.valid,"actual campaign boss "+str(sector))
+			await capture(game,vp,lang+"_17_boss_"+str(sector))
+		ui._show("menu")
 		ui._show("collection")
 		await capture(game,vp,lang+"_14_collection")
 		for tab in ["settings","audio","accessibility","privacy"]:
@@ -139,7 +154,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		ui._reveal(0)
 		await capture(game,vp,"resolution_%dx%d_game" % [res.x,res.y])
-	check(frames==46,"all requested screenshots captured")
+	check(frames==88,"all requested screenshots captured")
 	print("UI_RENDER_QA failures=",failures," checks=",checks," screenshots=",frames)
 	game.queue_free()
 	quit(0 if failures==0 else 1)

@@ -44,6 +44,13 @@ var journal_button: Button
 var scan_button: Button
 var sensor_buttons: Array[Button] = []
 var tiles: Array[Button] = []
+var figma_sidebar: bool=false
+var figma_compact_lab: bool=false
+var board_grid: GridContainer
+var sidebar: Panel
+var intro_label: Label
+var retry_button: Button
+var back_button: Button
 func _ready() -> void:
 	restart(not keep_model_on_ready)
 func label(value: String, pos: Vector2, extent: Vector2, font: int = 26) -> Label:
@@ -52,6 +59,7 @@ func label(value: String, pos: Vector2, extent: Vector2, font: int = 26) -> Labe
 	l.position=pos
 	l.size=extent
 	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,font,text_scale,extent,true))
 	body.add_child(l)
 	return l
@@ -61,6 +69,8 @@ func button(value: String, pos: Vector2, extent: Vector2, cb: Callable) -> Butto
 	b.position=pos
 	b.size=extent
 	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,24,text_scale,extent-Vector2(12,8),false))
+	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.tooltip_text=value
 	b.pressed.connect(func():
 		if not can_process(): return
 		ui_clicked.emit()
@@ -84,9 +94,27 @@ func restart(reset_model: bool=true) -> void:
 		else: model.start(kind,encounter_hp if campaign_encounter else 3)
 	var identity: String=boss_identity if not boss_identity.is_empty() else BossEmblem.resolve(kind)
 	emblem=null
+	figma_sidebar=reworked_encounter and is_instance_valid(emblem_host)
+	figma_compact_lab=not campaign_encounter and is_instance_valid(emblem_host) and kind in ["MIMIC","NULL","INSTABILITY"]
+	sidebar=null
+	board_grid=null
+	if figma_sidebar:
+		sidebar=Panel.new()
+		sidebar.name="BossSidebar"
+		sidebar.position=Vector2(8 if identity=="ADMIN" else 0,5)
+		sidebar.size=Vector2(320,743)
+		sidebar.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		var panel_style:=StyleBoxFlat.new()
+		panel_style.bg_color=Color("081a10")
+		panel_style.border_color=Access.readable(Color("729b79"),high_contrast)
+		panel_style.set_border_width_all(2)
+		sidebar.add_theme_stylebox_override("panel",panel_style)
+		body.add_child(sidebar)
 	var text_width: float=1060.0 if not identity.is_empty() and not is_instance_valid(emblem_host) else 1266.0
 	var title_label:=label((encounter_title if not encounter_title.is_empty() else kind)+" // "+tr("RC7_BOSS_TITLE" if reworked_encounter else "CH_AUTHORED"),Vector2(0,0),Vector2(text_width,56),36)
-	label(tr("RC7_BOSS_"+kind if reworked_encounter else "CH_"+kind+"_INTRO"),Vector2(0,62),Vector2(text_width,92),24 if not identity.is_empty() else 26)
+	intro_label=label(tr("RC7_BOSS_"+kind if reworked_encounter else "CH_"+kind+"_INTRO"),Vector2(0,62),Vector2(text_width,92),24 if not identity.is_empty() else 26)
+	if figma_sidebar: title_label.hide()
+	elif figma_compact_lab: title_label.text=tr("CH_AUTHORED")
 	if BossEmblem.ART.has(identity):
 		title_label.add_theme_color_override("font_color",BossEmblem.TINTS[identity])
 		emblem=BossEmblem.new()
@@ -102,18 +130,30 @@ func restart(reset_model: bool=true) -> void:
 			body.add_child(emblem)
 	if model.valid:
 		var grid := GridContainer.new()
+		board_grid=grid
+		grid.name="TrialBoard"
 		grid.columns=model.board().width
 		grid.position=Vector2(18,164)
+		var slot: float=450.0
+		if figma_sidebar:
+			slot=726.0 if identity=="ADMIN" else 708.0
+			grid.position=Vector2(458,5) if identity=="ADMIN" else (Vector2(448,19) if identity=="LOOP" else Vector2(483,23 if identity=="WATCHER" else 19))
+			grid.size=Vector2.ONE*slot
+		elif figma_compact_lab:
+			grid.position.y=116 if kind=="MIMIC" else (108 if kind=="NULL" else 118)
 		var gap: int=4 if reworked_encounter else 5
 		grid.add_theme_constant_override("h_separation",gap)
 		grid.add_theme_constant_override("v_separation",gap)
-		var cell: int=floori((450.0-(grid.columns-1)*gap)/grid.columns) if reworked_encounter else 84
+		var cell: int=floori((slot-(grid.columns-1)*gap)/grid.columns) if reworked_encounter else 84
 		body.add_child(grid)
 		var focus: StyleBoxFlat=Access.focus_style(high_contrast)
 		for i in range(model.board().cells.size()):
 			var tile := Button.new()
 			tile.custom_minimum_size=Vector2(cell,cell)
-			tile.add_theme_font_size_override("font_size",maxi(12,floori(cell*(0.72 if large_symbols else 0.58))) if reworked_encounter else (42 if large_symbols else 34))
+			if figma_sidebar:
+				tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+				tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
+			tile.add_theme_font_size_override("font_size",maxi(12,floori(cell*(0.72 if large_symbols else 0.50))) if reworked_encounter else (42 if large_symbols else 34))
 			tile.add_theme_stylebox_override("focus",focus)
 			tile.pressed.connect(_move.bind(i,false,false))
 			tile.gui_input.connect(_tile_input.bind(i))
@@ -148,13 +188,63 @@ func restart(reset_model: bool=true) -> void:
 		if kind=="NULL": scan_button=button(tr("VIS_HINT"),Vector2(515,530),Vector2(720,56),_scan)
 	else:
 		label(tr("CH_INVALID"),Vector2(25,180),Vector2(1100,120),30)
-	button(tr("TUT_REPEAT"),Vector2(18,630),Vector2(300,60),restart)
-	button(tr("VIS_BACK"),Vector2(936,630),Vector2(300,60),func(): back.emit())
+	retry_button=button(tr("TUT_REPEAT"),Vector2(18,630),Vector2(300,60),restart)
+	retry_button.name="TrialRetry"
+	back_button=button(tr("VIS_BACK"),Vector2(936,630),Vector2(300,60),func(): back.emit())
+	back_button.name="TrialBack"
 	proceed_button=null
 	if campaign_encounter and model.valid:
 		proceed_button=button(tr("CAM_ENTER"),Vector2(350,630),Vector2(550,60),_proceed)
-	if model.valid: refresh()
+	if model.valid:
+		if figma_sidebar: _layout_figma_boss()
+		elif figma_compact_lab: _layout_figma_compact_lab()
+		refresh()
 	if not Access.focus_tiles(tiles): Access.focus_first(body)
+# Native positions in the CRT raster, relative to the existing (80,180) trial host.
+func _fit_label(l: Label, rect: Rect2, font: int) -> void:
+	l.position=rect.position
+	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),l.text,font,text_scale,rect.size,true))
+	l.size=rect.size
+	l.tooltip_text=l.text
+func _fit_button(b: Button, rect: Rect2) -> void:
+	if not is_instance_valid(b): return
+	b.position=rect.position
+	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),b.text,24,text_scale,rect.size-Vector2(12,8),false))
+	b.size=rect.size
+	b.tooltip_text=b.text
+func _layout_figma_boss() -> void:
+	var x: float=sidebar.position.x
+	# All values remain live. The 13th row in the two ADMIN mockups is not a game rule.
+	_fit_label(intro_label,Rect2(x+20,23,282,150),23)
+	intro_label.add_theme_color_override("font_color",Access.readable(Color("edc27b"),high_contrast))
+	_fit_label(info,Rect2(x+23,190,256,101),26)
+	var details_y: float=330.0 if kind in ["WATCHER","LIAR"] else 304.0
+	_fit_label(readout,Rect2(x+20,details_y,282,175 if details_y==304.0 else 150),22)
+	if is_instance_valid(coach):
+		intro_label.hide()
+		_fit_label(coach,Rect2(x+20,23,282,150),23)
+	_fit_button(signal_button,Rect2(x+16,502,286 if not is_instance_valid(reward_hint_button) else 140,62))
+	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button,Rect2(x+162,502,140,62))
+	_fit_button(proceed_button,Rect2(x+16,585,286,62))
+	_fit_button(retry_button,Rect2(x+16,668,286,62))
+	# Approved screen has three rows; existing ESC pause retains the exit/back route.
+	back_button.hide()
+func _layout_figma_compact_lab() -> void:
+	var left: float=557.0 if kind=="NULL" else 515.0
+	var width: float=563.0 if kind=="NULL" else 720.0
+	# The mockup combines description and details. Keep live integrity/move counts above.
+	_fit_label(info,Rect2(left,120,width,86),25)
+	var y: float=244.0 if kind=="NULL" else (259.0 if kind=="MIMIC" else 228.0)
+	_fit_label(intro_label,Rect2(left,y,width,120),24)
+	_fit_label(readout,Rect2(left,y+126,width,120),24)
+	if kind=="NULL": _fit_button(scan_button,Rect2(557,492,563,56))
+	elif kind=="INSTABILITY": _fit_button(layer_button,Rect2(515,500,720,56))
+	_fit_button(back_button,Rect2(18,638,250,60))
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color("26563f")
+	back_button.add_theme_stylebox_override("normal",style)
+	# Retain retry even though the compact reference only shows Back.
+	_fit_button(retry_button,Rect2(936,638,300,60))
 func _tile_input(event: InputEvent, i: int) -> void:
 	if Access.grid_key(event,tiles,i,model.board().width): return
 	if event is InputEventMouseButton and event.pressed:
@@ -215,7 +305,8 @@ func _switch_layer() -> void:
 	refresh()
 func refresh() -> void:
 	var b: Board = model.board()
-	info.text="%s %d  |  %s %d/%d  |  %s %d" % [tr("CORE_HP"),b.hp,tr("CORE_OPEN"),b.opened,b.cells.size()-b.mine_total,tr("CH_ACTIONS"),model.actions]
+	info.text=("%s %d\n%s %d/%d\n%s %d" if figma_sidebar else "%s %d  |  %s %d/%d  |  %s %d") % [tr("CORE_HP"),b.hp,tr("CORE_OPEN"),b.opened,b.cells.size()-b.mine_total,tr("CH_ACTIONS"),model.actions]
+	info.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),info.text,26 if figma_sidebar else 29,text_scale,info.size,true))
 	readout.text=model.details()
 	if guided_encounter and is_instance_valid(coach):
 		var key: String="RC7_SIGNAL_HELP" if reworked_encounter else "BOSS_COACH_"+kind
@@ -226,7 +317,7 @@ func refresh() -> void:
 		elif kind=="DOUBLE" and b.won(): key="BOSS_COACH_DOUBLE_SWITCH"
 		coach.text=tr(key)
 		coach.tooltip_text=coach.text
-		coach.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),coach.text,23,text_scale,Vector2(720,66),true))
+		coach.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),coach.text,23,text_scale,coach.size,true))
 	if is_instance_valid(layer_button):
 		layer_button.text=tr("PORTAL_DISABLE" if b.portal_enabled else "PORTAL_ENABLE") if kind=="ADMIN_LINK" else tr("CH_SWITCH_FIELD") % (2-model.active_layer)
 		layer_button.disabled=model.done()
@@ -244,19 +335,22 @@ func refresh() -> void:
 	if is_instance_valid(journal_button): journal_button.text=tr("CH_CLOSE_JOURNAL" if model.journal_open else "CH_OPEN_JOURNAL")
 	if not model.notice.is_empty(): readout.text += "\n"+tr(model.notice)
 	if model.done(): readout.text += "\n"+tr("CH_VICTORY" if model.won() else "CH_DEFEAT")
-	readout.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),readout.text,22 if guided_encounter else 26,text_scale,Vector2(720,204 if guided_encounter else 222),true))
+	readout.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),readout.text,22 if guided_encounter or figma_sidebar else 26,text_scale,readout.size,true))
 	readout.tooltip_text=readout.text
-	if is_instance_valid(layer_button): layer_button.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),layer_button.text,24,text_scale,Vector2(708,48),false))
+	if is_instance_valid(layer_button): layer_button.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),layer_button.text,24,text_scale,layer_button.size-Vector2(12,8),false))
 	if is_instance_valid(proceed_button): proceed_button.disabled=not model.won()
+	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button,reward_hint_button.get_rect())
 	for sensor in sensor_buttons: sensor.disabled=model.liar_solved or model.lost()
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
 		var state: int=b.cells[i]
 		tile.text=model.display_clue(i) if state==Board.Cell.OPEN else ("⚑" if state==Board.Cell.FLAG else ("×" if state==Board.Cell.NEUTRALIZED else "·"))
+		if figma_sidebar and state==Board.Cell.OPEN and tile.text=="0": tile.text=""
+		if state==Board.Cell.FLAG: tile.text="P"
 		if state==Board.Cell.OPEN and model.hidden(i): tile.text="?"
 		if state==Board.Cell.CLOSED and model.marker(i)=="MIMIC": tile.text="~"
 		tile.disabled=model.done() or b.finished() or (kind=="MAGNET" and not model.magnet_committed)
-		var fill: Color=Color("081a11") if state==Board.Cell.OPEN else Color("183b27")
+		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		if state==Board.Cell.NEUTRALIZED: fill=Color("491e19")
 		var marker: String=model.badge(i)
 		var marked: bool=not marker.is_empty()
@@ -264,7 +358,7 @@ func refresh() -> void:
 		var edge: Color=Color("edc27b") if marked else Color("53775d")
 		if kind=="ADMIN_LINK" and marked: edge=Color("7ac5d0") if b.portal_enabled else Color("53775d")
 		if reworked_encounter:
-			var ink: Color=Access.readable(Color("edc27b") if model.corruption.has(i) else Color("b6edb1"),high_contrast)
+			var ink: Color=Access.readable(Color("edc27b") if model.corruption.has(i) else (Color("729b79") if figma_sidebar and state==Board.Cell.CLOSED else Color("b6edb1")),high_contrast)
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,ink)
 		if kind=="DOUBLE" and marked: edge=Color("7ac5d0") if marker=="A" else Color("edc27b")
 		if is_instance_valid(tag):

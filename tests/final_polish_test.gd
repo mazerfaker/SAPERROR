@@ -132,8 +132,8 @@ func run() -> void:
 		ui.theme=ui._terminal_theme()
 		ui._start_challenge("LIAR")
 		var slot: Control=ui.header_emblem_slot
-		check(is_equal_approx(slot.get_rect().get_center().x,ui.page.size.x*0.5) and is_equal_approx(slot.position.y,44.0),"emblem centered across entire header and raised")
-		check(ui.header_cursor.get_rect().end.x<=slot.position.x and slot.get_rect().end.x<=850.0 and slot.get_rect().end.y<153.0,"emblem clear of title, version and divider")
+		check(slot.position==Vector2(1236,44),"Figma right header emblem slot")
+		check(ui.header_cursor.get_rect().end.x<=slot.position.x and slot.get_rect().end.x<=1346.0 and slot.get_rect().end.y<153.0,"emblem clear of title, version and divider")
 		check(slot.get_child_count()==1,"single header emblem")
 		if slot.get_child_count()==1:
 			var icon:=slot.get_child(0) as Control

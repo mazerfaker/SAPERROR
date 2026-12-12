@@ -39,6 +39,7 @@ func _label(value: String, p: Vector2, extent: Vector2, font_size: int) -> Label
 	l.position = p
 	l.size = extent
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,font_size,text_scale,extent,true))
 	body.add_child(l)
 	return l
@@ -91,12 +92,12 @@ func _build() -> void:
 	if step == 4:
 		board.reveal(4)
 		board.flag(0)
-	_label(tr("VIS_TUTORIAL")+" %d / 9" % (step+1),Vector2(0,0),Vector2(1266,60),40)
-	_label(tr("TUT_TITLE_"+str(step)),Vector2(0,76),Vector2(1266,65),35)
-	hint = _label("",Vector2(550,158),Vector2(700,360),33)
+	var title:=_label(tr("TUT_TITLE_"+str(step))+"  //  %d / 9" % (step+1),Vector2(44,42),Vector2(1170,90),28)
+	title.add_theme_color_override("font_color",Access.readable(Color("729b79"),high_contrast))
+	hint = _label("",Vector2(530,180),Vector2(680,330),28)
 	tool_button = null
 	if step>=5 and step!=7:
-		tool_button = _button(tr("VIS_REWIND") if step==5 else ("CLASSIC" if step==6 else tr("VIS_JOURNAL")),Vector2(550,530),Vector2(700,64),_lesson_tool)
+		tool_button = _button(tr("VIS_REWIND") if step==5 else ("CLASSIC" if step==6 else tr("VIS_JOURNAL")),Vector2(530,530),Vector2(680,64),_lesson_tool)
 	if step==7:
 		practice.reset(1)
 		practice.choice_mode=true
@@ -104,37 +105,42 @@ func _build() -> void:
 		practice.prepare_rewards(1702,false)
 		for i in range(practice.reward_choices.size()):
 			var id: String=practice.reward_choices[i]
-			var b:=_button(tr("MOD_"+id),Vector2(45,180+i*100),Vector2(470,80),_choose_practice.bind(id))
+			var b:=_button(tr("MOD_"+id),Vector2(44,175+i*100),Vector2(396,80),_choose_practice.bind(id))
 			practice_buttons[id]=b
 			if id=="ASSISTANT": tool_button=b
-		practice_label = _label("",Vector2(45,484),Vector2(470,110),28)
+		practice_label = _label("",Vector2(44,484),Vector2(396,110),28)
 	var grid := GridContainer.new()
 	grid.columns = 4
-	grid.position = Vector2(45,158)
-	grid.add_theme_constant_override("h_separation",5)
-	grid.add_theme_constant_override("v_separation",5)
+	grid.position = Vector2(44,175)
+	grid.name="LessonBoard"
+	grid.add_theme_constant_override("h_separation",4)
+	grid.add_theme_constant_override("v_separation",4)
 	body.add_child(grid)
 	tiles.clear()
 	var focus: StyleBoxFlat=Access.focus_style(high_contrast)
 	for i in range(0 if step==7 else 16):
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(104,104)
-		b.add_theme_font_size_override("font_size",56 if large_symbols else 46)
+		b.custom_minimum_size = Vector2(96,96)
+		b.add_theme_font_size_override("font_size",50 if large_symbols else 38)
 		b.add_theme_stylebox_override("focus",focus)
 		b.pressed.connect(_action.bind(i,"reveal"))
 		b.gui_input.connect(_cell_input.bind(i))
 		grid.add_child(b)
 		tiles.append(b)
-	previous_button = _button(tr("TUT_PREVIOUS"),Vector2(0,620),Vector2(246,64),_previous)
+	previous_button = _button(tr("TUT_PREVIOUS"),Vector2(316,630),Vector2(190,60),_previous)
 	previous_button.name="LessonPrevious"
 	previous_button.disabled=step==0
-	var repeat:=_button(tr("TUT_REPEAT"),Vector2(255,620),Vector2(246,64),_build)
+	var repeat:=_button(tr("TUT_REPEAT"),Vector2(518,630),Vector2(190,60),_build)
 	repeat.name="LessonRepeat"
-	skip_button = _button(tr("TUT_SKIP"),Vector2(510,620),Vector2(246,64),_next)
+	skip_button = _button(tr("TUT_SKIP"),Vector2(720,630),Vector2(190,60),_next)
 	skip_button.name="LessonSkip"
-	next_button = _button(tr("TUT_FINISH" if step==8 else "TUT_NEXT"),Vector2(765,620),Vector2(246,64),_next)
+	next_button = _button(tr("TUT_FINISH" if step==8 else "TUT_NEXT"),Vector2(970,630),Vector2(250,64),_next)
 	next_button.name="LessonNext"
-	var menu:=_button(tr("TUT_MENU"),Vector2(1020,620),Vector2(246,64),func(): back.emit())
+	var menu:=_button(tr("VIS_BACK"),Vector2(44,630),Vector2(250,60),func(): back.emit())
+	for nav in [menu,next_button]:
+		var style:=StyleBoxFlat.new()
+		style.bg_color=Color("26563f")
+		nav.add_theme_stylebox_override("normal",style)
 	menu.name="LessonMenu"
 	_refresh()
 	if step in [7,8] and is_instance_valid(tool_button): tool_button.grab_focus()
@@ -210,7 +216,7 @@ func _refresh() -> void:
 	hint.text = tr("TUT_RULE_DONE" if step==6 else "TUT_COMPLETE") if solved else tr(key)
 	if step==8 and phase==1 and not solved: hint.text=tr(key) % phantom.value
 	if invalid_action and not solved: hint.text+="\n\n"+tr("TUT_TRY_MARKED")
-	hint.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),hint.text,33,text_scale,Vector2(700,360),true))
+	hint.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),hint.text,28,text_scale,hint.size,true))
 	next_button.disabled = not solved
 	skip_button.disabled=solved
 	if is_instance_valid(tool_button):
@@ -221,7 +227,7 @@ func _refresh() -> void:
 		if step==8: tool_button.text = tr("VIS_JOURNAL") if phase==0 else tr("VIS_CLEANSE")
 		if step==7:
 			practice_label.text=tr("RC7_REWARD_LOCKED") if solved else tr("RC7_REWARD_CHOOSE")
-			practice_label.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),practice_label.text,28,text_scale,Vector2(470,110),true))
+			practice_label.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),practice_label.text,28,text_scale,practice_label.size,true))
 			for id in practice_buttons:
 				var option: Button=practice_buttons[id]
 				option.disabled=solved
@@ -229,16 +235,17 @@ func _refresh() -> void:
 	for i in range(tiles.size()):
 		var state: int = board.cells[i]
 		var b: Button = tiles[i]
-		b.text = str(board.clue(i,board.rule)) if state == Board.Cell.OPEN else ("⚑" if state == Board.Cell.FLAG else ("×" if state==Board.Cell.NEUTRALIZED else "·"))
+		b.text = ("" if board.clue(i,board.rule)==0 else str(board.clue(i,board.rule))) if state == Board.Cell.OPEN else ("P" if state == Board.Cell.FLAG else ("×" if state==Board.Cell.NEUTRALIZED else "·"))
 		if step==8 and phantom.hidden(i,board.rule): b.text = "?"
 		var marked: bool = (step==8 and i==1) or (step==0 and i==1) or (step==1 and (i==1 or Rules.neighbors(4,4,1).has(i))) or (step==2 and i==0) or (step==3 and (i==1 or Rules.neighbors(4,4,1).has(i))) or (step==4 and i==(4 if phase==0 else 8))
 		marked = marked or (step==5 and i==0) or (step==6 and (i==5 or Rules.neighbors(4,4,5,board.rule).has(i)))
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color("081a11") if state == Board.Cell.OPEN else Color("183b27")
+		style.bg_color = Color("244a30") if state == Board.Cell.OPEN else Color("0c2117")
 		style.border_color = Access.readable(Color("f0c37b") if marked else Color("53775d"),high_contrast)
 		if high_contrast: style.bg_color=style.bg_color.darkened(0.32)
 		style.set_border_width_all(4 if marked else 2)
 		b.add_theme_stylebox_override("normal",style)
+		b.add_theme_color_override("font_color",Access.readable(Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1"),high_contrast))
 		b.tooltip_text = "%s %d" % [tr("CORE_CELL"),i+1]
 
 func _choose_practice(id: String) -> void:

@@ -357,13 +357,13 @@ func _build_screen() -> void:
 	header_cursor=null
 	header_emblem_slot=null
 	if not no_logo: _build_terminal_header()
-	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection"] and not (screen=="shop" and economy.choice_mode):
+	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial"] and not (screen=="shop" and economy.choice_mode):
 		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
 	line.color = DIM
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if screen not in ["modes","game"]: _place(line,Rect2(80,142 if screen=="collection" else 153,1266,2),page)
+	if screen not in ["modes","game"]: _place(line,Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2),page)
 	else: line.free()
 	if screen == "warning": _content_warning()
 	elif screen == "game": _game()
@@ -416,11 +416,20 @@ func _build_terminal_header() -> void:
 	elif screen in ["classic","classic_play"]:
 		title_text="CLASSIC // "+tr("CLASSIC_TITLE")
 		width=862.0
+	elif screen=="tutorial":
+		title_text=tr("VIS_TUTORIAL").to_upper()
+		width=820.0
+	elif screen=="campaign_boss" and campaign.reworked:
+		title_text=campaign.boss_pending(sector_number)+" // "+tr("RC7_BOSS_TITLE")
+		width=1059.0
+	elif screen=="challenge" and challenge_kind in ["MIMIC","NULL","INSTABILITY"]:
+		title_text=challenge_kind
+		width=1059.0
 	elif screen=="collection":
 		title_text=tr("COLLECTION_MENU").to_upper()
 		width=820.0
 	elif screen=="menu": width=1059.0
-	var origin:=Vector2(80,44) if screen=="collection" else Vector2(88,52)
+	var origin:=Vector2(80,44) if screen in ["collection","tutorial"] else Vector2(88,52)
 	header_title=_label(title_text,Rect2(origin,Vector2(width,92)),page,72)
 	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
@@ -434,11 +443,15 @@ func _build_terminal_header() -> void:
 	header_cursor.add_theme_font_size_override("font_size",font_size)
 	header_cursor.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	header_cursor.autowrap_mode=TextServer.AUTOWRAP_OFF
+	if screen=="campaign_boss" and campaign.reworked:
+		var id: String=campaign.boss_pending(sector_number)
+		var tint:=Color("d36c60") if id=="ADMIN" else (Color("a0c2c4") if id=="LOOP" else GREEN)
+		for l in [header_title,header_cursor]: l.add_theme_color_override("font_color",Access.readable(tint,high_contrast))
 	header_emblem_slot=Control.new()
 	header_emblem_slot.name="HeaderEmblemSlot"
 	header_emblem_slot.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	# Center on the entire CRT raster, independent of title width or locale.
-	var slot_x: float=(page.size.x-110.0)*0.5
+	var slot_x: float=1236.0 if screen in ["challenge","campaign_boss","rewrite_trial"] else (page.size.x-110.0)*0.5
 	_place(header_emblem_slot,Rect2(slot_x,44,110,88),page)
 	_update_header_caret(0.0)
 func _update_header_caret(delta: float) -> void:
