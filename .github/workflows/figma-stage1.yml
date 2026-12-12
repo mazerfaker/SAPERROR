@@ -1,4 +1,4 @@
-name: Figma stage 5 native UI QA
+name: Figma stage 5B revised BOOT native UI QA
 on:
   push:
     branches: [figma-ui-integration]
@@ -114,7 +114,9 @@ jobs:
           Copy-Item build/logs/figma-stage3.txt build/logs/ui-refinement/STAGE3_QA.txt
           Copy-Item build/logs/figma-stage4.txt build/logs/ui-refinement/STAGE4_QA.txt
           Copy-Item build/logs/boss-art.txt build/logs/ui-refinement/BOSS_SVG_QA.txt
-      - name: Deliver stage 5 QA ZIP to private draft
+          Copy-Item build/logs/act-art.txt build/logs/ui-refinement/ACT_BOOT_QA.txt
+          Copy-Item assets/fonts/figma/SOURCES.json build/logs/ui-refinement/FONT_SOURCE_QA.json
+      - name: Deliver stage 5B QA ZIP to private draft
         if: success()
         shell: pwsh
         env:
@@ -124,13 +126,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $privateNow = gh api "repos/$env:GH_REPO" --jq '.private'
           if ($LASTEXITCODE -ne 0 -or "$privateNow" -ne 'true' -or $env:GH_REPO -ne 'mazerfaker/SAPERROR') { throw 'Private repository required' }
-          $zip = "build/dist/SAPERROR_Figma_Stage5_Boss_SVG_QA_$env:GITHUB_RUN_ID.zip"
+          $zip = "build/dist/SAPERROR_Figma_Stage5B_BOOT_QA_$env:GITHUB_RUN_ID.zip"
           Compress-Archive -Path build/logs/ui-refinement/* -DestinationPath $zip
           $file = Get-Item -LiteralPath $zip
           $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $($file.Name)" | Set-Content -Encoding ascii build/dist/SHA256SUMS.txt
-          $tag = "private-figma-stage5-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-          gh release create $tag $file.FullName build/dist/SHA256SUMS.txt --repo $env:GH_REPO --draft --prerelease --target $env:GITHUB_SHA --title "SAPERROR Figma Stage 5 - Boss SVG QA only" --notes "126 native Godot screenshots and test logs from $env:GITHUB_SHA. Not a game release. Visual acceptance pending."
+          $tag = "private-figma-stage5b-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          gh release create $tag $file.FullName build/dist/SHA256SUMS.txt --repo $env:GH_REPO --draft --prerelease --target $env:GITHUB_SHA --title "SAPERROR Figma Stage 5B - revised BOOT QA only" --notes "126 native Godot screenshots and test logs from $env:GITHUB_SHA. Not a game release. Visual acceptance pending."
           if ($LASTEXITCODE -ne 0) { throw 'Draft QA delivery failed' }
           $json = gh release view $tag --repo $env:GH_REPO --json databaseId,isDraft,isPrerelease,targetCommitish,url
           if ($LASTEXITCODE -ne 0) { throw 'Cannot verify draft QA release' }
@@ -146,7 +148,7 @@ jobs:
           $sumRemote = @($assets | Where-Object { $_.name -eq $sum.Name })
           $sumHash = (Get-FileHash -LiteralPath $sum.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($sumRemote.Count -ne 1 -or $sumRemote[0].state -ne 'uploaded' -or $sumRemote[0].size -ne $sum.Length -or ($sumRemote[0].digest -and $sumRemote[0].digest -ne "sha256:$sumHash")) { throw 'QA checksum file verification failed' }
-          "FIGMA_STAGE5_DELIVERY_OK draft=true screenshots=126 sha256=$hash url=$($release.url)"
+          "FIGMA_STAGE5B_DELIVERY_OK draft=true screenshots=126 sha256=$hash url=$($release.url)"
           "QA screenshots: $($release.url)" | Add-Content $env:GITHUB_STEP_SUMMARY
       - name: Report failure logs without artifact storage
         if: failure()
