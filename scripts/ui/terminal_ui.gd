@@ -352,18 +352,18 @@ func _show(next: String) -> void:
 	hover_cell = -1
 	_build_screen()
 func _build_screen() -> void:
-	var no_logo: bool=screen in ["game","modes"] or (screen=="shop" and economy.choice_mode)
+	var no_logo: bool=screen in ["game","modes","challenges"] or (screen=="shop" and economy.choice_mode)
 	header_title=null
 	header_cursor=null
 	header_emblem_slot=null
 	if not no_logo: _build_terminal_header()
-	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play"] and not (screen=="shop" and economy.choice_mode):
+	if screen not in ["menu","settings","audio","accessibility","privacy","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection"] and not (screen=="shop" and economy.choice_mode):
 		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
 	line.color = DIM
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if screen!="modes": _place(line,Rect2(80,153,1266,2),page)
+	if screen not in ["modes","game"]: _place(line,Rect2(80,142 if screen=="collection" else 153,1266,2),page)
 	else: line.free()
 	if screen == "warning": _content_warning()
 	elif screen == "game": _game()
@@ -390,6 +390,7 @@ func _build_screen() -> void:
 	elif screen == "ending_choice": _ending_choice()
 	elif screen == "rewrite_trial": _rewrite_trial()
 	elif screen == "ending_scene": _ending_scene(campaign.ending)
+	elif screen == "collection": _collection_menu()
 	elif screen == "gallery": _gallery()
 	elif screen == "archives": _archives()
 	elif screen == "archive_preview": _archive_preview()
@@ -415,8 +416,12 @@ func _build_terminal_header() -> void:
 	elif screen in ["classic","classic_play"]:
 		title_text="CLASSIC // "+tr("CLASSIC_TITLE")
 		width=862.0
+	elif screen=="collection":
+		title_text=tr("COLLECTION_MENU").to_upper()
+		width=820.0
 	elif screen=="menu": width=1059.0
-	header_title=_label(title_text,Rect2(88,52,width,92),page,72)
+	var origin:=Vector2(80,44) if screen=="collection" else Vector2(88,52)
+	header_title=_label(title_text,Rect2(origin,Vector2(width,92)),page,72)
 	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
 	header_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -424,7 +429,7 @@ func _build_terminal_header() -> void:
 	header_title.add_theme_font_size_override("font_size",font_size)
 	var prefix_width: float=theme.default_font.get_string_size(title_text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	var title_width: float=theme.default_font.get_string_size(title_text+" ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-	header_cursor=_label("▌",Rect2(88.0+prefix_width,52,maxf(30.0,title_width-prefix_width+4.0),92),page,72)
+	header_cursor=_label("▌",Rect2(origin.x+prefix_width,origin.y,maxf(30.0,title_width-prefix_width+4.0),92),page,72)
 	header_cursor.name="TerminalHeaderCursor"
 	header_cursor.add_theme_font_size_override("font_size",font_size)
 	header_cursor.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -468,7 +473,7 @@ func _menu() -> void:
 	if save_failed: _label(tr("VIS_SAVE_ERROR"),Rect2(820,714,500,80),page,27,RED)
 	elif save_recovered: _label(tr("VIS_SAVE_RECOVERED"),Rect2(820,714,500,80),page,25,AMBER)
 	_button(tr("CH_MENU"),Rect2(124,810,315,60),page,func(): _show("challenges"),21)
-	_button(tr("COLLECTION_MENU"),Rect2(449,810,315,60),page,func(): _show("gallery"),21)
+	_button(tr("COLLECTION_MENU"),Rect2(449,810,315,60),page,func(): _show("collection"),21)
 func _profiles() -> void:
 	if _has_run(): _label(tr("VIS_REPLACE_RUN"),Rect2(124,212,530,70),page,27,AMBER)
 	var panel:=_panel(Rect2(684,312,610,414))
@@ -937,22 +942,21 @@ func _apply() -> void:
 	effects_changed.emit(0.0 if clear_display else amount,glass,reduced,flicker and not clear_display,0.0 if clear_display else global_amount,glitches and not clear_display)
 	_save_session()
 func _game() -> void:
-	var left := _panel(Rect2(80,180,284,608))
-	var right := _panel(Rect2(1062,180,284,608))
+	# Figma 63:6871. Preserve all existing gameplay bindings and real model values.
+	var left := _panel(Rect2(80,71,284,820))
+	left.name="GameHud"
 	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number,Rect2(16,17,252,50),left,32)
-	if campaign.active: _label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]],Rect2(16,65,252,22),left,17,AMBER)
 	if campaign.active:
+		_label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]],Rect2(16,65,252,22),left,17,AMBER)
 		_label(tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()),Rect2(16,92,252,32),left,21,DIM)
 		narrative_label=_label("",Rect2(16,130,252,136),left,21,AMBER)
 		narrative_label.name="LiveTransmission"
-		narrative_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		pass
 	else:
 		_label(tr("VIS_DIFFICULTY")+"\n"+tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()),Rect2(16,85,252,84),left,30)
-		pass
-	var track := ColorRect.new()
-	track.color = Color("193b24")
-	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var track := Panel.new()
+	track.name="GameProgressTrack"
+	track.add_theme_stylebox_override("panel",_style(Color("09170f"),DIM,1))
+	track.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var progress_y: float=278.0 if campaign.active else 194.0
 	_place(track,Rect2(16,progress_y,252,18),left)
 	recovered=_label(tr("SIMPLE_PROGRESS"),Rect2(16,progress_y+24,252,42),left,22,DIM)
@@ -960,31 +964,38 @@ func _game() -> void:
 	integrity=null
 	health_hearts=Hearts.new()
 	health_hearts.name="RunHealthHearts"
-	_place(health_hearts,Rect2(16,548,252,44),left)
-	_label(tr("REF_YOUR_HEALTH"),Rect2(16,505,252,38),left,20,DIM)
+	_place(health_hearts,Rect2(16,745,252,44),left)
+	_label(tr("REF_YOUR_HEALTH"),Rect2(16,702,252,38),left,20,DIM)
 	progress_fill = ColorRect.new()
 	progress_fill.color = GREEN
 	progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(progress_fill,Rect2(0,0,0,18),track)
 	progress_target=0.0
-	flag_count = _label("",Rect2(16,progress_y+76,252,64),left,24)
-	credit_label = _label("",Rect2(16,424,252,35),left,24,AMBER)
-	journal_button = _button(tr("VIS_JOURNAL"),Rect2(16,466,122,36),left,_open_journal,18)
-	cleanse_button = _button(tr("VIS_CLEANSE"),Rect2(146,466,122,36),left,_cleanse,18)
-	guide_rule_title=_label(tr("VIS_RULE"),Rect2(16,17,252,44),right,30,DIM)
-	rule_button = _button("CLASSIC",Rect2(16,64,252,56),right,_cycle_rule,28)
-	guide_rule_help=_label(tr("VIS_RULE_HOVER"),Rect2(16,132,252,42),right,18,DIM)
-	portal_button = _button("PORTAL",Rect2(16,178,252,42),right,_toggle_portal,22)
+	# These real game messages and advanced actions are not all pictured by Figma.
+	# Keep them accessible in the unused sidebar space, without a second panel.
+	status = _label("",Rect2(16,346,252,52),left,21)
+	status.name="SystemMessage"
+	flag_count = _label("",Rect2(515,881,180,52),page,21)
+	credit_label = _label("",Rect2(701,881,202,52),page,20,AMBER)
+	journal_button = _button(tr("VIS_JOURNAL"),Rect2(16,402,122,34),left,_open_journal,18)
+	cleanse_button = _button(tr("VIS_CLEANSE"),Rect2(146,402,122,34),left,_cleanse,18)
+	guide_rule_title=_label(tr("VIS_RULE"),Rect2(16,402,252,26),left,18,DIM)
+	rule_button = _button("CLASSIC",Rect2(16,438,122,34),left,_cycle_rule,18)
+	guide_rule_help=_label(tr("VIS_RULE_HOVER"),Rect2(16,474,252,34),left,18,DIM)
+	portal_button = _button("PORTAL",Rect2(146,438,122,34),left,_toggle_portal,18)
 	portal_button.hide()
-	hint_button = _button("",Rect2(16,232,252,62),right,_request_hint,25)
-	rewind_button = _button("",Rect2(16,310,252,62),right,_rewind,25)
-	shield_button = _button("",Rect2(16,388,252,62),right,_arm_shield,24)
-	analyzer_button = _button("",Rect2(16,466,252,56),right,_select_inspection.bind("analyzer"),22)
-	third_button = _button("",Rect2(16,538,252,56),right,_select_inspection.bind("third"),22)
+	hint_button = _button("",Rect2(16,514,252,62),left,_request_hint,25)
+	hint_button.name="GameHint"
+	rewind_button = _button("",Rect2(16,592,252,62),left,_rewind,23)
+	rewind_button.name="GameUndo"
+	shield_button = _button("",Rect2(16,474,122,34),left,_arm_shield,18)
+	analyzer_button = _button("",Rect2(146,474,122,34),left,_select_inspection.bind("analyzer"),18)
+	third_button = _button("",Rect2(16,658,122,34),left,_select_inspection.bind("third"),18)
 	if _guided_early():
-		guide_label=_label("",Rect2(16,17,252,202),right,24,AMBER)
+		guide_label=_label("",Rect2(16,400,252,46),left,20,AMBER)
 		guide_label.name="FieldGuide"
 	grid = GridContainer.new()
+	grid.name="GameBoard"
 	var w: int = Profiles.SIZES[profile] if board == null else board.width
 	var h: int = Profiles.SIZES[profile] if board == null else board.height
 	grid.columns = w
@@ -992,7 +1003,7 @@ func _game() -> void:
 	grid.add_theme_constant_override("v_separation",Geometry.GAME_CELL_GAP)
 	var gap: float = float(Geometry.GAME_CELL_GAP)
 	var cell: Vector2 = Geometry.grid_metrics(Geometry.GAME_GRID_AREA,w,h,gap)
-	var extent := Vector2(w,h)*cell+Vector2(w-1,h-1)*gap
+	var extent: Vector2 = Geometry.GAME_GRID_AREA if w==h else Vector2(w,h)*cell+Vector2(w-1,h-1)*gap
 	_place(grid,Rect2(Geometry.GAME_GRID_CENTER-extent*0.5,extent),page)
 	last_states.clear()
 	last_visual_styles.clear()
@@ -1000,7 +1011,9 @@ func _game() -> void:
 	for i in range(w*h):
 		var btn := Button.new()
 		btn.custom_minimum_size = cell
-		btn.add_theme_font_size_override("font_size",maxi(14,int(cell.x*(0.78 if large_symbols else 0.68))))
+		btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		btn.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		btn.add_theme_font_size_override("font_size",maxi(14,roundi(cell.x*(0.60 if large_symbols else 44.0/94.0))))
 		for style_name in ["normal","hover","pressed","disabled"]:
 			btn.add_theme_stylebox_override(style_name,style_bank.get_style(Color("183b27"),DIM,2))
 		btn.add_theme_stylebox_override("focus",grid_focus)
@@ -1020,16 +1033,14 @@ func _game() -> void:
 		btn.focus_exited.connect(_leave_cell.bind(i))
 		last_states.append(-1)
 		last_visual_styles.append([])
-	status = _label("",Rect2(86,48,1050,94),page,33)
-	status.name="SystemMessage"
-	var seed_caption:=_label(tr("CORE_SEED"),Rect2(86,850,100,54),page,28)
+	var seed_caption:=_label(tr("CORE_SEED"),Rect2(80,898,100,36),page,28)
 	seed_caption.visible=not (_guided_early() or _simple_campaign())
 	seed_input = LineEdit.new()
 	seed_input.text = str(active_seed) if board != null else seed_value
 	seed_input.editable = board == null
-	_place(seed_input,Rect2(184,844,230,60),page)
+	_place(seed_input,Rect2(184,898,230,36),page)
 	seed_input.visible=not (_guided_early() or _simple_campaign())
-	next_button = _button(tr("CORE_NEW"),Rect2(430,844,470,60),page,func():
+	next_button = _button(tr("CORE_NEW"),Rect2(910,881,391,52),page,func():
 		if pending_sector:
 			_advance_sector()
 			if screen=="game" and _shop_available(): _show("shop")
@@ -1216,35 +1227,35 @@ func _refresh() -> void:
 	if board!=null and board.has_portal() and not protocol_active and not board.finished() and inspect_result.is_empty():
 		status.text += " // PORTAL %s [%d-%d]" % [_on_off(board.portal_enabled),board.portal_pair.x+1,board.portal_pair.y+1]
 	if not economy.choice_mode and pending_sector and last_reward>0: status.text += "  +%d CR" % last_reward
-	status.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,status.text,33,text_scale,Vector2(1050,94),true))
+	status.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,status.text,21,text_scale,status.size,true))
 	status.tooltip_text=status.text
 	status.add_theme_color_override("font_color",Access.readable(RED if message_key == "CORE_LOSS" else (AMBER if message_key in ["CORE_HIT","CORE_FAIL","CORE_SEED_BAD"] else GREEN),high_contrast))
 	for i in range(buttons.size()):
 		var b: Button = buttons[i]
 		var state: int = Board.Cell.CLOSED if board == null else board.cells[i]
-		var color: Color = Color("7fa58a")
+		var color: Color = DIM
 		var fill: Color = Color("183b27")
-		var edge: Color = Color("5c936c")
+		var edge: Color = Color("53775d")
 		var cell_text: String="·"
 		var cell_disabled: bool=protocol_active or (board != null and board.finished())
 		var desc: String = tr("CORE_CLOSED")
 		if state == Board.Cell.OPEN:
 			var clue: int = board.clue(i,board.rule)
-			cell_text = str(clue)
-			color = Color("668b71") if clue == 0 else (GREEN if clue <= 2 else AMBER)
+			cell_text = "" if clue==0 else str(clue)
+			color = GREEN
 			fill = Color("081a11")
-			edge = Color("2c5238")
-			desc = cell_text
+			edge = Color("53775d")
+			desc = str(clue)
 			if not protocol_active and not board.finished() and phantom.hidden(i,board.rule):
 				cell_text = "?"
 				color = AMBER
 				edge = AMBER
 				desc = tr("VIS_PHANTOM_HIDDEN")
 		elif state == Board.Cell.FLAG:
-			cell_text = "⚑"
-			color = AMBER
-			fill = Color("352c17")
-			edge = Color("987743")
+			cell_text = "P"
+			color = GREEN
+			fill = Color("081a11")
+			edge = Color("53775d")
 			flags += 1
 			desc = tr("CORE_FLAG")
 		elif state == Board.Cell.NEUTRALIZED:
@@ -1287,9 +1298,11 @@ func _refresh() -> void:
 		var tooltip: String="%s %d: %s" % [tr("CORE_CELL"),i+1,desc]
 		if b.tooltip_text!=tooltip: b.tooltip_text=tooltip
 	flag_count.text = tr("VIS_FLAGS")+"\n%d / %d" % [flags,Profiles.MINES[profile] if board == null else board.mine_total]
+	flag_count.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,flag_count.text,21,text_scale,flag_count.size,true))
 	_refresh_tools()
 	_refresh_field_guide()
 	_refresh_simple_hud()
+	_layout_game_tools()
 	_refresh_transmission()
 
 # Hidden input is intercepted before forwarding normal UI key events.
@@ -1325,9 +1338,9 @@ func _begin_protocol() -> void:
 	protocol_panel = Panel.new()
 	protocol_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	protocol_panel.add_theme_stylebox_override("panel",_style(Color("061b0f"),GREEN,3))
-	_place(protocol_panel,Rect2(80,180,284,608),page)
+	_place(protocol_panel,Rect2(80,71,284,820),page)
 	_label("PROTOCOL K-30",Rect2(14,12,256,54),protocol_panel,26,GREEN)
-	protocol_log = _label("",Rect2(14,72,256,520),protocol_panel,23,GREEN)
+	protocol_log = _label("",Rect2(14,72,256,720),protocol_panel,23,GREEN)
 	audio.play_event("k30")
 	protocol_triggered.emit()
 	_refresh()
@@ -1561,7 +1574,7 @@ func _refresh_transmission() -> void:
 	narrative_label.text=value
 	narrative_label.tooltip_text=value
 	narrative_label.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,21,text_scale,Vector2(252,136),true))
-	narrative_label.add_theme_color_override("font_color",Access.readable(AMBER if value.begins_with("ECHO:") else GREEN,high_contrast))
+	narrative_label.add_theme_color_override("font_color",Access.readable(AMBER,high_contrast))
 	narrative_tween=_animate_transmission(narrative_label)
 	if first_line and board==null and not pending_sector: _play_immersion("ECHO" if value.begins_with("ECHO:") else "VOICE_ADMIN")
 func _simple_campaign() -> bool:
@@ -1607,7 +1620,7 @@ func _refresh_field_guide() -> void:
 		elif sector_number==2: key="GUIDE_ECHO"
 		else: key="GUIDE_WATCHER"
 	guide_label.text=tr(key)
-	guide_label.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,guide_label.text,24,text_scale,Vector2(252,202),true))
+	guide_label.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,guide_label.text,20,text_scale,guide_label.size,true))
 	guide_label.tooltip_text=guide_label.text
 	hint_button.visible=true
 	rewind_button.visible=sector_number>=2 or (board!=null and board.hits>0)
@@ -1618,6 +1631,28 @@ func _refresh_field_guide() -> void:
 	cleanse_button.visible=sector_number>=3 or phantom.active() or parasite.active()
 	if pending_sector:
 		next_button.text=tr("GUIDE_NEXT")
+# No second sidebar in the approved design. Pack only the existing visible
+# advanced controls into the spare rows, retaining full labels as tooltips.
+func _layout_game_tools() -> void:
+	var guided: bool=is_instance_valid(guide_label) and guide_label.visible
+	var rows: Array[float]=[450.0,484.0,658.0] if guided else [402.0,438.0,474.0,658.0]
+	var extras: Array[Button]=[rule_button,portal_button,journal_button,cleanse_button,shield_button,analyzer_button,third_button]
+	var count: int=0
+	for b in extras:
+		if not is_instance_valid(b) or not b.visible: continue
+		# Guided lessons never show the rule selector with the guide; at most six extras.
+		var row: int=mini(floori(float(count)/2.0),rows.size()-1)
+		b.position=Vector2(16.0+130.0*float(count%2),rows[row])
+		b.size=Vector2(122,32 if guided else 34)
+		b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,b.text,18,text_scale,b.size-Vector2(12,6),false))
+		b.tooltip_text=b.text if b not in [journal_button,cleanse_button] else b.tooltip_text
+		count+=1
+	guide_rule_title.hide()
+	guide_rule_help.hide()
+	if rule_button.visible: rule_button.tooltip_text=tr("VIS_RULE")+" / "+rule_button.text+" — "+tr("VIS_RULE_HOVER")
+	for b in [hint_button,rewind_button]:
+		b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,b.text,25 if b==hint_button else 23,text_scale,b.size-Vector2(16,8),false))
+		b.tooltip_text=b.text
 func _refresh_tools() -> void:
 	var active: bool = board!=null and not board.finished() and not protocol_active
 	if is_instance_valid(portal_button):
@@ -1949,14 +1984,14 @@ func _toggle_portal() -> void:
 	_save_session()
 
 func _challenges() -> void:
-	_label(tr("CH_MENU")+" %d/%d" % [collection.trials.size(),Challenge.KINDS.size()],Rect2(124,215,1170,70),page,40)
-	_label(tr("CH_MENU_INTRO"),Rect2(124,292,1170,90),page,28,DIM)
+	_label(tr("CH_MENU")+" %d/%d" % [collection.trials.size(),Challenge.KINDS.size()],Rect2(88,52,1064,92),page,72)
+	_label(tr("CH_MENU_INTRO"),Rect2(124,232,1170,90),page,28,DIM)
 	for i in range(Challenge.KINDS.size()):
 		var id: String = Challenge.KINDS[i]
 		var completed: bool=collection.trials.has(id)
-		var item:=_button(id+("  ✓" if completed else ""),Rect2(124+float(i%2)*570,395+float(i/2)*97,540,76),page,_start_challenge.bind(id),30)
+		var item:=_button(id+("  ✓" if completed else ""),Rect2(124+float(i%2)*570,335+float(floori(float(i)/2.0))*97,540,76),page,_start_challenge.bind(id),30)
 		item.name="LabCard_"+id
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
+	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("menu"))
 func _start_challenge(id: String) -> void:
 	if not Challenge.KINDS.has(id): return
 	challenge_kind=id
@@ -2261,6 +2296,14 @@ func _ending_scene(id: String) -> void:
 		gallery_button.name="EndingGallery"
 	var back_button:=_button(tr("VIS_BACK"),Rect2(124,810,1170,60) if replay else Rect2(714,810,570,60),page,func(): _show("gallery" if replay else "menu"))
 	back_button.name="EndingBack"
+# Figma 63:7068: separate collection navigation, with live unlocked counts.
+func _collection_menu() -> void:
+	_label(tr("FIGMA_COLLECTION_INTRO"),Rect2(124,270,1170,65),page,28,DIM)
+	var records:=_button(tr("FIGMA_MEMORY_RECORDS")+"  %d/3" % collection.archives.size(),Rect2(124,350,1170,110),page,func(): _show("archives"),27)
+	records.name="CollectionRecords"
+	var endings:=_button(tr("FIGMA_ENDING_GALLERY")+"  %d/3" % ending_gallery.size(),Rect2(124,484,1170,110),page,func(): _show("gallery"),27)
+	endings.name="CollectionEndings"
+	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("menu"))
 func _gallery() -> void:
 	_label(tr("CAM_GALLERY")+" %d/3" % ending_gallery.size(),Rect2(124,205,1170,70),page,42)
 	_label(tr("COLLECTION_DESC"),Rect2(124,280,1170,48),page,24,DIM)
@@ -2279,7 +2322,7 @@ func _gallery() -> void:
 			thumb.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			thumb.mouse_filter=Control.MOUSE_FILTER_IGNORE
 			_place(thumb,Rect2(1010,6,148,100),item)
-	_button(tr("VIS_BACK"),Rect2(124,810,570,60),page,func(): _show("menu"))
+	_button(tr("VIS_BACK"),Rect2(124,810,570,60),page,func(): _show("collection"))
 	_button(tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size(),Rect2(714,810,570,60),page,func(): _show("archives"),24)
 
 func _show_gallery_ending(id: String) -> void:
@@ -2321,7 +2364,7 @@ func _archives() -> void:
 		var item:=_button(id+" // "+tr("COL_TITLE_"+id if unlocked else "CAM_LOCKED"),Rect2(124,380+i*120,1170,92),page,_open_archive.bind(id),28)
 		item.name="ArchiveCard_"+id
 		item.disabled=not unlocked
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("gallery"))
+	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("collection"))
 func _open_archive(id: String) -> void:
 	if not collection.archives.has(id) or not Collection.RECORDS.has(id): return
 	archive_preview=id
@@ -2479,7 +2522,7 @@ func back_shortcut() -> bool:
 	var parent_screen: String={
 		"audio":"settings","resolution":"settings","privacy":"settings","accessibility":"settings","text_scale":"accessibility","confirm_run":"profiles","performance":"menu",
 		"classic":"modes","profiles":"modes","challenge":"challenges",
-		"archive_preview":"archives","gallery_preview":"gallery","archives":"gallery",
+		"archive_preview":"archives","gallery_preview":"gallery","archives":"collection","gallery":"collection",
 		"campaign_archive":"campaign_route","rewrite_trial":"ending_choice"
 	}.get(screen,"menu")
 	_save_session()

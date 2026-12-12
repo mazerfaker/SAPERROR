@@ -66,6 +66,10 @@ func run() -> void:
 		ui.sessions=1
 		ui._show("menu")
 		await capture(game,vp,lang+"_01_menu")
+		ui._show("challenges")
+		await capture(game,vp,lang+"_13_lab")
+		ui._show("collection")
+		await capture(game,vp,lang+"_14_collection")
 		for tab in ["settings","audio","accessibility","privacy"]:
 			ui._show(tab)
 			await capture(game,vp,lang+"_02_"+tab)
@@ -135,7 +139,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		ui._reveal(0)
 		await capture(game,vp,"resolution_%dx%d_game" % [res.x,res.y])
-	check(frames==42,"all requested screenshots captured")
+	check(frames==46,"all requested screenshots captured")
 	print("UI_RENDER_QA failures=",failures," checks=",checks," screenshots=",frames)
 	game.queue_free()
 	quit(0 if failures==0 else 1)

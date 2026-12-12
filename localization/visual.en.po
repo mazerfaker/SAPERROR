@@ -1404,3 +1404,12 @@ msgstr "Next →"
 
 msgid "FIGMA_FULLSCREEN"
 msgstr "Fullscreen"
+
+msgid "FIGMA_COLLECTION_INTRO"
+msgstr "Archive of recovered records and unlocked endings."
+
+msgid "FIGMA_MEMORY_RECORDS"
+msgstr "Memory records"
+
+msgid "FIGMA_ENDING_GALLERY"
+msgstr "Ending gallery"

@@ -32,7 +32,13 @@ func run() -> void:
 	ui._start_profile(1,true)
 	check(ui.collection.archives.size()==3 and ui.campaign.records.is_empty(),"new campaign preserves collection but not keys")
 	ui.ending_gallery.assign(["SHUTDOWN"])
-	ui._show("gallery")
+	ui._show("collection")
+	var records:=ui.page.find_child("CollectionRecords",true,false) as Button
+	var endings:=ui.page.find_child("CollectionEndings",true,false) as Button
+	check(is_instance_valid(records) and records.text.contains("3/3"),"live archive count")
+	check(is_instance_valid(endings) and endings.text.contains("1/3"),"live ending count")
+	endings.pressed.emit()
+	check(ui.screen=="gallery","collection opens gallery")
 	var locked:=ui.page.find_child("EndingCard_REWRITE",true,false) as Button
 	check(is_instance_valid(locked) and locked.disabled,"locked endings stay hidden")
 	ui._show("archives")

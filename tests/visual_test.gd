@@ -122,9 +122,9 @@ func run() -> void:
 	var game_cell: Vector2 = Geometry.grid_metrics(Geometry.GAME_GRID_AREA,8,8,float(Geometry.GAME_CELL_GAP))
 	var game_extent := game_cell*8.0+Vector2.ONE*7.0*float(Geometry.GAME_CELL_GAP)
 	var game_rect := Rect2(Geometry.GAME_GRID_CENTER-game_extent*0.5,game_extent)
-	check(game_cell.x>=72.0,"refined cell size")
-	check(game_rect.position.x>=364.0 and game_rect.end.x<=1062.0,"grid clear of sidebars")
-	check(game_rect.position.y>=180.0 and game_rect.end.y<=788.0,"grid clear of header and footer")
+	check(game_cell.x>=94.0,"Figma cell minimum size")
+	check(Geometry.GAME_GRID_AREA==Vector2(786,786) and Geometry.GAME_GRID_CENTER==Vector2(908,481),"approved Figma field")
+	check(Rect2(515,88,786,786).encloses(game_rect),"square grid fits approved slot")
 	for lang in ["uk","en"]:
 		TranslationServer.set_locale(lang)
 		check(TranslationServer.translate("VIS_SETTINGS") != "VIS_SETTINGS","visual locale loaded")

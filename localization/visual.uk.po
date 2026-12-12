@@ -1404,3 +1404,12 @@ msgstr "Далі →"
 
 msgid "FIGMA_FULLSCREEN"
 msgstr "Повноекранний"
+
+msgid "FIGMA_COLLECTION_INTRO"
+msgstr "Архів відновлених записів та відкритих кінцівок."
+
+msgid "FIGMA_MEMORY_RECORDS"
+msgstr "Записи пам’яті"
+
+msgid "FIGMA_ENDING_GALLERY"
+msgstr "Галерея кінцівок"

@@ -8,8 +8,9 @@ const ART_SCALE := Vector2.ONE*SCENE_SCALE
 const LEGACY_SCREEN := Rect2(472,115,713,484)
 const SCREEN := Rect2(542.0095693779904,131.77033492822966,818.755980861244,555.7894736842105)
 const RASTER := Vector2i(1426,962)
-const GAME_GRID_AREA := Vector2(648,608)
-const GAME_GRID_CENTER := Vector2(713,484)
+## Figma UA / game (63:6871): only the internal raster layout changes.
+const GAME_GRID_AREA := Vector2(786,786)
+const GAME_GRID_CENTER := Vector2(908,481)
 const GAME_CELL_GAP := 4
 # 21 vertices fitted to the alpha contour of the supplied Layer-33 CRT PNG.
 # Coordinates local to its native 713x484 rectangle; no artwork altered.
