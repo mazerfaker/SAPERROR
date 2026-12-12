@@ -1,4 +1,4 @@
-name: Figma UI baseline capture audit
+name: Figma Stage 5 capture review
 on:
   push:
     branches: [figma-ui-integration]
@@ -9,29 +9,30 @@ jobs:
   audit:
     if: github.repository == 'mazerfaker/SAPERROR' && github.event.repository.private == true
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: figma-ui-integration
-      - name: Recover actual successful Godot 4.8 QA capture ZIP
+          ref: ${{ github.sha }}
+      - name: Recover verified Stage 5 Godot QA captures
         shell: bash
         run: |
           set -euo pipefail
-          gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/869896084" > /tmp/saperror-baseline.zip
-          echo 'bfcd1e7dd5877bbf08762e0bc4b84f4b02af2f06f7514473376ade85c21fde23  /tmp/saperror-baseline.zip' | sha256sum -c -
+          gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/870955924" > /tmp/saperror-baseline.zip
+          echo '1f98bcf399677e19c768cb05b61d81e5785b73f9e0ab907f5c6fa6ba27954d49  /tmp/saperror-baseline.zip' | sha256sum -c -
           python -m pip install --quiet Pillow
           python - <<'PY'
           import zipfile, pathlib, io, json
           from PIL import Image, ImageDraw
-          root=pathlib.Path('docs/figma-ui-audit/baseline')
+          root=pathlib.Path('docs/figma-ui-audit/stage5-review')
           root.mkdir(parents=True,exist_ok=True)
+          (root/'source.json').write_text(json.dumps(dict(run=48999750885,commit='1dd2f8812dbe63be08a2e85738b8bed7514f5ed3',sha256='1f98bcf399677e19c768cb05b61d81e5785b73f9e0ab907f5c6fa6ba27954d49'),indent=2))
           with zipfile.ZipFile('/tmp/saperror-baseline.zip') as archive:
               names=[n for n in archive.namelist() if n.lower().endswith('.png')]
-              assert len(names)==42, len(names)
+              assert len(names)==126, len(names)
               records=[]
               for n in sorted(names):
                   name=pathlib.PurePosixPath(n).name
@@ -56,14 +57,14 @@ jobs:
                               sheet.paste(im,(x,y))
                           draw.text((x+8,y+361),r['preview'],fill='white')
                       sheet.save(root/(f'contact_{lang}_{start//4+1}.jpg'),quality=85,optimize=True)
-          print('BASELINE_QA screenshots=42 source_sha256=verified')
+          print('STAGE5_REVIEW_QA screenshots=126 source_sha256=verified')
           PY
-      - name: Store private review-only baseline previews
+      - name: Store private review-only Stage 5 previews
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/figma-ui-audit/baseline
-          git commit -m 'docs: actual Godot 4.8 baseline capture previews [skip ci]'
+          git add docs/figma-ui-audit/stage5-review
+          git commit -m 'docs: Stage 5 verified native capture previews [skip ci]'
           git push origin HEAD:figma-ui-integration
