@@ -1,0 +1,69 @@
+name: Figma UI baseline capture audit
+on:
+  push:
+    branches: [figma-ui-integration]
+    paths: ['.github/workflows/figma-ui-baseline.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    if: github.repository == 'mazerfaker/SAPERROR' && github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: figma-ui-integration
+      - name: Recover actual successful Godot 4.8 QA capture ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/869896084" > /tmp/saperror-baseline.zip
+          echo 'bfcd1e7dd5877bbf08762e0bc4b84f4b02af2f06f7514473376ade85c21fde23  /tmp/saperror-baseline.zip' | sha256sum -c -
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          import zipfile, pathlib, io, json
+          from PIL import Image, ImageDraw
+          root=pathlib.Path('docs/figma-ui-audit/baseline')
+          root.mkdir(parents=True,exist_ok=True)
+          with zipfile.ZipFile('/tmp/saperror-baseline.zip') as archive:
+              names=[n for n in archive.namelist() if n.lower().endswith('.png')]
+              assert len(names)==42, len(names)
+              records=[]
+              for n in sorted(names):
+                  name=pathlib.PurePosixPath(n).name
+                  with Image.open(io.BytesIO(archive.read(n))) as img:
+                      original=img.size
+                      img=img.convert('RGB')
+                      img.thumbnail((1280,720),Image.Resampling.LANCZOS)
+                      out=root/(pathlib.Path(name).stem+'.jpg')
+                      img.save(out,quality=88,optimize=True)
+                      records.append(dict(source=n,preview=out.name,original=list(original),preview_size=list(img.size)))
+              (root/'index.json').write_text(json.dumps(records,indent=2),encoding='utf-8')
+              for lang in ['uk','en']:
+                  items=[r for r in records if r['preview'].startswith(lang+'_')]
+                  for start in range(0,len(items),4):
+                      chunk=items[start:start+4]
+                      sheet=Image.new('RGB',(1280,768),'#101710')
+                      draw=ImageDraw.Draw(sheet)
+                      for i,r in enumerate(chunk):
+                          x=(i%2)*640; y=(i//2)*384
+                          with Image.open(root/r['preview']) as im:
+                              im.thumbnail((640,360))
+                              sheet.paste(im,(x,y))
+                          draw.text((x+8,y+361),r['preview'],fill='white')
+                      sheet.save(root/(f'contact_{lang}_{start//4+1}.jpg'),quality=85,optimize=True)
+          print('BASELINE_QA screenshots=42 source_sha256=verified')
+          PY
+      - name: Store private review-only baseline previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/figma-ui-audit/baseline
+          git commit -m 'docs: actual Godot 4.8 baseline capture previews [skip ci]'
+          git push origin HEAD:figma-ui-integration

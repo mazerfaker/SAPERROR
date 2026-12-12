@@ -1,0 +1,21 @@
+# Figma UI migration — source audit, not a release
+
+Approved source: [SAPERROR NEW UI](https://www.figma.com/design/qayMtNcPWfYPEc6OemVj0S?node-id=63-5692).
+Current successful Godot 4.8 baseline: `a0d0b60aec18bc8b18362445251a1ee2ecff2710`, [CI 48969698423](https://github.com/mazerfaker/SAPERROR/actions/runs/48969698423), private release QA asset 869896084. The 42 original Godot frames are in that ZIP. The baseline job retrieves the already-built archive and creates review-only JPEG previews. No new game build is triggered.
+
+## Scope
+55 visible UA frames; 28 hidden variants in the group “не надо” excluded as visual targets, but their existing gameplay functionality remains. 276 prototype interactions inventoried; use actual runtime rules rather than prototype-only navigation. 1426×962 native CRT raster; 1920×1080 room stays untouched.
+
+## Initial code/design differences (not yet a rendered comparison)
+- Main menu: same navigation dimensions; Figma removes visible version text and uses 27px buttons.
+- Settings video: title replaces SAPERROR, back at (124,835,250,57) filled #26563F, three two-column switch rows, right language/fullscreen/resolution. Native currently uses top Back and bottom three controls.
+- Difficulty: title replaces branding; left buttons y=319 and right panel y=312; native y=350.
+- Classic setup: header at (88,52), size buttons (80,241), seed/timer inline at top; board (97,321,468,468); start/back at y=724.
+- Classic play: timer right in title line; field (440,250,620,620); stats left (80,250); restart (80,805,300,65).
+- Campaign HUD: left panel (80,71,284,820); board (515,88,786,786); hint and undo in left panel; no separate right panel. Current code uses two side panels and a smaller central grid. Preserve dynamic anomaly tools and messages, not hardcoded example stats. Pause reference has older underlying board, so preserve real current field under the overlay rather than replacing it with a fake board.
+- Reward: title and health glyphs swap; button width 348 and description x=568; Next (1050,836,250,64).
+- Font: Cascadia Mono Regular, 115% line height. Runtime currently prefers Consolas. Font availability and exact new author SVGs must be verified before changing assets.
+- Other screens: pending detailed high-fidelity context and actual comparison; no design changes are represented as complete.
+
+## Acceptance
+No gameplay or visual code modified yet. Do not mark complete until all visible frames reviewed, exact assets acquired, Godot native controls integrated, both locales tested, actual updated captures compared to corresponding Figma frames and ZIP/Windows delivery verified. No public release, no stable branch modification. Figma asset URL retrieval failed in current execution container (DNS blocked); do not redraw or substitute.

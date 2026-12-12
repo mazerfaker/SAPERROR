@@ -1,0 +1,1 @@
+{"id":"63:7109","name":"UA / power_off","hidden":false,"x":4648,"y":5495,"width":1426,"height":962,"layers":[{"id":"63:7110","name":"Text","kind":"text","parent":"63:7109","hidden":false,"x":124,"y":300,"width":1170,"height":51},{"id":"63:7111","name":"nav:bios","kind":"instance","parent":"63:7109","hidden":false,"x":463,"y":430,"width":500,"height":78}]}
