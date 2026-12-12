@@ -92,9 +92,16 @@ func run() -> void:
 			check(game.ui.boot_log.text==game.ui.DOS_BOOT_TRANSCRIPT,"DOS stays English "+locale)
 		game.ui.end_boot()
 		check(game.ui.boot_overlay == null and game.ui.page.visible,"menu revealed only after BIOS")
-		game.ui._show("game")
-		game.ui._show_outcome(true)
-		check(is_instance_valid(game.ui.outcome_banner),"outcome banner")
+		# The current result screen requires an actual completed board.
+		game.ui._start_profile(1,false,false,true)
+		game.ui._reveal(0)
+		check(game.ui.board!=null,"real board before outcome")
+		if game.ui.board!=null:
+			for i in range(game.ui.board.cells.size()):
+				if game.ui.board._mask[i]==0 and not game.ui.board.finished(): game.ui.board.reveal(i)
+			if not is_instance_valid(game.ui.outcome_banner): game.ui._after_action()
+			check(game.ui.board.won(),"completed winning board")
+			check(is_instance_valid(game.ui.outcome_banner),"outcome banner")
 		game.ui._reset()
 		game.queue_free()
 	print("LIFECYCLE_QA checks=",checks," failures=",failures)
