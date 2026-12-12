@@ -96,6 +96,16 @@ func run() -> void:
 	check(ui.health_hearts.current==ui.board.hp and ui.health_hearts.maximum==ui._max_hp(),"real HP hearts")
 	check(absf(ui.progress_target-252.0*float(ui.board.opened)/float(ui.board.cells.size()-ui.board.mine_total))<0.01,"real progress target")
 	await layout(ui,"game")
+	for scale_value in [0.75,1.0,1.25,1.5]:
+		ui.text_scale=scale_value
+		ui.theme=ui._terminal_theme()
+		ui._show("game")
+		await layout(ui,"advanced HUD scale "+str(scale_value))
+		check(Rect2(45,28,1336,908).encloses(ui.seed_input.get_global_rect()),"Seed minimum height fits CRT at "+str(scale_value))
+		check(ui._snapshot_board()==before,"HUD scale preserves active board")
+	ui.text_scale=1.0
+	ui.theme=ui._terminal_theme()
+	ui._show("game")
 	var original_page: Control=ui.page
 	check(ui.back_shortcut() and ui.screen=="pause" and not original_page.can_process(),"ESC pauses same page")
 	check(not ui._open_pause(),"no stacked pause")
@@ -176,6 +186,13 @@ func run() -> void:
 	ui._show("menu")
 	ui._continue_run()
 	check(ui.screen=="game" and ui.economy.reward_skipped,"resume does not reopen skipped reward")
+	ui._start_profile(0,true,false,true)
+	ui.campaign.acknowledge(1)
+	ui._show("game")
+	check(is_instance_valid(ui.guide_label) and ui.guide_label.visible,"guided HUD layout available")
+	await layout(ui,"guided HUD before first move")
+	ui._reveal(0)
+	await layout(ui,"guided HUD after first move")
 	ui.queue_free()
 	print("UI_REFINEMENT_QA checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)

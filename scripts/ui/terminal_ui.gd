@@ -1038,7 +1038,11 @@ func _game() -> void:
 	seed_input = LineEdit.new()
 	seed_input.text = str(active_seed) if board != null else seed_value
 	seed_input.editable = board == null
-	_place(seed_input,Rect2(184,898,230,36),page)
+	seed_input.name="GameSeed"
+	# Fit the longest signed 64-bit seed and account for LineEdit minimum height.
+	# Leave the approved field and sidebar untouched; the advanced footer is not in Figma.
+	seed_input.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,"-9223372036854775808",22,text_scale,Vector2(218,36),false))
+	_place(seed_input,Rect2(184,892,230,44),page)
 	seed_input.visible=not (_guided_early() or _simple_campaign())
 	next_button = _button(tr("CORE_NEW"),Rect2(910,881,391,52),page,func():
 		if pending_sector:
@@ -1635,7 +1639,7 @@ func _refresh_field_guide() -> void:
 # advanced controls into the spare rows, retaining full labels as tooltips.
 func _layout_game_tools() -> void:
 	var guided: bool=is_instance_valid(guide_label) and guide_label.visible
-	var rows: Array[float]=[450.0,484.0,658.0] if guided else [402.0,438.0,474.0,658.0]
+	var rows:=PackedFloat32Array([450.0,484.0,658.0] if guided else [402.0,438.0,474.0,658.0])
 	var extras: Array[Button]=[rule_button,portal_button,journal_button,cleanse_button,shield_button,analyzer_button,third_button]
 	var count: int=0
 	for b in extras:
@@ -1643,8 +1647,9 @@ func _layout_game_tools() -> void:
 		# Guided lessons never show the rule selector with the guide; at most six extras.
 		var row: int=mini(floori(float(count)/2.0),rows.size()-1)
 		b.position=Vector2(16.0+130.0*float(count%2),rows[row])
-		b.size=Vector2(122,32 if guided else 34)
-		b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,b.text,18,text_scale,b.size-Vector2(12,6),false))
+		var extent:=Vector2(122,32 if guided else 34)
+		b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,b.text,18,text_scale,extent-Vector2(12,6),false))
+		b.size=extent
 		b.tooltip_text=b.text if b not in [journal_button,cleanse_button] else b.tooltip_text
 		count+=1
 	guide_rule_title.hide()
