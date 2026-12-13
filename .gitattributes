@@ -13,3 +13,5 @@
 
 # Preserve sourced font bytes and original licensing notices.
 /assets/fonts/figma/** -text
+# Preserve the supplied startup arrow SVG exactly on Windows too.
+/assets/ui/arror1.svg -text
