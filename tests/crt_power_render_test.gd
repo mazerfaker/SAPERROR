@@ -87,15 +87,31 @@ func run() -> void:
 	game.ui.warning_pending=false
 	game.ui.session_path="user://crt_power_test_%d.cfg" % OS.get_process_id()
 	check(game.cold_waiting and not game.display.visible and not game.power_layer.visible and game.live.clock.mode=="POWER_OFF","native cold terminal hides UI before physical power")
+	check(FileAccess.get_sha256("res://assets/ui/arror1.svg")=="5520ab834f3a61e2245af875ff60f028e35ae0d2802198ac8b31ec0b4293bfcf","exact supplied arrow SVG")
+	var arrow: TextureRect=game.start_arrow
+	check(is_instance_valid(arrow) and arrow.visible and arrow.mouse_filter==Control.MOUSE_FILTER_IGNORE,"startup arrow visible and noninteractive")
+	if is_instance_valid(arrow):
+		check(arrow.size==Vector2(60,100) and arrow.position==Vector2(1362,763),"arrow matches reference bounds")
+		game._process(0.4)
+		check(arrow.position.is_equal_approx(Vector2(1362,775)),"arrow lower endpoint")
+		await capture(vp,"cold_arrow_low")
+		game._process(0.8)
+		check(arrow.position.is_equal_approx(Vector2(1362,751)),"arrow upper endpoint")
+		await capture(vp,"cold_arrow_high")
+		game.ui.reduced=true
+		game._process(0.4)
+		check(arrow.position==Vector2(1362,763) and arrow.visible,"reduced motion keeps static arrow")
+		game.ui.reduced=false
 	var click:=InputEventMouseButton.new()
 	click.button_index=MOUSE_BUTTON_LEFT
 	click.pressed=true
 	click.position=Vector2(100,100)
 	game._input(click)
-	check(game.cold_waiting,"outside click does not power on")
+	check(game.cold_waiting and game.start_arrow.visible,"outside click does not power on or hide arrow")
 	click.position=Vector2(1216,801)*Geometry.SCENE_SCALE+Geometry.SCENE_OFFSET
 	game._input(click)
 	check(not game.cold_waiting and game.lifecycle.phase==Life.Phase.BOOT and game.live.clock.mode=="BOOTING","physical power hit starts actual BIOS")
+	check(not game.start_arrow.visible,"arrow disappears immediately on power on")
 	var meter_start: float=game.live.clock.meters[0].start
 	game._input(click)
 	check(game.live.clock.meters[0].start==meter_start and game.lifecycle.phase==Life.Phase.BOOT,"second click cannot restart boot")

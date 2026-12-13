@@ -18,6 +18,14 @@ var skip_first_launch_warning: bool=false
 # Headless QA can bypass the physical click; every native launch starts cold.
 var force_cold_start: bool=false
 var cold_waiting: bool=false
+# Original supplied SVG is a 54x54 canvas; the visible pixels occupy 17x29.
+const START_ARROW_TEXTURE = preload("res://assets/ui/arror1.svg")
+const START_ARROW_ORIGIN := Vector2(1362,763)
+const START_ARROW_SIZE := Vector2(60,100)
+const START_ARROW_TRAVEL: float=12.0
+const START_ARROW_PERIOD: float=1.6
+var start_arrow: TextureRect
+var start_arrow_elapsed: float=0.0
 var frame: TextureRect
 var display: TextureRect
 var raster: SubViewport
@@ -110,6 +118,7 @@ func _ready() -> void:
 	power_layer.z_index=50
 	power_layer.hide()
 	add_child(power_layer)
+	_create_start_arrow()
 	ui.connect("effects_changed", _set_effects)
 	ui.connect("fault_triggered", _on_fault)
 	ui.connect("fullscreen_requested", _toggle_fullscreen)
@@ -146,8 +155,34 @@ func _release_mouse_cursor() -> void:
 	mouse_cursor_texture=null
 func _exit_tree() -> void:
 	_release_mouse_cursor()
+func _create_start_arrow() -> void:
+	var atlas:=AtlasTexture.new()
+	atlas.atlas=START_ARROW_TEXTURE
+	atlas.region=Rect2(18,17,17,29)
+	start_arrow=TextureRect.new()
+	start_arrow.name="StartPowerArrow"
+	start_arrow.texture=atlas
+	start_arrow.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	start_arrow.stretch_mode=TextureRect.STRETCH_SCALE
+	start_arrow.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	start_arrow.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	start_arrow.focus_mode=Control.FOCUS_NONE
+	start_arrow.position=START_ARROW_ORIGIN
+	start_arrow.size=START_ARROW_SIZE
+	start_arrow.z_index=51
+	start_arrow.hide()
+	add_child(start_arrow)
+func _update_start_arrow(delta: float) -> void:
+	if not is_instance_valid(start_arrow): return
+	start_arrow.visible=cold_waiting
+	if not cold_waiting: return
+	start_arrow_elapsed=fposmod(start_arrow_elapsed+maxf(delta,0.0),START_ARROW_PERIOD)
+	var offset: float=0.0 if ui.reduced or ui.clear_display else sin(TAU*start_arrow_elapsed/START_ARROW_PERIOD)*START_ARROW_TRAVEL
+	start_arrow.position=START_ARROW_ORIGIN+Vector2(0,offset)
 func _enter_cold() -> void:
 	cold_waiting=true
+	start_arrow_elapsed=0.0
+	_update_start_arrow(0.0)
 	lifecycle.phase=Lifecycle.Phase.OFF
 	lifecycle.elapsed=0.0
 	ui.set_process(false)
@@ -161,6 +196,7 @@ func _enter_cold() -> void:
 func _physical_power_on() -> bool:
 	if not cold_waiting or not live.clock.start_power(): return false
 	cold_waiting=false
+	_update_start_arrow(0.0)
 	lifecycle.phase=Lifecycle.Phase.READY
 	lifecycle.elapsed=0.0
 	ui.set_process(true)
@@ -276,6 +312,7 @@ func _process(delta: float) -> void:
 		# The room lamp is independent of terminal power; retain the user's safety/mute settings.
 		live.set_lamp_enabled(ui.lamp_animation)
 		live.set_audio_settings(ui.audio.effective_sfx(),ui.audio.enabled)
+	_update_start_arrow(delta)
 	if cold_waiting: return
 	var previous: int = lifecycle.phase
 	# Do not let a long loading/render stall skip the entire visible transition.
