@@ -1838,42 +1838,59 @@ func _shop() -> void:
 func _reward_shop() -> void:
 	economy.prepare_rewards(active_seed,run_hp<_max_hp())
 	_label(tr("RC7_REWARD_TITLE")+" %02d" % sector_number,Rect2(124,185,1170,65),page,40)
-	var selected: String=economy.chosen_reward
+	var locked: bool=not economy.chosen_reward.is_empty() or economy.reward_skipped
+	if economy.pending_reward=="REPAIR" and run_hp>=_max_hp(): economy.select_reward("")
+	var selected: String=economy.chosen_reward if locked else economy.pending_reward
 	var hearts:=Hearts.new()
 	hearts.name="RewardHealthHearts"
 	_place(hearts,Rect2(735,52,470,82),page)
 	hearts.set_health(run_hp,_max_hp(),high_contrast)
 	_label(tr("REF_YOUR_HEALTH")+" :",Rect2(88,52,645,92),page,72)
-	_label(tr("RC7_REWARD_CHOOSE" if selected.is_empty() and not economy.reward_skipped else "RC7_REWARD_LOCKED"),Rect2(124,260,1170,60),page,28,AMBER)
+	var prompt: String="RC7_REWARD_LOCKED" if locked else ("RC7_REWARD_CHOOSE" if selected.is_empty() else "RC7_REWARD_SELECTED")
+	_label(tr(prompt),Rect2(124,260,1170,60),page,28,AMBER)
 	for i in range(economy.reward_choices.size()):
 		var id: String=economy.reward_choices[i]
 		var y: int=340+i*145
 		var name_text: String=tr("RC7_REPAIR" if id=="REPAIR" else "MOD_"+id)
-		var b:=_button(("✓ " if selected==id else "")+name_text,Rect2(124,y,348,112),page,_claim_reward.bind(id),30)
+		var b:=_button(("✓ " if selected==id else "")+name_text,Rect2(124,y,348,112),page,_select_reward.bind(id),30)
 		b.name="Reward_"+id
-		b.disabled=not selected.is_empty() or economy.reward_skipped
+		b.disabled=locked or (id=="REPAIR" and run_hp>=_max_hp())
 		if b.disabled: b.add_theme_color_override("font_disabled_color",AMBER if selected==id else Color("737973"))
-		_label(tr("RC7_REWARD_"+id),Rect2(568,y,630,112),page,27,DIM if not selected.is_empty() and selected!=id else GREEN).vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		elif selected==id:
+			var ink: Color=Access.readable(AMBER,high_contrast)
+			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]: b.add_theme_color_override(state,ink)
+			b.add_theme_stylebox_override("normal",_style(Color("0c2117"),ink))
+			b.grab_focus()
+		_label(tr("RC7_REWARD_"+id),Rect2(568,y,630,112),page,27,DIM if locked and selected!=id else GREEN).vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	var onward:=_figma_nav(tr("REF_NEXT"),Rect2(1050,836,250,64),_leave_reward_shop)
 	onward.name="RewardContinue"
 func _leave_reward_shop() -> void:
 	if screen!="shop" or not economy.choice_mode: return
 	if economy.chosen_reward.is_empty() and not economy.reward_skipped:
-		if not economy.skip_reward(): return
-		if campaign.active and int(act_checkpoint.get("sector",0))==sector_number: _capture_checkpoint()
-		_save_session()
+		if not economy.pending_reward.is_empty():
+			if not _claim_reward(economy.pending_reward): return
+		else:
+			if not economy.skip_reward(): return
+			if campaign.active and int(act_checkpoint.get("sector",0))==sector_number: _capture_checkpoint()
+			_save_session()
 	_show("game")
-func _claim_reward(id: String) -> void:
+func _select_reward(id: String) -> void:
 	if screen!="shop" or not _shop_available() or not economy.choice_mode: return
-	if id=="REPAIR" and run_hp>=_max_hp(): return
-	if not economy.claim_reward(id): return
+	if not economy.reward_choices.has(id) or (id=="REPAIR" and run_hp>=_max_hp()): return
+	if not economy.select_reward("" if economy.pending_reward==id else id): return
+	_save_session()
+	_show("shop")
+func _claim_reward(id: String) -> bool:
+	if screen!="shop" or not _shop_available() or not economy.choice_mode: return false
+	if id!=economy.pending_reward or (id=="REPAIR" and run_hp>=_max_hp()): return false
+	if not economy.claim_reward(id): return false
 	if id=="REPAIR": run_hp=mini(_max_hp(),run_hp+1)
 	sector_start_hp=run_hp
 	_reset_tools()
 	audio.play_event("repair" if id=="REPAIR" else "module")
 	if campaign.active and int(act_checkpoint.get("sector",0))==sector_number: _capture_checkpoint()
 	_save_session()
-	_show("shop")
+	return true
 func _simple_shop() -> void:
 	_label(tr("GUIDE_SHOP")+" // %02d" % sector_number,Rect2(124,185,1160,65),page,40)
 	_label("%d CR  |  %s %d/%d  |  %s %d/%d" % [economy.credits,tr("SIMPLE_HEALTH"),run_hp,_max_hp(),tr("VIS_MODULES"),economy.owned.size(),economy.slot_limit()],Rect2(124,256,1170,60),page,27,AMBER)

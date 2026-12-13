@@ -103,7 +103,14 @@ func run() -> void:
 	draft.prepare_rewards(1702,true)
 	check(draft.reward_choices.size()==3 and draft.credits==0,"three free rewards")
 	var picked: String=draft.reward_choices[0]
-	check(draft.claim_reward(picked) and not draft.claim_reward(draft.reward_choices[1]),"only one selection")
+	var alternative: String=draft.reward_choices[1]
+	check(draft.select_reward(picked) and draft.select_reward(alternative) and draft.pending_reward==alternative and draft.chosen_reward.is_empty() and draft.owned.is_empty(),"editable selection without benefits")
+	var provisional:=Economy.new()
+	provisional.reset(1)
+	provisional.restore(draft.snapshot(),2,false)
+	check(provisional.pending_reward==alternative and provisional.chosen_reward.is_empty() and provisional.owned.is_empty(),"pending selection roundtrip")
+	check(provisional.select_reward(picked) and provisional.claim_reward(picked) and provisional.pending_reward.is_empty() and not provisional.select_reward(alternative) and not provisional.claim_reward(alternative),"confirmation locks exactly one reward")
+	check(draft.select_reward(picked) and draft.claim_reward(picked) and not draft.claim_reward(alternative),"only one confirmed selection")
 	check(not draft.buy("ASSISTANT") and not draft.buy_charge() and not draft.reroll() and not draft.buy_shield(),"no purchases in draft mode")
 	var saved_draft: Dictionary=draft.snapshot()
 	var resumed_draft:=Economy.new()

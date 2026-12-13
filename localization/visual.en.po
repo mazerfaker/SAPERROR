@@ -1246,6 +1246,9 @@ msgstr "Choose a boost"
 msgid "RC7_REWARD_CHOOSE"
 msgstr "Choose only one of three!"
 
+msgid "RC7_REWARD_SELECTED"
+msgstr "Change your choice or press Next to confirm."
+
 msgid "RC7_REWARD_LOCKED"
 msgstr "Boost selected. The other choices are locked."
 

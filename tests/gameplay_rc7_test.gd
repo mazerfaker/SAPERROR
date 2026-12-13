@@ -28,19 +28,50 @@ func run() -> void:
 		ui._after_action()
 	ui._advance_sector()
 	check(ui.screen=="shop" and ui.economy.reward_choices.size()==3,"draft before second sector")
-	var id: String=ui.economy.reward_choices[0]
-	ui._claim_reward(id)
-	check(ui.economy.chosen_reward==id and ui.economy.credits==0,"one free choice")
+	# Fixed offer fixture makes repair and module switching deterministic.
+	ui.run_hp=1
+	ui.economy.reward_choices.assign(["REPAIR","ASSISTANT","STABILIZER"])
+	ui.session_path="user://reward-selection-test-%d.cfg" % OS.get_process_id()
+	ui._show("shop")
+	var hp: int=ui.run_hp
+	var hints: int=ui.hints_left
+	var repair:=ui.page.find_child("Reward_REPAIR",true,false) as Button
+	repair.pressed.emit()
+	check(ui.economy.pending_reward=="REPAIR" and ui.economy.chosen_reward.is_empty() and ui.run_hp==hp,"repair selection is not applied")
 	for option in ui.economy.reward_choices:
 		var b:=ui.page.find_child("Reward_"+option,true,false) as Button
-		check(is_instance_valid(b) and b.disabled,"all choices locked after selection")
-	var keep: Dictionary=ui.economy.snapshot()
-	ui._claim_reward(ui.economy.reward_choices[1])
-	check(ui.economy.snapshot()==keep,"second choice rejected")
+		check(is_instance_valid(b) and not b.disabled,"all choices remain enabled")
+	var assistant:=ui.page.find_child("Reward_ASSISTANT",true,false) as Button
+	assistant.pressed.emit()
+	check(ui.economy.pending_reward=="ASSISTANT" and ui.economy.owned.is_empty() and ui.run_hp==hp and ui.hints_left==hints,"switch without applying either boost")
+	ui._select_reward("ASSISTANT")
+	check(ui.economy.pending_reward.is_empty(),"same choice can be deselected")
+	ui._select_reward("REPAIR")
 	ui._show("menu")
 	ui._continue_run()
-	check(ui.screen=="game" and ui.economy.chosen_reward==id,"resume does not repeat draft")
+	check(ui.screen=="shop" and ui.economy.pending_reward=="REPAIR","menu resume keeps editable choice")
+	var path: String=ui.session_path
 	ui.queue_free()
+	ui=UI.new()
+	ui.session_path=path
+	ui.size=Vector2(1426,962)
+	root.add_child(ui)
+	ui._continue_run()
+	check(ui.screen=="shop" and ui.economy.pending_reward=="REPAIR" and ui.run_hp==hp and ui.economy.chosen_reward.is_empty(),"disk reload keeps pending repair without healing")
+	ui._select_reward("STABILIZER")
+	ui._select_reward("REPAIR")
+	var onward:=ui.page.find_child("RewardContinue",true,false) as Button
+	onward.pressed.emit()
+	check(ui.screen=="game" and ui.economy.chosen_reward=="REPAIR" and ui.economy.pending_reward.is_empty() and ui.run_hp==hp+1 and ui.economy.owned.is_empty(),"Next applies only final repair")
+	ui._select_reward("ASSISTANT")
+	ui._leave_reward_shop()
+	check(ui.run_hp==hp+1 and ui.economy.chosen_reward=="REPAIR","no duplicate or replacement after confirmation")
+	ui._show("menu")
+	ui._continue_run()
+	check(ui.screen=="game" and ui.economy.chosen_reward=="REPAIR" and ui.run_hp==hp+1,"confirmed reward not reopened")
+	ui.queue_free()
+	for suffix in ["",".bak",".tmp",".bak.tmp"]:
+		if FileAccess.file_exists(path+suffix): DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
 	for profile in range(4):
 		for boss in ["WATCHER","LIAR","LOOP","ADMIN"]:
 			var model:=Model.new()

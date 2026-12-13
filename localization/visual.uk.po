@@ -1246,6 +1246,9 @@ msgstr "Обери підсилення"
 msgid "RC7_REWARD_CHOOSE"
 msgstr "Обери лише одне з трьох!"
 
+msgid "RC7_REWARD_SELECTED"
+msgstr "Зміни вибір або натисни «Далі» для підтвердження."
+
 msgid "RC7_REWARD_LOCKED"
 msgstr "Підсилення отримано. Інші варіанти заблоковано."
 

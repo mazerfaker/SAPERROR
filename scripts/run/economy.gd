@@ -12,6 +12,7 @@ var compact: bool=false
 const REWARD_POOL: Array[String]=["ASSISTANT","SECOND_LIFE","STABILIZER","REPAIR"]
 var choice_mode: bool=false
 var reward_choices: Array[String]=[]
+var pending_reward: String="" # Editable selection, not an applied bonus.
 var chosen_reward: String=""
 var reward_skipped: bool=false
 const COMPACT_REPAIR_COST := [15,20,30,30]
@@ -56,15 +57,22 @@ func prepare_rewards(seed_value: int,can_repair: bool) -> void:
 		var i: int=rng.randi_range(0,pool.size()-1)
 		reward_choices.append(pool[i])
 		pool.remove_at(i)
+func select_reward(id: String) -> bool:
+	if not choice_mode or offer_sector<=1 or not chosen_reward.is_empty() or reward_skipped: return false
+	if not id.is_empty() and not reward_choices.has(id): return false
+	pending_reward=id
+	return true
 func claim_reward(id: String) -> bool:
 	if not choice_mode or offer_sector<=1 or not chosen_reward.is_empty() or reward_skipped or not reward_choices.has(id): return false
 	chosen_reward=id
+	pending_reward=""
 	owned.clear()
 	if id!="REPAIR": owned.append(id)
 	return true
 func skip_reward() -> bool:
 	if not choice_mode or offer_sector<=1 or not chosen_reward.is_empty() or reward_skipped: return false
 	reward_skipped=true
+	pending_reward=""
 	return true
 func capacity() -> int:
 	return 4+(2 if owned.has("CAPACITOR") else 0)
@@ -73,6 +81,7 @@ func reset(profile: int) -> void:
 	compact=false
 	choice_mode=false
 	reward_choices.clear()
+	pending_reward=""
 	chosen_reward=""
 	reward_skipped=false
 	difficulty=clampi(profile,0,3)
@@ -86,6 +95,7 @@ func reset(profile: int) -> void:
 	begin_sector(1)
 func begin_sector(sector: int) -> void:
 	offer_sector = maxi(1,sector)
+	pending_reward=""
 	if choice_mode:
 		owned.clear()
 		reward_choices.clear()
@@ -222,7 +232,7 @@ func restore_move(data: Dictionary) -> void:
 	spent = maxi(0,int(data.get("spent",spent)))
 func snapshot() -> Dictionary:
 	var data := move_state()
-	data.merge({"credits":credits,"owned":owned.duplicate(),"sector":offer_sector,"rewarded":rewarded_sector,"rerolls":rerolls,"choice_mode":choice_mode,"reward_choices":reward_choices.duplicate(),"chosen_reward":chosen_reward,"reward_skipped":reward_skipped})
+	data.merge({"credits":credits,"owned":owned.duplicate(),"sector":offer_sector,"rewarded":rewarded_sector,"rerolls":rerolls,"choice_mode":choice_mode,"reward_choices":reward_choices.duplicate(),"chosen_reward":chosen_reward,"reward_skipped":reward_skipped,"pending_reward":pending_reward})
 	return data
 func restore(data: Dictionary, sector: int, pending: bool) -> void:
 	choice_mode=data.get("choice_mode",false)==true
@@ -255,6 +265,9 @@ func restore(data: Dictionary, sector: int, pending: bool) -> void:
 				reward_skipped=false
 				chosen_reward=selected
 				if selected!="REPAIR": owned.append(selected)
+			elif not reward_skipped:
+				var draft: Variant=data.get("pending_reward","")
+				if draft is String and reward_choices.has(draft): pending_reward=draft
 
 func repair(hp: int, maximum: int) -> int:
 	if choice_mode or hp<1 or hp>=maximum or credits<repair_price(): return hp
