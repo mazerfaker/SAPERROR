@@ -177,7 +177,10 @@ func _update_start_arrow(delta: float) -> void:
 	start_arrow.visible=cold_waiting
 	if not cold_waiting: return
 	start_arrow_elapsed=fposmod(start_arrow_elapsed+maxf(delta,0.0),START_ARROW_PERIOD)
-	var offset: float=0.0 if ui.reduced or ui.clear_display else sin(TAU*start_arrow_elapsed/START_ARROW_PERIOD)*START_ARROW_TRAVEL
+	# The startup cue is outside the CRT effects. Clear Display must not freeze it.
+	# Keep a smaller, smooth motion in reduced-motion mode, without flashing.
+	var travel: float=START_ARROW_TRAVEL*0.5 if ui.reduced else START_ARROW_TRAVEL
+	var offset: float=sin(TAU*start_arrow_elapsed/START_ARROW_PERIOD)*travel
 	start_arrow.position=START_ARROW_ORIGIN+Vector2(0,offset)
 func _enter_cold() -> void:
 	cold_waiting=true

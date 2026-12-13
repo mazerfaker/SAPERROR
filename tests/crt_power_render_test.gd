@@ -98,10 +98,28 @@ func run() -> void:
 		game._process(0.8)
 		check(arrow.position.is_equal_approx(Vector2(1362,751)),"arrow upper endpoint")
 		await capture(vp,"cold_arrow_high")
-		game.ui.reduced=true
-		game._process(0.4)
-		check(arrow.position==Vector2(1362,763) and arrow.visible,"reduced motion keeps static arrow")
+		# Real frame processing, including persisted accessibility preferences.
+		# Sample the ordinary _process path, not manually advanced endpoints.
+		for mode in ["normal","clear","reduced","both"]:
+			game.ui.reduced=mode in ["reduced","both"]
+			game.ui.clear_display=mode in ["clear","both"]
+			game.start_arrow_elapsed=0.0
+			game._update_start_arrow(0.0)
+			var low: float=arrow.position.y
+			var high: float=low
+			game.set_process(true)
+			var until: int=Time.get_ticks_msec()+2200
+			while Time.get_ticks_msec()<until:
+				await process_frame
+				low=minf(low,arrow.position.y)
+				high=maxf(high,arrow.position.y)
+				if high-low>(8.0 if game.ui.reduced else 16.0): break
+			game.set_process(false)
+			check(arrow.visible and high-low>(8.0 if game.ui.reduced else 16.0),"real startup arrow motion "+mode)
+			check(is_equal_approx(arrow.position.x,1362.0) and arrow.size==Vector2(60,100),"arrow retains position and size "+mode)
+			await capture(vp,"cold_arrow_"+mode+"_live")
 		game.ui.reduced=false
+		game.ui.clear_display=false
 	var click:=InputEventMouseButton.new()
 	click.button_index=MOUSE_BUTTON_LEFT
 	click.pressed=true
