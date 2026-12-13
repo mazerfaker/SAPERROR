@@ -63,7 +63,7 @@ func run() -> void:
 	check(ui.board!=null and ui.board.hp==Profiles.HP[0],"guided first move safe")
 	check(ui.guide_label.visible and ui.hint_button.visible,"in-field guidance available")
 	ui._start_profile(1)
-	check(not is_instance_valid(ui.guide_label) and ui.seed_input.visible and ui.rule_button.visible,"advanced controls preserved")
+	check(not is_instance_valid(ui.guide_label) and not ui.seed_input.visible and ui.seed_input.focus_mode==Control.FOCUS_NONE and ui.rule_button.visible,"advanced controls preserved with seed hidden")
 	for lang in ["en","uk"]:
 		TranslationServer.set_locale(lang)
 		for id in ["GUIDE_MENU_TITLE","GUIDE_MENU_BODY","GUIDE_RECOMMENDED","GUIDE_MINES","GUIDE_FIRST","GUIDE_NUMBERS","GUIDE_HIT","GUIDE_HINT","GUIDE_PHANTOM","GUIDE_ECHO","GUIDE_WATCHER","GUIDE_WIN","GUIDE_LOSS","GUIDE_NEXT","GUIDE_SHOP","GUIDE_SHOP_NEXT","GUIDE_START"]:
