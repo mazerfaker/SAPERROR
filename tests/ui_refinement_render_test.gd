@@ -25,12 +25,14 @@ func capture(game,vp: SubViewport,name: String) -> void:
 	check(result==OK,"saved screenshot "+name)
 	if result==OK: frames+=1
 func esc(game) -> void:
-	game.display.grab_focus()
-	var key:=InputEventKey.new()
-	key.keycode=KEY_ESCAPE
-	key.physical_keycode=KEY_ESCAPE
-	key.pressed=true
-	game._input(key)
+	# Exercise the actual viewport input path without artificially restoring focus.
+	game.display.release_focus()
+	for down in [true,false]:
+		var key:=InputEventKey.new()
+		key.keycode=KEY_ESCAPE
+		key.physical_keycode=KEY_ESCAPE
+		key.pressed=down
+		game.get_viewport().push_input(key,true)
 func run() -> void:
 	if DisplayServer.get_name()=="headless":
 		quit(1)

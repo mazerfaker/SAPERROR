@@ -18,6 +18,11 @@ func key(physical: int,logical: int) -> InputEventKey:
 	event.keycode=logical
 	event.pressed=true
 	return event
+func window_esc(physical: int=KEY_ESCAPE,logical: int=KEY_ESCAPE,pressed: bool=true,echo: bool=false) -> void:
+	var event:=key(physical,logical)
+	event.pressed=pressed
+	event.echo=echo
+	root.push_input(event,true)
 func run() -> void:
 	check(Access.physical(key(KEY_F,0x410))==KEY_F,"layout-independent F")
 	check(Access.physical(key(0,KEY_F))==KEY_F,"logical fallback")
@@ -67,7 +72,30 @@ func run() -> void:
 			check(ui.board.cells[index]==Board.Cell.CLOSED,"physical F removes flag")
 	else: check(false,"active generated field")
 	var before: int=ui.sector_number
-	check(ui.back_shortcut() and ui.screen=="pause","ESC opens pause")
+	var snapshot: Dictionary=ui._snapshot_board()
+	var focus_sink:=Button.new()
+	root.add_child(focus_sink)
+	focus_sink.grab_focus()
+	check(not game.display.has_focus(),"CRT deliberately lacks keyboard focus")
+	window_esc(KEY_ESCAPE,0)
+	check(ui.screen=="pause","physical ESC opens pause without CRT focus")
+	window_esc(KEY_ESCAPE,0,true,true)
+	window_esc(KEY_ESCAPE,0,false)
+	check(ui.screen=="pause","ESC echo and release do not close pause")
+	window_esc(0,KEY_ESCAPE)
+	window_esc(0,KEY_ESCAPE,false)
+	check(ui.screen=="game" and ui._snapshot_board()==snapshot,"logical ESC resumes unchanged field")
+	for i in range(5):
+		window_esc()
+		window_esc(KEY_ESCAPE,KEY_ESCAPE,false)
+		check(ui.screen=="pause","single press opens pause "+str(i))
+		window_esc()
+		window_esc(KEY_ESCAPE,KEY_ESCAPE,false)
+		check(ui.screen=="game","single press resumes "+str(i))
+	window_esc()
+	window_esc(KEY_ESCAPE,KEY_ESCAPE,false)
+	check(ui.screen=="pause","ESC opens pause")
+	focus_sink.queue_free()
 	ui._exit_paused_level()
 	check(ui.screen=="menu" and ui.sector_number==before,"safe exit preserves run")
 	ui._show("accessibility")
