@@ -1135,7 +1135,8 @@ func _game() -> void:
 		last_states.append(-1)
 		last_visual_styles.append([])
 	var seed_caption:=_label(tr("CORE_SEED"),Rect2(80,898,100,36),page,28)
-	seed_caption.visible=not (_guided_early() or _simple_campaign())
+	seed_caption.name="GameSeedCaption"
+	seed_caption.hide()
 	seed_input = LineEdit.new()
 	seed_input.text = str(active_seed) if board != null else seed_value
 	seed_input.editable = board == null
@@ -1144,7 +1145,10 @@ func _game() -> void:
 	# Leave the approved field and sidebar untouched; the advanced footer is not in Figma.
 	seed_input.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,"-9223372036854775808",22,text_scale,Vector2(218,36),false))
 	_place(seed_input,Rect2(184,892,230,44),page)
-	seed_input.visible=not (_guided_early() or _simple_campaign())
+	# Internal seed control retained for deterministic regression fixtures only.
+	seed_input.focus_mode=Control.FOCUS_NONE
+	seed_input.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	seed_input.hide()
 	next_button = _button(tr("CORE_NEW"),Rect2(910,881,391,52),page,_game_next,28)
 	_refresh()
 	progress_fill.size.x=progress_target

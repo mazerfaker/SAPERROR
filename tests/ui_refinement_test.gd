@@ -82,7 +82,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		check(not seeds.has(ui.active_seed),"new run has fresh random seed")
 		seeds[ui.active_seed]=true
-		check(ui.seed_input.text==str(ui.active_seed),"new run seed shown before first click")
+		check(ui.seed_input.text==str(ui.active_seed) and not ui.seed_input.visible and not ui.page.find_child("GameSeedCaption",true,false).visible,"new run seed internal and hidden")
 	ui._reveal(0)
 	check(ui.active_seed==int(ui.seed_input.text),"first click keeps selected run seed")
 	check(ui.board!=null,"real main field")
@@ -107,7 +107,7 @@ func run() -> void:
 		ui.theme=ui._terminal_theme()
 		ui._show("game")
 		await layout(ui,"advanced HUD scale "+str(scale_value))
-		check(Rect2(45,28,1336,908).encloses(ui.seed_input.get_global_rect()),"Seed minimum height fits CRT at "+str(scale_value))
+		check(not ui.seed_input.visible and ui.seed_input.focus_mode==Control.FOCUS_NONE and not ui.page.find_child("GameSeedCaption",true,false).visible,"seed hidden at scale "+str(scale_value))
 		check(ui._snapshot_board()==before,"HUD scale preserves active board")
 	ui.text_scale=1.0
 	ui.theme=ui._terminal_theme()
@@ -134,7 +134,8 @@ func run() -> void:
 		var view:=ui.page.get_child(ui.page.get_child_count()-1) as ClassicUI
 		check(is_instance_valid(view) and not view.playing,"classic setup")
 		view._size(i)
-		check(view.seed_edit.get_global_rect()==Rect2(755,241,170,60),"Figma Classic seed rect")
+		check(not view.seed_edit.visible and view.seed_edit.focus_mode==Control.FOCUS_NONE and not view.body.find_child("ClassicSeedCaption",true,false).visible,"Classic seed hidden")
+		check(view.selected_seed.is_valid_int() and view.selected_seed.to_int()!=ui.classic.seed_value,"new Classic setup uses fresh seed")
 		check(view.timer_button.get_global_rect()==Rect2(1166,241,180,60),"Figma Classic timer rect")
 		check(view.tiles.size()==Profiles.SIZES[i]*Profiles.SIZES[i],"preview dimensions")
 		for tile in view.tiles: check(tile.disabled,"preview tile inactive")

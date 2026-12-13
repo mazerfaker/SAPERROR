@@ -29,6 +29,13 @@ func _ready() -> void:
 	selected_profile=model.profile
 	selected_timer=model.timer_enabled
 	selected_seed=str(model.seed_value)
+	if not playing:
+		var rng:=RandomNumberGenerator.new()
+		rng.randomize()
+		var fresh: int=(int(rng.randi() & 0x7fffffff) << 32) | int(rng.randi())
+		while fresh==model.seed_value:
+			fresh=(int(rng.randi() & 0x7fffffff) << 32) | int(rng.randi())
+		selected_seed=str(fresh)
 	rebuild()
 func label(value: String, pos: Vector2, extent: Vector2, font: int=26) -> Label:
 	var l := Label.new()
@@ -78,7 +85,9 @@ func _build_setup() -> void:
 		b.disabled=selected_profile==i
 	_build_grid(Classic.Profiles.SIZES[selected_profile],468.0,Vector2(17,141))
 	readout=label("",Vector2(550,196),Vector2(680,272),28)
-	label(tr("CORE_SEED")+":",Vector2(550,68),Vector2(125,42),36)
+	var seed_caption:=label(tr("CORE_SEED")+":",Vector2(550,68),Vector2(125,42),36)
+	seed_caption.name="ClassicSeedCaption"
+	seed_caption.hide()
 	seed_edit=LineEdit.new()
 	seed_edit.name="ClassicSeed"
 	seed_edit.position=Vector2(675,61)
@@ -88,6 +97,9 @@ func _build_setup() -> void:
 		selected_seed=value
 		if is_instance_valid(start_button): start_button.disabled=not value.is_valid_int())
 	body.add_child(seed_edit)
+	seed_edit.focus_mode=Control.FOCUS_NONE
+	seed_edit.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	seed_edit.hide()
 	label(tr("CLASSIC_TIMER")+":",Vector2(922,70),Vector2(164,42),36)
 	timer_button=button("",Vector2(1086,61),Vector2(180,60),_toggle_timer)
 	timer_button.name="ClassicTimerToggle"
