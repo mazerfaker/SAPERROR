@@ -105,7 +105,13 @@ func run() -> void:
 		await check_cursor(game,mode)
 	game.ui._start_challenge("WATCHER")
 	var emblem_slot: Control=game.ui.header_emblem_slot
-	check(absf(emblem_slot.get_rect().get_center().x-713.0)<0.1 and emblem_slot.position.y==44.0,"boss emblem centered on CRT header")
+	check(is_instance_valid(emblem_slot),"boss header slot exists")
+	if is_instance_valid(emblem_slot):
+		check(emblem_slot.get_rect()==Rect2(1236,44,110,88),"challenge emblem uses current right header slot")
+		check(emblem_slot.get_child_count()==1,"real boss emblem mounted in header")
+		if emblem_slot.get_child_count()==1:
+			var emblem: Control=emblem_slot.get_child(0) as Control
+			check(is_instance_valid(emblem) and emblem.get_rect()==Rect2(Vector2.ZERO,emblem_slot.size),"boss emblem fills its assigned slot without overflow")
 	await capture(vp,"boss_header")
 	game.ui._show("menu")
 	# Use the real menu and actual top-level composition, not an isolated shader fixture.
