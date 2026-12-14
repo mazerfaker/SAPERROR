@@ -2430,7 +2430,8 @@ func _admin_intro() -> void:
 	emblem.boss_id="ADMIN"
 	emblem.reduced_motion=reduced
 	_place(emblem,Rect2(Vector2.ZERO,header_emblem_slot.size),header_emblem_slot)
-	_button(tr("CAM_ENTER"),Rect2(124,810,570,60),page,func(): _launch_boss_intro("ADMIN","campaign_boss"))
+	var enter:=_button(tr("CAM_ENTER"),Rect2(124,810,570,60),page,func(): _launch_boss_intro("ADMIN","campaign_boss"))
+	enter.name="AdminIntroContinue"
 	_button(tr("VIS_BACK"),Rect2(714,810,570,60),page,func(): _show("menu"))
 	if not campaign.admin_intro_seen:
 		campaign.admin_intro_seen=true

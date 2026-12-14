@@ -2,7 +2,7 @@ name: Figma stage 5B revised BOOT native UI QA
 on:
   push:
     branches: [figma-ui-integration]
-    paths: ['scripts/ui/**', 'assets/narrative/figma_bosses/**', 'assets/fonts/figma/**', 'localization/**', 'tests/**', '.github/workflows/figma-stage1.yml']
+    paths: ['scripts/ui/**', 'assets/narrative/figma_bosses/**', 'assets/fonts/figma/**', 'assets/ui/new_ui/**', 'tools/import_new_ui.py', 'localization/**', 'tests/**', '.github/workflows/figma-stage1.yml']
 permissions:
   contents: read
 jobs:

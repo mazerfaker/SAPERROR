@@ -145,6 +145,17 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 			check(is_instance_valid(record_button) and not is_instance_valid(ui.active_trial),"archive has no repeated puzzle")
 			if not is_instance_valid(record_button): break
 			record_button.pressed.emit()
+		elif ui.screen=="boss_intro":
+			var before: Dictionary=ui.campaign.snapshot()
+			var pending: bool=ui.pending_sector
+			var sector: int=ui.sector_number
+			var hp: int=ui.run_hp
+			var intro:=ui.page.find_child("BossIntroContinue",true,false) as Button
+			check(is_instance_valid(intro) and not is_instance_valid(ui.active_trial),"boss introduction before playable trial")
+			if not is_instance_valid(intro): break
+			intro.pressed.emit()
+			check(ui.screen=="campaign_boss" or ui.screen=="rewrite_trial","intro enters mandatory encounter")
+			check(ui.campaign.snapshot()==before and ui.pending_sector==pending and ui.sector_number==sector and ui.run_hp==hp,"intro does not grant progress or consume health")
 		elif ui.screen in ["campaign_archive","campaign_boss","rewrite_trial"]:
 			if ui.screen=="campaign_boss": boss_phases+=1
 			var trial: ChallengeUI
@@ -158,12 +169,18 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 			trial._proceed()
 		elif ui.screen=="admin_intro":
 			check(ui.campaign.admin_intro_seen,"ADMIN intro marked once")
-			ui._show("campaign_boss")
+			var enter:=ui.page.find_child("AdminIntroContinue",true,false) as Button
+			check(is_instance_valid(enter),"ADMIN intro continue")
+			if not is_instance_valid(enter): break
+			enter.pressed.emit()
 		elif ui.screen=="ending_choice":
 			var final_id: String=Campaign.ENDINGS[route]
 			if route==2 and not ui.campaign.rewrite_done:
 				check(not ui.campaign.can_end("REWRITE"),"rewrite gated")
-				ui._show("rewrite_trial")
+				var enter:=ui.page.find_child("EndingRewriteTrial",true,false) as Button
+				check(is_instance_valid(enter) and not enter.disabled,"rewrite intro available only when unlocked")
+				if not is_instance_valid(enter) or enter.disabled: break
+				enter.pressed.emit()
 			else:
 				check(ui.campaign.can_end(final_id),"ending unlocked "+final_id)
 				ui._choose_ending(final_id)
