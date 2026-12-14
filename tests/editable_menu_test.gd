@@ -26,7 +26,7 @@ func run() -> void:
 			check(live.get_rect().is_equal_approx(expected),"editable rect retained "+name+" "+str(live.get_rect())+" vs "+str(expected))
 		for pair in [["NewGameButton","modes"],["TutorialButton","tutorial"],["SettingsButton","settings"],["LabButton","challenges"],["CollectionButton","collection"]]:
 			var button:=ui.page.get_node(pair[0]) as Button
-			check(button.text==TranslationServer.translate(str(button.get_meta("translation_key"))),"localized "+pair[0])
+			check(button.text.replace("\n"," ")==TranslationServer.translate(str(button.get_meta("translation_key"))),"localized "+pair[0])
 			var before: int=ui.audio.ui_click_requests
 			button.pressed.emit()
 			check(ui.screen==pair[1] and ui.audio.ui_click_requests==before+1,"real action and SFX "+pair[0])

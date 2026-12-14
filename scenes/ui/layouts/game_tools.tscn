@@ -27,119 +27,119 @@ mouse_filter = 2
 [node name="ToolRow_1" type="Button" parent="Group_left"]
 layout_mode = 0
 offset_left = 16
-offset_top = 402
-offset_right = 138
-offset_bottom = 436
+offset_top = 306
+offset_right = 196
+offset_bottom = 336
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(16, 402, 122, 34)
+metadata/base_rect = Rect2(16, 306, 180, 30)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="ToolRow_2" type="Button" parent="Group_left"]
 layout_mode = 0
-offset_left = 146
-offset_top = 402
-offset_right = 268
-offset_bottom = 436
+offset_left = 206
+offset_top = 306
+offset_right = 386
+offset_bottom = 336
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(146, 402, 122, 34)
+metadata/base_rect = Rect2(206, 306, 180, 30)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="ToolRow_3" type="Button" parent="Group_left"]
 layout_mode = 0
 offset_left = 16
-offset_top = 438
-offset_right = 138
-offset_bottom = 472
+offset_top = 378
+offset_right = 196
+offset_bottom = 408
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(16, 438, 122, 34)
+metadata/base_rect = Rect2(16, 378, 180, 30)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="ToolRow_4" type="Button" parent="Group_left"]
 layout_mode = 0
-offset_left = 146
-offset_top = 438
-offset_right = 268
-offset_bottom = 472
+offset_left = 206
+offset_top = 378
+offset_right = 386
+offset_bottom = 408
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(146, 438, 122, 34)
+metadata/base_rect = Rect2(206, 378, 180, 30)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="ToolRow_5" type="Button" parent="Group_left"]
 layout_mode = 0
 offset_left = 16
-offset_top = 474
-offset_right = 138
-offset_bottom = 508
+offset_top = 410
+offset_right = 196
+offset_bottom = 436
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(16, 474, 122, 34)
+metadata/base_rect = Rect2(16, 410, 180, 26)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="ToolRow_6" type="Button" parent="Group_left"]
 layout_mode = 0
-offset_left = 146
-offset_top = 474
-offset_right = 268
-offset_bottom = 508
+offset_left = 206
+offset_top = 410
+offset_right = 386
+offset_bottom = 436
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(146, 474, 122, 34)
+metadata/base_rect = Rect2(206, 410, 180, 26)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="ToolRow_7" type="Button" parent="Group_left"]
 layout_mode = 0
 offset_left = 16
-offset_top = 658
-offset_right = 138
-offset_bottom = 692
+offset_top = 714
+offset_right = 196
+offset_bottom = 740
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(16, 658, 122, 34)
+metadata/base_rect = Rect2(16, 714, 180, 26)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="ToolRow_8" type="Button" parent="Group_left"]
 layout_mode = 0
-offset_left = 146
-offset_top = 658
-offset_right = 268
-offset_bottom = 692
+offset_left = 206
+offset_top = 714
+offset_right = 386
+offset_bottom = 740
 mouse_filter = 2
 text = "Tool (dynamic)"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "ToolRow"
-metadata/base_rect = Rect2(146, 658, 122, 34)
+metadata/base_rect = Rect2(206, 714, 180, 26)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

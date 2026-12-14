@@ -43,6 +43,9 @@ static func _entries(group: String) -> Dictionary:
 				var options: Dictionary={}
 				var font: Font=props.get("theme_override_fonts/font") as Font
 				if font!=null: options["font"]=font
+				for property in ["horizontal_alignment","vertical_alignment"]:
+					if props.has(property): options["property/"+property]=props[property]
+				if props.has("theme_override_constants/line_spacing"): options["constant/line_spacing"]=props["theme_override_constants/line_spacing"]
 				if props.has("theme_override_colors/font_color"):
 					var selected: Color=props["theme_override_colors/font_color"]
 					if not selected.is_equal_approx(base_ink): options["ink"]=selected
@@ -96,6 +99,8 @@ static func decorate(control: Control,id: String,fallback: Rect2) -> void:
 	for key: String in options:
 		if key.begins_with("style/"): control.add_theme_stylebox_override(key.get_slice("/",1),options[key])
 		elif key.begins_with("color/"): control.add_theme_color_override(key.get_slice("/",1),options[key])
+		elif key.begins_with("constant/"): control.add_theme_constant_override(key.get_slice("/",1),int(options[key]))
+		elif key.begins_with("property/"): control.set(key.get_slice("/",1),options[key])
 
 static func point(control: Control,base: int) -> int:
 	return maxi(12,base+int(control.get_meta("layout_font_delta",0)))

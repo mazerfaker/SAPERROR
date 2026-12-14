@@ -98,9 +98,9 @@ func run() -> void:
 	ui._show("game")
 	check(not is_instance_valid(ui.header_title) and ui.status.get_parent().name=="GameHud","system message retained inside Figma sidebar")
 	check(ui.grid.get_rect()==Rect2(515,88,786,786),"Figma 786px field geometry")
-	check(ui.hint_button.get_global_rect()==Rect2(96,585,252,62) and ui.rewind_button.get_global_rect()==Rect2(96,663,252,62),"Figma sidebar action geometry")
+	check(ui.hint_button.get_global_rect()==Rect2(58,527,370,62) and ui.rewind_button.get_global_rect()==Rect2(58,611,370,62),"Figma sidebar action geometry")
 	check(ui.health_hearts.current==ui.board.hp and ui.health_hearts.maximum==ui._max_hp(),"real HP hearts")
-	check(absf(ui.progress_target-252.0*float(ui.board.opened)/float(ui.board.cells.size()-ui.board.mine_total))<0.01,"real progress target")
+	check(absf(ui.progress_target-362.0*float(ui.board.opened)/float(ui.board.cells.size()-ui.board.mine_total))<0.01,"real progress target")
 	await layout(ui,"game")
 	for scale_value in [0.75,1.0,1.25,1.5]:
 		ui.text_scale=scale_value

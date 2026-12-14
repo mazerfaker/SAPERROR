@@ -544,8 +544,9 @@ func _menu_button(node_name: String, action: Callable) -> Button:
 	var base: int=item.get_theme_font_size("font_size")
 	var key: String=str(item.get_meta("translation_key",""))
 	if not key.is_empty(): item.text=tr(key)
-	item.tooltip_text=item.text
-	item.add_theme_font_size_override("font_size",Access.fit_font(item.get_theme_font("font"),item.text,base,text_scale,rect.size-Vector2(16,8),false))
+	if key=="CH_MENU" and TranslationServer.get_locale().begins_with("uk"): item.text=item.text.replace(" ","\n")
+	item.tooltip_text=item.text.replace("\n"," ")
+	item.add_theme_font_size_override("font_size",Access.fit_font(item.get_theme_font("font"),item.text,base,text_scale,rect.size-Vector2(16,8),item.text.contains("\n")))
 	item.size=rect.size
 	item.pressed.connect(func():
 		if protocol_active or not item.can_process(): return
@@ -1126,29 +1127,29 @@ func _apply() -> void:
 	_save_session()
 func _game() -> void:
 	# Figma 63:6871. Preserve all existing gameplay bindings and real model values.
-	var left := _panel(Rect2(80,71,284,820), "game/left")
+	var left := _panel(Rect2(42,88,405,742), "game/left")
 	left.name="GameHud"
-	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number, Rect2(16,17,252,50), left, 32, GREEN, "game/vis_sector")
+	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number, Rect2(30,12,345,55), left, 32, GREEN, "game/vis_sector")
 	if campaign.active:
-		_label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]], Rect2(16,65,252,22), left, 17, AMBER, "game/label")
-		_label(tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()), Rect2(16,92,252,32), left, 21, DIM, "game/vis_profile_")
-		narrative_label=_label("", Rect2(16,130,252,136), left, 21, AMBER, "game/narrative_label")
+		_label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]], Rect2(30,72,345,30), left, 17, AMBER, "game/label")
+		_label(tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()), Rect2(30,104,345,38), left, 21, DIM, "game/vis_profile_")
+		narrative_label=_label("", Rect2(30,150,345,110), left, 21, AMBER, "game/narrative_label")
 		narrative_label.name="LiveTransmission"
 	else:
-		_label(tr("VIS_DIFFICULTY")+"\n"+tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()), Rect2(16,85,252,84), left, 30, GREEN, "game/vis_difficulty")
+		_label(tr("VIS_DIFFICULTY")+"\n"+tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()), Rect2(30,78,345,84), left, 30, GREEN, "game/vis_difficulty")
 	var track := Panel.new()
 	track.name="GameProgressTrack"
 	track.add_theme_stylebox_override("panel",_style(Color("09170f"),DIM,1))
 	track.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var progress_y: float=278.0 if campaign.active else 194.0
-	_place(track, Rect2(16,progress_y,252,18), left, "game/track")
-	recovered=_label(tr("SIMPLE_PROGRESS"), Rect2(16,progress_y+24,252,42), left, 22, DIM, "game/recovered")
+	var progress_y: float=354.0
+	_place(track, Rect2(23,progress_y,362,18), left, "game/track")
+	recovered=_label(tr("SIMPLE_PROGRESS"), Rect2(23,progress_y-38,362,36), left, 22, DIM, "game/recovered")
 	recovered.name="ProgressCaption"
 	integrity=null
 	health_hearts=Hearts.new()
 	health_hearts.name="RunHealthHearts"
-	_place(health_hearts, Rect2(16,745,252,44), left, "game/health_hearts")
-	_label(tr("REF_YOUR_HEALTH"), Rect2(16,702,252,38), left, 20, DIM, "game/ref_your_health")
+	_place(health_hearts, Rect2(60,644,285,70), left, "game/health_hearts")
+	_label(tr("REF_YOUR_HEALTH"), Rect2(16,596,370,38), left, 20, DIM, "game/ref_your_health")
 	progress_fill = ColorRect.new()
 	progress_fill.color = GREEN
 	progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1156,26 +1157,26 @@ func _game() -> void:
 	progress_target=0.0
 	# These real game messages and advanced actions are not all pictured by Figma.
 	# Keep them accessible in the unused sidebar space, without a second panel.
-	status = _label("", Rect2(16,346,252,52), left, 21, GREEN, "game/status")
+	status = _label("", Rect2(22,264,362,32), left, 21, GREEN, "game/status")
 	status.name="SystemMessage"
 	flag_count = _label("", Rect2(515,881,180,52), page, 21, GREEN, "game/flag_count")
 	credit_label = _label("", Rect2(701,881,202,52), page, 20, AMBER, "game/credit_label")
-	journal_button = _button(tr("VIS_JOURNAL"), Rect2(16,402,122,34), left, _open_journal, 18, "game/journal_button")
-	cleanse_button = _button(tr("VIS_CLEANSE"), Rect2(146,402,122,34), left, _cleanse, 18, "game/cleanse_button")
-	guide_rule_title=_label(tr("VIS_RULE"), Rect2(16,402,252,26), left, 18, DIM, "game/guide_rule_title")
-	rule_button = _button("CLASSIC", Rect2(16,438,122,34), left, _cycle_rule, 18, "game/rule_button")
-	guide_rule_help=_label(tr("VIS_RULE_HOVER"), Rect2(16,474,252,34), left, 18, DIM, "game/guide_rule_help")
-	portal_button = _button("PORTAL", Rect2(146,438,122,34), left, _toggle_portal, 18, "game/portal_button")
+	journal_button = _button(tr("VIS_JOURNAL"), Rect2(16,306,180,30), left, _open_journal, 18, "game/journal_button")
+	cleanse_button = _button(tr("VIS_CLEANSE"), Rect2(206,306,180,30), left, _cleanse, 18, "game/cleanse_button")
+	guide_rule_title=_label(tr("VIS_RULE"), Rect2(16,306,370,26), left, 18, DIM, "game/guide_rule_title")
+	rule_button = _button("CLASSIC", Rect2(16,378,180,30), left, _cycle_rule, 18, "game/rule_button")
+	guide_rule_help=_label(tr("VIS_RULE_HOVER"), Rect2(16,378,370,30), left, 18, DIM, "game/guide_rule_help")
+	portal_button = _button("PORTAL", Rect2(206,378,180,30), left, _toggle_portal, 18, "game/portal_button")
 	portal_button.hide()
-	hint_button = _button("", Rect2(16,514,252,62), left, _request_hint, 25, "game/hint_button")
+	hint_button = _button("", Rect2(16,439,370,62), left, _request_hint, 25, "game/hint_button")
 	hint_button.name="GameHint"
-	rewind_button = _button("", Rect2(16,592,252,62), left, _rewind, 23, "game/rewind_button")
+	rewind_button = _button("", Rect2(16,523,370,62), left, _rewind, 23, "game/rewind_button")
 	rewind_button.name="GameUndo"
-	shield_button = _button("", Rect2(16,474,122,34), left, _arm_shield, 18, "game/shield_button")
-	analyzer_button = _button("", Rect2(146,474,122,34), left, _select_inspection.bind("analyzer"), 18, "game/analyzer_button")
-	third_button = _button("", Rect2(16,658,122,34), left, _select_inspection.bind("third"), 18, "game/third_button")
+	shield_button = _button("", Rect2(16,410,180,26), left, _arm_shield, 18, "game/shield_button")
+	analyzer_button = _button("", Rect2(206,410,180,26), left, _select_inspection.bind("analyzer"), 18, "game/analyzer_button")
+	third_button = _button("", Rect2(16,714,180,26), left, _select_inspection.bind("third"), 18, "game/third_button")
 	if _guided_early():
-		guide_label=_label("", Rect2(16,400,252,46), left, 20, AMBER, "game/guide_label")
+		guide_label=_label("", Rect2(22,264,362,46), left, 20, AMBER, "game/guide_label")
 		guide_label.name="FieldGuide"
 	grid = GridContainer.new()
 	grid.name="GameBoard"
@@ -1197,7 +1198,7 @@ func _game() -> void:
 		btn.custom_minimum_size = cell
 		btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		btn.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override("font_size",maxi(14,roundi(cell.x*(0.60 if large_symbols else 44.0/94.0))))
+		btn.add_theme_font_size_override("font_size",maxi(14,roundi(cell.x*(0.60 if large_symbols else 22.0/94.0))))
 		for style_name in ["normal","hover","pressed","disabled"]:
 			btn.add_theme_stylebox_override(style_name,style_bank.get_style(Color("183b27"),DIM,2))
 		btn.add_theme_stylebox_override("focus",grid_focus)
@@ -1428,6 +1429,7 @@ func _refresh() -> void:
 	if not economy.choice_mode and pending_sector and last_reward>0: status.text += "  +%d CR" % last_reward
 	status.add_theme_font_size_override("font_size",Access.fit_font(status.get_theme_font("font"),status.text,SceneLayout.point(status,21),text_scale,status.size,true))
 	status.tooltip_text=status.text
+	status.visible=message_key!="CORE_READY" and not (is_instance_valid(guide_label) and guide_label.visible)
 	status.add_theme_color_override("font_color",Access.readable(RED if message_key == "CORE_LOSS" else (AMBER if message_key in ["CORE_HIT","CORE_FAIL","CORE_SEED_BAD"] else GREEN),high_contrast))
 	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
 	for i in range(buttons.size()):
@@ -1804,6 +1806,7 @@ func _refresh_field_guide() -> void:
 	guide_label.text=tr(key)
 	guide_label.add_theme_font_size_override("font_size",Access.fit_font(guide_label.get_theme_font("font"),guide_label.text,SceneLayout.point(guide_label,20),text_scale,guide_label.size,true))
 	guide_label.tooltip_text=guide_label.text
+	if guide_label.visible: status.hide()
 	hint_button.visible=true
 	rewind_button.visible=sector_number>=2 or (board!=null and board.hits>0)
 	shield_button.visible=economy.shield_stock>0 or economy.shield_armed
@@ -1817,14 +1820,14 @@ func _refresh_field_guide() -> void:
 # advanced controls into the spare rows, retaining full labels as tooltips.
 func _layout_game_tools() -> void:
 	var guided: bool=is_instance_valid(guide_label) and guide_label.visible
-	var rows:=PackedFloat32Array([450.0,484.0,658.0] if guided else [402.0,438.0,474.0,658.0])
+	var rows:=PackedFloat32Array([378.0,410.0,714.0] if guided else [306.0,378.0,410.0,714.0])
 	var extras: Array[Button]=[rule_button,portal_button,journal_button,cleanse_button,shield_button,analyzer_button,third_button]
 	var count: int=0
 	for b in extras:
 		if not is_instance_valid(b) or not b.visible: continue
 		# Guided lessons never show the rule selector with the guide; at most six extras.
 		var row: int=mini(floori(float(count)/2.0),rows.size()-1)
-		var tool_rect: Rect2=SceneLayout.rect("game_tools/ToolRow",Rect2(16.0+130.0*float(count%2),rows[row],122,32 if guided else 34))
+		var tool_rect: Rect2=SceneLayout.rect("game_tools/ToolRow",Rect2(16.0+190.0*float(count%2),rows[row],180,26 if rows[row]>=410.0 else 30))
 		b.position=tool_rect.position
 		var extent:=tool_rect.size
 		SceneLayout.decorate(b,"game_tools/ToolRow",tool_rect)
