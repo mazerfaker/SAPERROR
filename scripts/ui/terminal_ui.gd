@@ -2,6 +2,7 @@ extends Control
 const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
 const Board = preload("res://scripts/board/state.gd")
 const MainMenuScene = preload("res://scenes/ui/main_menu.tscn")
+const TerminalTheme = preload("res://scenes/ui/main_menu_theme.tres")
 const Generator = preload("res://scripts/board/generator.gd")
 const Geometry = preload("res://scripts/ui/crt_geometry.gd")
 const TerminalAudio = preload("res://scripts/audio/terminal_audio.gd")
@@ -222,27 +223,25 @@ var terminal_font: SystemFont
 var figma_boot_title_font: Font
 var figma_boot_body_font: Font
 func _terminal_theme() -> Theme:
-	var t := Theme.new()
-	# Keep the font (and its shaped-text font RIDs) alive across theme replacement.
-	# The Windows headless regression logged TextServerAdvanced _shape_run fd=null
-	# while changing text scale. Figma specifies Cascadia Mono Regular first.
+	var t:=TerminalTheme.duplicate() as Theme
 	if terminal_font==null:
 		terminal_font=SystemFont.new()
 		terminal_font.font_names=PackedStringArray(["Cascadia Mono","Consolas","DejaVu Sans Mono","Courier New"])
-	t.default_font = _boot_font(false)
-	t.default_font_size = roundi(29*text_scale)
-	t.set_color("font_color","Label",Access.readable(GREEN,high_contrast))
-	for state in ["normal","hover","pressed","disabled","focus"]:
-		var fill := Color("0c2117")
-		var border := DIM
-		if state == "hover": fill = Color("244a30"); border = GREEN
-		elif state == "pressed": fill = Color("396a43"); border = GREEN
-		elif state == "disabled": fill = Color("09170f"); border = Color("284436")
-		elif state == "focus": fill = Color(0,0,0,0); border = AMBER
-		t.set_stylebox(state,"Button",Access.focus_style(high_contrast) if state=="focus" else _style(fill,Access.readable(border,high_contrast)))
-	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
-		t.set_color(state,"Button",Access.readable(GREEN,high_contrast))
-	t.set_color("font_disabled_color","Button",Access.readable(DIM,high_contrast))
+	if t.default_font==null or t.default_font.resource_path=="res://assets/fonts/figma/PublicPixel.ttf":
+		t.default_font=_boot_font(false)
+	t.default_font_size=roundi(TerminalTheme.default_font_size*text_scale)
+	t.set_color("font_color","Label",Access.readable(TerminalTheme.get_color("font_color","Label"),high_contrast))
+	if high_contrast:
+		for state in ["normal","hover","pressed","disabled","focus"]:
+			var style: StyleBox=t.get_stylebox(state,"Button")
+			if state=="focus":
+				t.set_stylebox(state,"Button",Access.focus_style(true))
+			elif style is StyleBoxFlat:
+				var copy:=style.duplicate() as StyleBoxFlat
+				copy.border_color=Access.readable(copy.border_color,true)
+				t.set_stylebox(state,"Button",copy)
+		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
+			t.set_color(state,"Button",Access.readable(t.get_color(state,"Button"),true))
 	t.set_stylebox("normal","LineEdit",_style(Color("07170e"),DIM))
 	t.set_stylebox("focus","LineEdit",_style(Color("0a1a12"),AMBER))
 	t.set_color("font_color","LineEdit",GREEN)
@@ -285,6 +284,7 @@ func _label(value: String, rect: Rect2, parent: Control, font_size: int = 28, co
 	var l := Label.new()
 	var original: Rect2=rect
 	font_size=SceneLayout.font_size(slot,original,font_size)
+	if color==GREEN: color=TerminalTheme.get_color("font_color","Label")
 	color=SceneLayout.ink(slot,original,color)
 	rect=SceneLayout.rect(slot,original)
 	SceneLayout.decorate(l,slot,original)
@@ -476,10 +476,14 @@ func _build_terminal_header() -> void:
 	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
 	header_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var title_font: Font=_boot_font(true)
+	var title_font: Font=header_title.get_theme_font("font") if header_title.has_theme_font_override("font") else _boot_font(true)
+	if title_font.resource_path=="res://assets/fonts/figma/DotGothic16-Regular.ttf": title_font=_boot_font(true)
 	header_title.add_theme_font_override("font",title_font)
-	var font_size: int=Access.fit_font(title_font,title_text+" ▌",SceneLayout.font_size("shared_header/header_title",Rect2(origin,Vector2(width,92)),72),text_scale,header_title.size,false)
+	var header_rect: Rect2=SceneLayout.rect("shared_header/header_title",Rect2(origin,Vector2(width,92)))
+	var font_size: int=Access.fit_font(title_font,title_text+" ▌",SceneLayout.point(header_title,72),text_scale,header_rect.size,false)
 	header_title.add_theme_font_size_override("font_size",font_size)
+	header_title.position=header_rect.position
+	header_title.size=header_rect.size
 	var prefix_width: float=title_font.get_string_size(title_text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	var title_width: float=title_font.get_string_size(title_text+" ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	header_cursor=_label("▌",Rect2(header_title.position.x+prefix_width,header_title.position.y,maxf(30.0,title_width-prefix_width+4.0),header_title.size.y),page,72)
@@ -522,7 +526,7 @@ func _update_header_caret(delta: float) -> void:
 # This adapter only connects the saved run, translated text and actions.
 func _menu_label(node_name: String, value: String="") -> Label:
 	var item:=page.get_node(node_name) as Label
-	var rect: Rect2=item.get_rect()
+	var rect: Rect2=SceneLayout.authored_rect(MainMenuScene,node_name,item.get_rect())
 	var base: int=item.get_theme_font_size("font_size")
 	if item.has_meta("translation_key") and not str(item.get_meta("translation_key")).is_empty():
 		item.text=tr(str(item.get_meta("translation_key")))
@@ -535,7 +539,7 @@ func _menu_label(node_name: String, value: String="") -> Label:
 	return item
 func _menu_button(node_name: String, action: Callable) -> Button:
 	var item:=page.get_node(node_name) as Button
-	var rect: Rect2=item.get_rect()
+	var rect: Rect2=SceneLayout.authored_rect(MainMenuScene,node_name,item.get_rect())
 	var base: int=item.get_theme_font_size("font_size")
 	var key: String=str(item.get_meta("translation_key",""))
 	if not key.is_empty(): item.text=tr(key)
@@ -548,23 +552,7 @@ func _menu_button(node_name: String, action: Callable) -> Button:
 		action.call())
 	return item
 func _menu() -> void:
-	# Keep the designer's scene theme in normal mode. Only substitute the
-	# equivalent imported font for the original bundled preview font.
-	var menu_theme: Theme=page.theme.duplicate() as Theme
-	if menu_theme.default_font.resource_path=="res://assets/fonts/figma/PublicPixel.ttf":
-		menu_theme.default_font=theme.default_font
-	if high_contrast:
-		for state in ["normal","hover","pressed","disabled","focus"]:
-			var style: StyleBox=menu_theme.get_stylebox(state,"Button")
-			if state=="focus":
-				menu_theme.set_stylebox(state,"Button",Access.focus_style(true))
-			elif style is StyleBoxFlat:
-				var copy:=style.duplicate() as StyleBoxFlat
-				copy.border_color=Access.readable(copy.border_color,true)
-				menu_theme.set_stylebox(state,"Button",copy)
-		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
-			menu_theme.set_color(state,"Button",Access.readable(menu_theme.get_color(state,"Button"),true))
-	page.theme=menu_theme
+	page.theme=theme
 	header_title=page.get_node("TerminalHeaderTitle") as Label
 	header_cursor=page.get_node("TerminalHeaderCursor") as Label
 	header_emblem_slot=page.get_node("HeaderEmblemSlot") as Control
@@ -573,10 +561,11 @@ func _menu() -> void:
 		title_face=_boot_font(true)
 	header_title.add_theme_font_override("font",title_face)
 	header_cursor.add_theme_font_override("font",title_face)
-	var title_rect: Rect2=header_title.get_rect()
+	var title_rect: Rect2=SceneLayout.authored_rect(MainMenuScene,"TerminalHeaderTitle",header_title.get_rect())
 	var point: int=Access.fit_font(title_face,header_title.text+" "+header_cursor.text,header_title.get_theme_font_size("font_size"),text_scale,title_rect.size,false)
 	header_title.add_theme_font_size_override("font_size",point)
 	header_cursor.add_theme_font_size_override("font_size",point)
+	header_title.position=title_rect.position
 	header_title.size=title_rect.size
 	var prefix: float=title_face.get_string_size(header_title.text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
 	var full: float=title_face.get_string_size(header_title.text+" "+header_cursor.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
@@ -1162,7 +1151,7 @@ func _game() -> void:
 	progress_fill = ColorRect.new()
 	progress_fill.color = GREEN
 	progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(progress_fill,Rect2(0,0,0,18),track)
+	_place(progress_fill,Rect2(0,0,0,track.size.y),track)
 	progress_target=0.0
 	# These real game messages and advanced actions are not all pictured by Figma.
 	# Keep them accessible in the unused sidebar space, without a second panel.
@@ -1832,7 +1821,8 @@ func _layout_game_tools() -> void:
 		var tool_rect: Rect2=SceneLayout.rect("game_tools/ToolRow",Rect2(16.0+130.0*float(count%2),rows[row],122,32 if guided else 34))
 		b.position=tool_rect.position
 		var extent:=tool_rect.size
-		b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,b.text,18,text_scale,extent-Vector2(12,6),false))
+		SceneLayout.decorate(b,"game_tools/ToolRow",tool_rect)
+		b.add_theme_font_size_override("font_size",Access.fit_font(b.get_theme_font("font"),b.text,SceneLayout.font_size("game_tools/ToolRow",tool_rect,18),text_scale,extent-Vector2(12,6),false))
 		b.size=extent
 		b.tooltip_text=b.text if b not in [journal_button,cleanse_button] else b.tooltip_text
 		count+=1
@@ -1840,7 +1830,7 @@ func _layout_game_tools() -> void:
 	guide_rule_help.hide()
 	if rule_button.visible: rule_button.tooltip_text=tr("VIS_RULE")+" / "+rule_button.text+" — "+tr("VIS_RULE_HOVER")
 	for b in [hint_button,rewind_button]:
-		b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,b.text,25 if b==hint_button else 23,text_scale,b.size-Vector2(16,8),false))
+		b.add_theme_font_size_override("font_size",Access.fit_font(b.get_theme_font("font"),b.text,SceneLayout.point(b,25 if b==hint_button else 23),text_scale,b.size-Vector2(16,8),false))
 		b.tooltip_text=b.text
 func _refresh_tools() -> void:
 	var active: bool = board!=null and not board.finished() and not protocol_active
@@ -2292,17 +2282,18 @@ func _boot_label(value: String,rect: Rect2,point: int,tint: Color,center: bool, 
 	var item:=_label(value,rect,page,point,tint,slot)
 	point=SceneLayout.font_size(slot,rect,point)
 	rect=item.get_rect()
-	var face: Font=_boot_font(false)
+	var face: Font=item.get_theme_font("font") if item.has_theme_font_override("font") else _boot_font(false)
 	item.add_theme_font_override("font",face)
 	item.add_theme_font_size_override("font_size",Access.fit_font(face,value,point,text_scale,rect.size,true))
 	if center: item.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	item.size=rect.size
 	return item
 func _boot_button_style(item: Button,rect: Rect2,wrapped: bool) -> void:
-	var face: Font=_boot_font(false)
+	var face: Font=item.get_theme_font("font") if item.has_theme_font_override("font") else _boot_font(false)
+	var actual: Rect2=item.get_rect()
 	item.add_theme_font_override("font",face)
-	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,27,text_scale,rect.size-Vector2(16,8),wrapped))
-	item.size=rect.size
+	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,SceneLayout.point(item,27),text_scale,actual.size-Vector2(16,8),wrapped))
+	item.size=actual.size
 func _campaign_boot_intro() -> void:
 	var signal_text:=_boot_label(tr("CAM_ACT_RANGE")+" 01–03  //  "+tr("CAM_ACT_SIGNAL_0"), Rect2(88,230,1258,48), 25, Color("a1d8a0"), true, "act_boot/signal_text")
 	signal_text.name="BootSignal"

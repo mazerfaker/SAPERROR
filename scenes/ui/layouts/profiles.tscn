@@ -55,15 +55,7 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 18
 text = "panel"
 
-[node name="Group_panel" type="Control" parent="."]
-layout_mode = 0
-offset_left = 684.0
-offset_top = 312.0
-offset_right = 685.0
-offset_bottom = 313.0
-mouse_filter = 2
-
-[node name="profile_detail" type="Label" parent="Group_panel"]
+[node name="profile_detail" type="Label" parent="panel"]
 layout_mode = 0
 offset_left = 24
 offset_top = 16
@@ -79,7 +71,7 @@ metadata/base_rect = Rect2(24, 16, 562, 294)
 metadata/base_font = 30
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="profile_hearts" type="Panel" parent="Group_panel"]
+[node name="profile_hearts" type="Panel" parent="panel"]
 layout_mode = 0
 offset_left = 24
 offset_top = 325
@@ -92,7 +84,7 @@ metadata/base_rect = Rect2(24, 325, 562, 65)
 metadata/base_font = 0
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="PreviewCaption" type="Label" parent="Group_panel/profile_hearts"]
+[node name="PreviewCaption" type="Label" parent="panel/profile_hearts"]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 4.0

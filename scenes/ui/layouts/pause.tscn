@@ -39,15 +39,7 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 18
 text = "panel"
 
-[node name="Group_panel" type="Control" parent="."]
-layout_mode = 0
-offset_left = 396.0
-offset_top = 237.0
-offset_right = 397.0
-offset_bottom = 238.0
-mouse_filter = 2
-
-[node name="caption" type="Label" parent="Group_panel"]
+[node name="caption" type="Label" parent="panel"]
 layout_mode = 0
 offset_left = 32
 offset_top = 26
@@ -63,7 +55,7 @@ metadata/base_rect = Rect2(32, 26, 570, 70)
 metadata/base_font = 40
 metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
 
-[node name="resume" type="Button" parent="Group_panel"]
+[node name="resume" type="Button" parent="panel"]
 layout_mode = 0
 offset_left = 42
 offset_top = 122
@@ -78,7 +70,7 @@ metadata/base_rect = Rect2(42, 122, 550, 82)
 metadata/base_font = 32
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="settings" type="Button" parent="Group_panel"]
+[node name="settings" type="Button" parent="panel"]
 layout_mode = 0
 offset_left = 42
 offset_top = 222
@@ -93,7 +85,7 @@ metadata/base_rect = Rect2(42, 222, 550, 82)
 metadata/base_font = 32
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="exit" type="Button" parent="Group_panel"]
+[node name="exit" type="Button" parent="panel"]
 layout_mode = 0
 offset_left = 42
 offset_top = 322

@@ -39,15 +39,7 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 18
 text = "protocol panel"
 
-[node name="Group_protocol_panel" type="Control" parent="."]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 71.0
-offset_right = 81.0
-offset_bottom = 72.0
-mouse_filter = 2
-
-[node name="label" type="Label" parent="Group_protocol_panel"]
+[node name="label" type="Label" parent="protocol_panel"]
 layout_mode = 0
 offset_left = 14
 offset_top = 12
@@ -63,7 +55,7 @@ metadata/base_rect = Rect2(14, 12, 256, 54)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="protocol_log" type="Label" parent="Group_protocol_panel"]
+[node name="protocol_log" type="Label" parent="protocol_panel"]
 layout_mode = 0
 offset_left = 14
 offset_top = 72

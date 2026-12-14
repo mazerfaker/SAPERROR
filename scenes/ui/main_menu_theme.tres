@@ -51,10 +51,6 @@ border_width_bottom = 2
 border_color = Color(0.1568627, 0.2666667, 0.2117647, 1)
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 4
 border_width_top = 4

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/figma/DotGothic16-Regular.ttf" id="2_title"]
 
 [node name="shared_header" type="Control"]
 layout_mode = 0
@@ -27,6 +28,7 @@ text = "header title"
 theme_override_font_sizes/font_size = 72
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
+theme_override_fonts/font = ExtResource("2_title")
 metadata/layout_slot = "header_title"
 metadata/base_rect = Rect2(88, 52, 720, 92)
 metadata/base_font = 72

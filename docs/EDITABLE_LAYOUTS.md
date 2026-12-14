@@ -60,3 +60,5 @@ Fields are represented by editable area panels, not individual mines. Their cont
 
 ## Known limits
 The layout scenes use sample English captions and sample conditional positions; the running game is authoritative. The main menu is directly instantiated; other screens still use the existing GDScript controllers. Moving a field area is supported; resizing some nested/custom animation and tool slots is subject to their native runtime rules. Not every visual effect has been converted into a scene. Run Windows and visual regressions after edits.
+
+The shared `scenes/ui/main_menu_theme.tres` now also supplies the normal runtime terminal theme. Individual controls can override it. The game reads serialized scene offsets, avoiding changes from preview font minimum sizes. Title caret follows its title rather than being an independent editable slot.

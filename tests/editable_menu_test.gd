@@ -1,6 +1,7 @@
 extends SceneTree
 const UI=preload("res://scripts/ui/terminal_ui.gd")
 const Menu=preload("res://scenes/ui/main_menu.tscn")
+const Layout=preload("res://scripts/ui/scene_layout.gd")
 var checks: int=0
 var failures: int=0
 func check(ok: bool,msg: String) -> void:
@@ -14,15 +15,15 @@ func run() -> void:
 	var ui:=UI.new()
 	ui.size=Vector2(1426,962)
 	root.add_child(ui)
-	var reference:=Menu.instantiate() as Control
 	for locale in ["en","uk"]:
 		TranslationServer.set_locale(locale)
 		ui._show("menu")
 		check(ui.page.scene_file_path=="res://scenes/ui/main_menu.tscn","actual authored scene")
 		for name in ["ContinueButton","NewGameButton","TutorialButton","SettingsButton","PowerOff","LabButton","CollectionButton","BootCaption","Tagline","TerminalHeaderTitle","Divider"]:
-			var authored:=reference.get_node(name) as Control
 			var live:=ui.page.get_node(name) as Control
-			check(live.get_rect().is_equal_approx(authored.get_rect()),"editable rect retained "+name)
+			var authored: Rect2=Layout.authored_rect(Menu,name,Rect2())
+			var expected:=Rect2(authored.position,authored.size.max(live.get_combined_minimum_size()))
+			check(live.get_rect().is_equal_approx(expected),"editable rect retained "+name+" "+str(live.get_rect())+" vs "+str(expected))
 		for pair in [["NewGameButton","modes"],["TutorialButton","tutorial"],["SettingsButton","settings"],["LabButton","challenges"],["CollectionButton","collection"]]:
 			var button:=ui.page.get_node(pair[0]) as Button
 			check(button.text==TranslationServer.translate(str(button.get_meta("translation_key"))),"localized "+pair[0])
@@ -45,7 +46,6 @@ func run() -> void:
 		resume.pressed.emit()
 		check(ui.screen=="game" and ui._snapshot_board()==snapshot,"continue retains run")
 		await process_frame
-	reference.free()
 	ui.queue_free()
 	await process_frame
 	print("EDITABLE_MENU_QA checks=",checks," failures=",failures)
