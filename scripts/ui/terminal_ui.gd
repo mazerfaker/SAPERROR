@@ -1,5 +1,6 @@
 extends Control
 const Board = preload("res://scripts/board/state.gd")
+const MainMenuScene = preload("res://scenes/ui/main_menu.tscn")
 const Generator = preload("res://scripts/board/generator.gd")
 const Geometry = preload("res://scripts/ui/crt_geometry.gd")
 const TerminalAudio = preload("res://scripts/audio/terminal_audio.gd")
@@ -339,7 +340,7 @@ func _show(next: String) -> void:
 	if is_instance_valid(page):
 		remove_child(page)
 		page.queue_free()
-	page = Control.new()
+	page = MainMenuScene.instantiate() as Control if screen=="menu" else Control.new()
 	page.size = size
 	add_child(page)
 	buttons.clear()
@@ -354,14 +355,14 @@ func _build_screen() -> void:
 	header_title=null
 	header_cursor=null
 	header_emblem_slot=null
-	if not no_logo: _build_terminal_header()
+	if not no_logo and screen!="menu": _build_terminal_header()
 	if screen not in ["menu","settings","audio","accessibility","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial","boss_intro","gallery","gallery_preview","ending_scene"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
 		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
 	line.color = DIM
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if screen not in ["modes","game"]: _place(line,Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2),page)
+	if screen not in ["modes","game","menu"]: _place(line,Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2),page)
 	else: line.free()
 	if screen == "warning": _content_warning()
 	elif screen == "game": _game()
@@ -397,7 +398,10 @@ func _build_screen() -> void:
 	elif screen == "shop": _shop()
 	elif screen == "challenges": _challenges()
 	elif screen == "challenge": _challenge()
-	else: _menu()
+	elif screen=="menu": _menu()
+	else:
+		_show("menu")
+		return
 	if pause_origin.is_empty(): _update_music()
 	if screen!="game" or not Access.focus_tiles(buttons): Access.focus_first(page)
 	if screen=="confirm_run":
@@ -500,25 +504,90 @@ func _update_header_caret(delta: float) -> void:
 	else:
 		header_cursor.modulate.a=1.0
 		header_cursor.visible=header_caret_elapsed<HEADER_CARET_INTERVAL
+# MainMenuScene owns all editable positions, sizes, fonts and visual styles.
+# This adapter only connects the saved run, translated text and actions.
+func _menu_label(node_name: String, value: String="") -> Label:
+	var item:=page.get_node(node_name) as Label
+	var rect: Rect2=item.get_rect()
+	var base: int=item.get_theme_font_size("font_size")
+	if item.has_meta("translation_key") and not str(item.get_meta("translation_key")).is_empty():
+		item.text=tr(str(item.get_meta("translation_key")))
+	if not value.is_empty(): item.text=value
+	var face: Font=item.get_theme_font("font")
+	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,base,text_scale,rect.size,item.autowrap_mode!=TextServer.AUTOWRAP_OFF))
+	if high_contrast:
+		item.add_theme_color_override("font_color",Access.readable(item.get_theme_color("font_color"),true))
+	item.size=rect.size
+	return item
+func _menu_button(node_name: String, action: Callable) -> Button:
+	var item:=page.get_node(node_name) as Button
+	var rect: Rect2=item.get_rect()
+	var base: int=item.get_theme_font_size("font_size")
+	var key: String=str(item.get_meta("translation_key",""))
+	if not key.is_empty(): item.text=tr(key)
+	item.tooltip_text=item.text
+	item.add_theme_font_size_override("font_size",Access.fit_font(item.get_theme_font("font"),item.text,base,text_scale,rect.size-Vector2(16,8),false))
+	item.size=rect.size
+	item.pressed.connect(func():
+		if protocol_active or not item.can_process(): return
+		audio.play_event(TerminalAudio.button_event(screen))
+		action.call())
+	return item
 func _menu() -> void:
-	_label(tr("VIS_BOOT"),Rect2(124,190,1170,80),page,36)
-	_label(tr("VIS_TAGLINE"),Rect2(124,266,1170,62),page,28,DIM)
-	var resume := _button(tr("VIS_CONTINUE"),Rect2(124,345,640,65),page,_continue_run)
-	resume.disabled = not (campaign.active and campaign_failed) and not pending_sector and not sector_ready and (board == null or board.finished())
-	_button(tr("VIS_NEW_GAME"),Rect2(124,423,640,65),page,func(): _show("modes"))
-	_button(tr("VIS_TUTORIAL"),Rect2(124,501,640,65),page,func(): _show("tutorial"))
-	_button(tr("VIS_SETTINGS"),Rect2(124,579,640,65),page,func(): settings_return="menu"; _show("settings"))
-	var power_button:=_button(tr("VIS_EXIT"),Rect2(124,657,640,65),page,_power_off)
-	power_button.name="PowerOff"
-	if sessions==0 and not _has_run():
-		_label(tr("GUIDE_MENU_TITLE"),Rect2(820,345,500,64),page,32,AMBER)
-		_label(tr("GUIDE_MENU_BODY"),Rect2(820,423,500,260),page,29)
-	else:
-		_label(tr("VIS_STATS")+"\n"+tr("VIS_RUNS")+" "+str(sessions)+"\n"+tr("VIS_WINS")+" "+str(wins)+"\n"+tr("VIS_LOSSES")+" "+str(losses),Rect2(820,345,500,285),page,32)
-	if save_failed: _label(tr("VIS_SAVE_ERROR"),Rect2(820,714,500,80),page,27,RED)
-	elif save_recovered: _label(tr("VIS_SAVE_RECOVERED"),Rect2(820,714,500,80),page,25,AMBER)
-	_button(tr("CH_MENU"),Rect2(124,810,315,60),page,func(): _show("challenges"),21)
-	_button(tr("COLLECTION_MENU"),Rect2(449,810,315,60),page,func(): _show("collection"),21)
+	# Keep the designer's scene theme in normal mode. Only substitute the
+	# equivalent imported font for the original bundled preview font.
+	var menu_theme: Theme=page.theme.duplicate() as Theme
+	if menu_theme.default_font.resource_path=="res://assets/fonts/figma/PublicPixel.ttf":
+		menu_theme.default_font=theme.default_font
+	if high_contrast:
+		for state in ["normal","hover","pressed","disabled","focus"]:
+			var style: StyleBox=menu_theme.get_stylebox(state,"Button")
+			if state=="focus":
+				menu_theme.set_stylebox(state,"Button",Access.focus_style(true))
+			elif style is StyleBoxFlat:
+				var copy:=style.duplicate() as StyleBoxFlat
+				copy.border_color=Access.readable(copy.border_color,true)
+				menu_theme.set_stylebox(state,"Button",copy)
+		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
+			menu_theme.set_color(state,"Button",Access.readable(menu_theme.get_color(state,"Button"),true))
+	page.theme=menu_theme
+	header_title=page.get_node("TerminalHeaderTitle") as Label
+	header_cursor=page.get_node("TerminalHeaderCursor") as Label
+	header_emblem_slot=page.get_node("HeaderEmblemSlot") as Control
+	var title_face: Font=header_title.get_theme_font("font")
+	if title_face.resource_path=="res://assets/fonts/figma/DotGothic16-Regular.ttf":
+		title_face=_boot_font(true)
+	header_title.add_theme_font_override("font",title_face)
+	header_cursor.add_theme_font_override("font",title_face)
+	var title_rect: Rect2=header_title.get_rect()
+	var point: int=Access.fit_font(title_face,header_title.text+" "+header_cursor.text,header_title.get_theme_font_size("font_size"),text_scale,title_rect.size,false)
+	header_title.add_theme_font_size_override("font_size",point)
+	header_cursor.add_theme_font_size_override("font_size",point)
+	header_title.size=title_rect.size
+	var prefix: float=title_face.get_string_size(header_title.text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	var full: float=title_face.get_string_size(header_title.text+" "+header_cursor.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	header_cursor.position=header_title.position+Vector2(prefix,0)
+	header_cursor.size=Vector2(maxf(30.0,full-prefix+4.0),title_rect.size.y)
+	if high_contrast:
+		for item in [header_title,header_cursor]:
+			item.add_theme_color_override("font_color",Access.readable(item.get_theme_color("font_color"),true))
+	_update_header_caret(0.0)
+	_menu_label("BootCaption")
+	_menu_label("Tagline")
+	var resume:=_menu_button("ContinueButton",_continue_run)
+	resume.disabled=not (campaign.active and campaign_failed) and not pending_sector and not sector_ready and (board==null or board.finished())
+	_menu_button("NewGameButton",func(): _show("modes"))
+	_menu_button("TutorialButton",func(): _show("tutorial"))
+	_menu_button("SettingsButton",func(): settings_return="menu"; _show("settings"))
+	_menu_button("PowerOff",_power_off)
+	var first_time: bool=sessions==0 and not _has_run()
+	_menu_label("GuideTitle").visible=first_time
+	_menu_label("GuideBody").visible=first_time
+	_menu_label("Statistics",tr("VIS_STATS")+"\n"+tr("VIS_RUNS")+" "+str(sessions)+"\n"+tr("VIS_WINS")+" "+str(wins)+"\n"+tr("VIS_LOSSES")+" "+str(losses)).visible=not first_time
+	_menu_label("SaveError").visible=save_failed
+	_menu_label("SaveRecovered").visible=not save_failed and save_recovered
+	_menu_button("LabButton",func(): _show("challenges"))
+	_menu_button("CollectionButton",func(): _show("collection"))
 func _profiles() -> void:
 	if _has_run(): _label(tr("VIS_REPLACE_RUN"),Rect2(124,212,530,70),page,27,AMBER)
 	var panel:=_panel(Rect2(684,312,610,414))
