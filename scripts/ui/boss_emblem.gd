@@ -1,4 +1,5 @@
 extends Control
+const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 # Original vector assets rendered inside the existing CRT. No gameplay effects.
 const ART := {
 	"WATCHER": preload("res://assets/narrative/figma_bosses/watcher.svg"),
@@ -25,26 +26,31 @@ const TINTS := {"WATCHER":Color("a1d8a0"),"LIAR":Color("e5b86c"),"LOOP":Color("a
 var boss_id: String="WATCHER"
 var reduced_motion: bool=false
 var phase: float=0.0
+var ascii_elapsed: float=0.0
+var ascii_frames: Array[Texture2D]=[]
 static func resolve(kind: String) -> String:
 	if kind in ["LOOP","LOOP_B"]: return "LOOP"
 	if kind=="ADMIN_LINK": return "ADMIN"
 	return kind if ART.has(kind) else ""
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	ascii_frames=NewUIAssets.frames(boss_id)
 	set_process(not reduced_motion)
 	queue_redraw()
 func _process(delta: float) -> void:
 	phase=fposmod(phase+delta*0.16,1.0)
+	ascii_elapsed=fposmod(ascii_elapsed+maxf(delta,0.0),NewUIAssets.FRAME_SECONDS*NewUIAssets.FRAME_COUNT)
 	queue_redraw()
 func _draw() -> void:
 	if not ART.has(boss_id): return
-	var tex: Texture2D=ART[boss_id]
+	var tex: Texture2D=NewUIAssets.frame_at(ascii_frames,0.0 if reduced_motion else ascii_elapsed)
+	if tex==null: tex=ART[boss_id]
 	var native_size: Vector2=tex.get_size()
 	var scale_factor: float=minf(size.x/native_size.x,size.y/native_size.y)
 	var extent: Vector2=native_size*scale_factor
 	var rect:=Rect2((size-extent)*0.5,extent)
-	draw_texture_rect(tex,rect,false)
-	if not reduced_motion:
+	draw_texture_rect(tex,rect,false,Color.WHITE if ascii_frames.is_empty() else Color("729b79"))
+	if not reduced_motion and ascii_frames.is_empty():
 		var tint: Color=TINTS[boss_id]
 		tint.a=0.13
 		var y: float=rect.position.y+rect.size.y*phase

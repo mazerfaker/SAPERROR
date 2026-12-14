@@ -18,6 +18,7 @@ var anomaly_plan: int=Synergy.LEGACY
 var journal_index: int=0
 const ChallengeUI = preload("res://scripts/ui/anomaly_challenge_ui.gd")
 const BossEmblem = preload("res://scripts/ui/boss_emblem.gd")
+const NewUIAssets = preload("res://scripts/ui/new_ui_assets.gd")
 const ActPlate = preload("res://scripts/ui/act_plate.gd")
 const EndingPlate = preload("res://scripts/ui/ending_plate.gd")
 const Challenge = preload("res://scripts/board/anomaly_challenge.gd")
@@ -52,6 +53,9 @@ var act_checkpoint: Dictionary = {}
 var campaign_failed: bool = false
 var ending_gallery: Array[String] = []
 var gallery_preview: String = ""
+var gallery_index: int=1
+var intro_boss_id: String=""
+var intro_target: String=""
 var challenge_kind: String = "LOOP"
 var parasite := Parasite.new()
 var portal_button: Button
@@ -223,7 +227,7 @@ func _terminal_theme() -> Theme:
 	if terminal_font==null:
 		terminal_font=SystemFont.new()
 		terminal_font.font_names=PackedStringArray(["Cascadia Mono","Consolas","DejaVu Sans Mono","Courier New"])
-	t.default_font = terminal_font
+	t.default_font = _boot_font(false)
 	t.default_font_size = roundi(29*text_scale)
 	t.set_color("font_color","Label",Access.readable(GREEN,high_contrast))
 	for state in ["normal","hover","pressed","disabled","focus"]:
@@ -313,6 +317,11 @@ func _show(next: String) -> void:
 		sector_ready=false
 		pending_sector=true
 		next="admin_intro" if sector_number==10 and not campaign.admin_intro_seen else "campaign_boss"
+		var id: String=campaign.boss_pending(sector_number)
+		if next=="campaign_boss" and NewUIAssets.has_animation(id):
+			intro_boss_id=id
+			intro_target="campaign_boss"
+			next="boss_intro"
 		_save_session()
 	protocol.reset_input()
 	if is_instance_valid(seed_input):
@@ -341,12 +350,12 @@ func _show(next: String) -> void:
 	hover_cell = -1
 	_build_screen()
 func _build_screen() -> void:
-	var no_logo: bool=screen in ["game","modes","challenges"] or (screen=="shop" and economy.choice_mode)
+	var no_logo: bool=screen in ["game","modes","challenges","boss_intro"] or (screen=="shop" and economy.choice_mode)
 	header_title=null
 	header_cursor=null
 	header_emblem_slot=null
 	if not no_logo: _build_terminal_header()
-	if screen not in ["menu","settings","audio","accessibility","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
+	if screen not in ["menu","settings","audio","accessibility","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial","boss_intro","gallery","gallery_preview","ending_scene"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
 		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
@@ -370,6 +379,7 @@ func _build_screen() -> void:
 	elif screen == "free_complete": _free_complete()
 	elif screen == "campaign_intro": _campaign_intro()
 	elif screen == "campaign_boss": _campaign_boss()
+	elif screen == "boss_intro": _boss_intro()
 	elif screen == "campaign_boundary": _campaign_boundary()
 	elif screen == "campaign_route": _campaign_route()
 	elif screen == "campaign_archive": _campaign_archive()
@@ -422,9 +432,8 @@ func _build_terminal_header() -> void:
 		width=959.0
 	elif screen in ["ending_scene","gallery_preview"]:
 		var id: String=campaign.ending if screen=="ending_scene" else gallery_preview
-		if id!="SHUTDOWN":
-			title_text="MINE // "+id
-			width=895.0 if id=="CONTAINMENT" else 732.0
+		title_text="MINE // "+id
+		width=895.0 if id=="CONTAINMENT" else 840.0
 	elif screen=="gallery":
 		title_text=tr("CAM_GALLERY")+" %d/3" % ending_gallery.size()
 		width=889.0
@@ -449,18 +458,15 @@ func _build_terminal_header() -> void:
 	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
 	header_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var title_font: Font=theme.default_font
-	if screen=="campaign_intro" and campaign.act_index(sector_number)==0:
-		title_font=_boot_font(true)
-		header_title.add_theme_font_override("font",title_font)
+	var title_font: Font=_boot_font(true)
+	header_title.add_theme_font_override("font",title_font)
 	var font_size: int=Access.fit_font(title_font,title_text+" ▌",72,text_scale,Vector2(width,92),false)
 	header_title.add_theme_font_size_override("font_size",font_size)
 	var prefix_width: float=title_font.get_string_size(title_text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	var title_width: float=title_font.get_string_size(title_text+" ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	header_cursor=_label("▌",Rect2(origin.x+prefix_width,origin.y,maxf(30.0,title_width-prefix_width+4.0),92),page,72)
 	header_cursor.name="TerminalHeaderCursor"
-	if screen=="campaign_intro" and campaign.act_index(sector_number)==0:
-		header_cursor.add_theme_font_override("font",title_font)
+	header_cursor.add_theme_font_override("font",title_font)
 	header_cursor.add_theme_font_size_override("font_size",font_size)
 	header_cursor.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	header_cursor.autowrap_mode=TextServer.AUTOWRAP_OFF
@@ -1346,6 +1352,7 @@ func _refresh() -> void:
 	status.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,status.text,21,text_scale,status.size,true))
 	status.tooltip_text=status.text
 	status.add_theme_color_override("font_color",Access.readable(RED if message_key == "CORE_LOSS" else (AMBER if message_key in ["CORE_HIT","CORE_FAIL","CORE_SEED_BAD"] else GREEN),high_contrast))
+	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
 	for i in range(buttons.size()):
 		var b: Button = buttons[i]
 		var state: int = Board.Cell.CLOSED if board == null else board.cells[i]
@@ -1405,7 +1412,10 @@ func _refresh() -> void:
 				b.add_theme_color_override(key,color)
 			last_visual_styles[i]=signature
 			refresh_style_writes+=1
+		var show_flag: bool=flag_tex!=null and cell_text=="P"
+		if show_flag: cell_text=""
 		if b.text!=cell_text: b.text=cell_text
+		NewUIAssets.flag(b,flag_tex,show_flag)
 		if b.disabled!=cell_disabled: b.disabled=cell_disabled
 		if last_states[i] >= 0 and last_states[i] != state and not reduced:
 			b.self_modulate = Color(1.4,1.4,1.4,1.0)
@@ -1490,7 +1500,7 @@ func live_environment_status() -> String:
 		"tutorial": return "MATCH_ACTIVE"
 		"campaign_recovery": return "ROUND_LOST"
 		"free_complete","ending_scene","ending_choice": return "LEVEL_COMPLETE"
-		"shop","campaign_route","campaign_intro","admin_intro","campaign_boundary","journal": return ""
+		"shop","campaign_route","campaign_intro","admin_intro","campaign_boundary","journal","boss_intro": return ""
 	return "MAIN_MENU"
 func _process(delta: float) -> void:
 	if screen=="game" and pause_origin.is_empty() and is_instance_valid(progress_fill):
@@ -2092,14 +2102,45 @@ func _toggle_portal() -> void:
 	_save_session()
 
 func _challenges() -> void:
-	_label(tr("CH_MENU")+" %d/%d" % [collection.trials.size(),Challenge.KINDS.size()],Rect2(88,52,1064,92),page,72)
+	var title:=_label(tr("CH_MENU")+" %d/%d" % [collection.trials.size(),Challenge.KINDS.size()],Rect2(88,52,1260,92),page,72)
+	_title_face(title,72)
 	_label(tr("CH_MENU_INTRO"),Rect2(124,232,1170,90),page,28,DIM)
 	for i in range(Challenge.KINDS.size()):
 		var id: String = Challenge.KINDS[i]
 		var completed: bool=collection.trials.has(id)
-		var item:=_button(id+("  ✓" if completed else ""),Rect2(124+float(i%2)*570,335+float(floori(float(i)/2.0))*97,540,76),page,_start_challenge.bind(id),30)
+		var item:=_button(id+("  ✓" if completed else ""),Rect2(124+float(i%2)*570,335+float(floori(float(i)/2.0))*97,540,76),page,_launch_boss_intro.bind(id,"challenge"),30)
 		item.name="LabCard_"+id
 	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("menu"))
+func _title_face(item: Label,point: int) -> void:
+	var face: Font=_boot_font(true)
+	item.add_theme_font_override("font",face)
+	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,point,text_scale,item.size,false))
+func _launch_boss_intro(id: String,target: String) -> void:
+	if target=="challenge":
+		if not Challenge.KINDS.has(id): return
+		challenge_kind=id
+	var identity: String=BossEmblem.resolve(id)
+	if identity.is_empty() or not NewUIAssets.has_animation(identity):
+		_show(target)
+		return
+	intro_boss_id=identity
+	intro_target=target
+	_show("boss_intro")
+func _boss_intro() -> void:
+	var title:=_label(intro_boss_id,Rect2(88,44,1250,96),page,72,Color("d36c60") if intro_boss_id=="ADMIN" else GREEN)
+	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_title_face(title,72)
+	var emblem:=BossEmblem.new()
+	emblem.name="BossIntroASCII"
+	emblem.boss_id=intro_boss_id
+	emblem.reduced_motion=reduced or clear_display
+	_place(emblem,Rect2(300,175,826,580),page)
+	var caption: String="Ну що: пограємо?" if TranslationServer.get_locale().begins_with("uk") else "Well: shall we play?"
+	var start:=_button(caption,Rect2(344,790,738,72),page,func(): _show(intro_target),30)
+	start.name="BossIntroContinue"
+	start.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+	start.add_theme_stylebox_override("hover",StyleBoxEmpty.new())
+	start.add_theme_stylebox_override("pressed",StyleBoxEmpty.new())
 func _start_challenge(id: String) -> void:
 	if not Challenge.KINDS.has(id): return
 	challenge_kind=id
@@ -2144,20 +2185,20 @@ func _modes() -> void:
 	_button("CLASSIC",Rect2(124,652,1170,104),page,func(): _show("classic"),30)
 	_figma_nav(tr("VIS_BACK"),Rect2(124,802,250,60),func(): _show("menu"))
 
-# Latest Figma 63:7112. Scope the new font families to this verified frame.
-# Keep the existing theme as an explicit development fallback until the
-# upstream font resources are imported. Release QA requires both resources.
+# New UI export: use the supplied typefaces throughout the terminal.
+# Previously verified repository copies are the development fallback.
 func _boot_font(title: bool) -> Font:
 	var cached: Font=figma_boot_title_font if title else figma_boot_body_font
 	if cached!=null: return cached
+	var source: Font=NewUIAssets.face("DotGothic16-Regular" if title else "PublicPixel")
 	var path: String="res://assets/fonts/figma/DotGothic16-Regular.ttf" if title else "res://assets/fonts/figma/PublicPixel.ttf"
-	if ResourceLoader.exists(path):
-		var source:=load(path) as Font
-		if source!=null:
-			if title: figma_boot_title_font=source
-			else: figma_boot_body_font=source
-			return source
-	return theme.default_font
+	if source==null and ResourceLoader.exists(path): source=load(path) as Font
+	if source!=null:
+		if terminal_font!=null: source.fallbacks=[terminal_font]
+		if title: figma_boot_title_font=source
+		else: figma_boot_body_font=source
+		return source
+	return terminal_font
 func _boot_label(value: String,rect: Rect2,point: int,tint: Color,center: bool) -> Label:
 	var item:=_label(value,rect,page,point,tint)
 	var face: Font=_boot_font(false)
@@ -2195,6 +2236,19 @@ func _campaign_intro() -> void:
 	var act: int=campaign.act_index(sector_number)
 	if act==0:
 		_campaign_boot_intro()
+		return
+	if act==3:
+		var signal_text:=_boot_label(tr("CAM_ACT_RANGE")+" 10  //  "+tr("CAM_ACT_SIGNAL_3"),Rect2(88,230,1258,48),25,Color("d36c60"),true)
+		signal_text.name="AdminSignal"
+		var text:=_boot_label(tr("CAM_ACT_3"),Rect2(124,367,1170,285),30,GREEN,true)
+		text.name="ActDialogue"
+		_animate_transmission(text)
+		_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(),Rect2(124,705,696,52),27,DIM,false)
+		_button(tr("CAM_ENTER"),Rect2(987,803,300,60),page,func():
+			campaign.acknowledge(sector_number)
+			_save_session()
+			_show("shop" if _shop_available() else "game"))
+		_figma_nav(tr("VIS_BACK"),Rect2(124,803,250,60),func(): _show("menu"))
 		return
 	var tint: Color=[Color("a1d8a0"),Color("e5b86c"),Color("a0c2c4"),Color("d36c60")][act]
 	var ranges: Array[String]=["01–03","04–06","07–09","10"]
@@ -2376,7 +2430,7 @@ func _admin_intro() -> void:
 	emblem.boss_id="ADMIN"
 	emblem.reduced_motion=reduced
 	_place(emblem,Rect2(Vector2.ZERO,header_emblem_slot.size),header_emblem_slot)
-	_button(tr("CAM_ENTER"),Rect2(124,810,570,60),page,func(): _show("campaign_boss"))
+	_button(tr("CAM_ENTER"),Rect2(124,810,570,60),page,func(): _launch_boss_intro("ADMIN","campaign_boss"))
 	_button(tr("VIS_BACK"),Rect2(714,810,570,60),page,func(): _show("menu"))
 	if not campaign.admin_intro_seen:
 		campaign.admin_intro_seen=true
@@ -2396,7 +2450,7 @@ func _ending_choice() -> void:
 		choice.disabled=not campaign.can_end(id)
 		_label(tr("CAM_REQUIRE_"+id),Rect2(635,y,650,80),page,25,DIM)
 		y+=96
-	var rewrite := _button(tr("CAM_REWRITE_TRIAL"),Rect2(124,705,1170,65),page,func(): _show("rewrite_trial"),25)
+	var rewrite := _button(tr("CAM_REWRITE_TRIAL"),Rect2(124,705,1170,65),page,func(): _launch_boss_intro("REWRITE","rewrite_trial"),25)
 	rewrite.name="EndingRewriteTrial"
 	rewrite.disabled=campaign.records.size()!=3 or campaign.rewrite_done
 	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
@@ -2437,22 +2491,25 @@ func _ending_scene(id: String) -> void:
 	if id not in Campaign.ENDINGS: return
 	var tint: Color=Color("d36c60") if id=="SHUTDOWN" else (Color("e5b86c") if id=="CONTAINMENT" else Color("a1d8a0"))
 	var replay: bool=screen=="gallery_preview"
-	if id=="SHUTDOWN": _label("MINE // "+id,Rect2(124,215,1170,80),page,48,tint)
-	_label(tr("CAM_FINAL_STATUS")+" // "+tr("CAM_END_STATUS_"+id),Rect2(124,298,1170,48),page,25,tint)
-	var dialogue:=_label(tr("CAM_END_"+id),Rect2(124,365,696,340),page,30)
-	dialogue.name="EndingDialogue"
-	_animate_transmission(dialogue)
+	var status_label:=_label(tr("CAM_FINAL_STATUS")+" // "+tr("CAM_END_STATUS_"+id),Rect2(124,190,1170,54),page,25,tint)
+	status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var plate:=EndingPlate.new()
 	plate.name="EndingIllustration"
 	plate.ending_id=id
-	plate.reduced_motion=reduced
-	_place(plate,Rect2(850,353,470,372),page)
+	plate.reduced_motion=reduced or clear_display
+	_place(plate,Rect2(453,257,520,407),page)
+	var dialogue:=_label(tr("CAM_END_"+id),Rect2(124,683,1170,110),page,27)
+	dialogue.name="EndingDialogue"
+	dialogue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_animate_transmission(dialogue)
 	if not replay:
-		var gallery_button:=_button(tr("CAM_GALLERY"),Rect2(124,810,570,60),page,func(): _show("gallery"))
+		var gallery_button:=_button(tr("CAM_GALLERY"),Rect2(844,825,450,60),page,func():
+			gallery_index=Campaign.ENDINGS.find(id)
+			_show("gallery"))
 		gallery_button.name="EndingGallery"
-	var back_button:=_button(tr("VIS_BACK"),Rect2(124,810,1170,60) if replay else Rect2(714,810,570,60),page,func(): _show("gallery" if replay else "menu"))
+	var back_button:=_figma_nav(tr("VIS_BACK"),Rect2(124,825,250,60),func(): _show("gallery" if replay else "menu"))
 	back_button.name="EndingBack"
-# Figma 63:7068: separate collection navigation, with live unlocked counts.
+# New UI: native ending carousel. The locked story remains inaccessible.
 func _collection_menu() -> void:
 	_label(tr("FIGMA_COLLECTION_INTRO"),Rect2(124,270,1170,65),page,28,DIM)
 	var records:=_button(tr("FIGMA_MEMORY_RECORDS")+"  %d/3" % collection.archives.size(),Rect2(124,350,1170,110),page,func(): _show("archives"),27)
@@ -2461,28 +2518,49 @@ func _collection_menu() -> void:
 	endings.name="CollectionEndings"
 	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("menu"))
 func _gallery() -> void:
-	_label(tr("COLLECTION_DESC"),Rect2(124,280,1170,48),page,24,DIM)
-	for i in range(Campaign.ENDINGS.size()):
-		var id: String=Campaign.ENDINGS[i]
-		var unlocked: bool=ending_gallery.has(id)
-		var y: float=340+i*135
-		var item:=_button(id+" // "+tr("CAM_UNLOCKED" if unlocked else "CAM_LOCKED"),Rect2(124,y,1170,112),page,_show_gallery_ending.bind(id),30)
-		item.name="EndingCard_"+id
-		item.disabled=not unlocked
-		item.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		if unlocked:
-			var thumb:=TextureRect.new()
-			thumb.texture=EndingPlate.ART[id]
-			thumb.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-			thumb.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			thumb.mouse_filter=Control.MOUSE_FILTER_IGNORE
-			_place(thumb,Rect2(1010,6,148,100),item)
-	_button(tr("VIS_BACK"),Rect2(124,810,570,60),page,func(): _show("collection"))
-	_button(tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size(),Rect2(714,810,570,60),page,func(): _show("archives"),24)
-
+	gallery_index=posmod(gallery_index,Campaign.ENDINGS.size())
+	var selected: String=Campaign.ENDINGS[gallery_index]
+	var unlocked: bool=ending_gallery.has(selected)
+	var plate:=EndingPlate.new()
+	plate.name="GalleryArt"
+	plate.ending_id=selected
+	plate.reduced_motion=reduced or clear_display or not unlocked
+	if not unlocked: plate.modulate.a=0.28
+	_place(plate,Rect2(451,248,524,430),page)
+	for id in Campaign.ENDINGS:
+		var card:=_button(id+" // "+tr("CAM_UNLOCKED" if ending_gallery.has(id) else "CAM_LOCKED"),Rect2(254,722,918,68),page,_show_gallery_ending.bind(id),29)
+		card.name="EndingCard_"+id
+		card.disabled=not ending_gallery.has(id)
+		card.visible=id==selected
+		card.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+		card.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
+	_gallery_arrow(-1,Rect2(120,397,106,120))
+	_gallery_arrow(1,Rect2(1200,397,106,120))
+	_figma_nav(tr("VIS_BACK"),Rect2(124,825,250,60),func(): _show("collection"))
+	_button(tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size(),Rect2(760,825,534,60),page,func(): _show("archives"),24)
+func _gallery_arrow(direction: int,rect: Rect2) -> void:
+	var b:=_button("‹" if direction<0 else "›",rect,page,func():
+		gallery_index=posmod(gallery_index+direction,Campaign.ENDINGS.size())
+		_show("gallery"),72)
+	b.name="GalleryPrevious" if direction<0 else "GalleryNext"
+	b.tooltip_text=("Попередня" if direction<0 else "Наступна") if TranslationServer.get_locale().begins_with("uk") else ("Previous" if direction<0 else "Next")
+	b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("hover",StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("pressed",StyleBoxEmpty.new())
+	var tex:=NewUIAssets.texture("gallery_arrow")
+	if tex!=null:
+		b.text=""
+		var icon:=TextureRect.new()
+		icon.texture=tex
+		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.flip_h=direction>0
+		icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		_place(icon,Rect2(Vector2.ZERO,rect.size),b)
 func _show_gallery_ending(id: String) -> void:
 	if not ending_gallery.has(id): return
 	gallery_preview=id
+	gallery_index=Campaign.ENDINGS.find(id)
 	_show("gallery_preview")
 
 func _classic() -> void:
@@ -2605,7 +2683,8 @@ func _pause_overlay() -> void:
 	var panel:=_panel(Rect2(396,237,634,488))
 	panel.mouse_filter=Control.MOUSE_FILTER_STOP
 	var caption:=_label(tr("REF_PAUSE"),Rect2(32,26,570,70),panel,40,AMBER)
-	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_title_face(caption,40)
 	var resume:=_button(tr("REF_PAUSE_CONTINUE"),Rect2(42,122,550,82),panel,_resume_pause,32)
 	resume.name="PauseContinue"
 	var settings:=_button(tr("VIS_SETTINGS"),Rect2(42,222,550,82),panel,func(): _show("settings"),32)
@@ -2666,6 +2745,9 @@ func back_shortcut() -> bool:
 		elif screen=="resolution": _show("settings")
 		elif screen=="text_scale": _show("accessibility")
 		else: _pause_overlay()
+		return true
+	if screen=="boss_intro":
+		_show("challenges" if intro_target=="challenge" else ("ending_choice" if intro_target=="rewrite_trial" else "menu"))
 		return true
 	if screen in PAUSABLE: return _open_pause()
 	if screen=="menu": return false

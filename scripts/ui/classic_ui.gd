@@ -1,4 +1,5 @@
 extends Control
+const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
 var large_symbols: bool=false
@@ -114,6 +115,8 @@ func _build_play() -> void:
 	retry.name="ClassicRestart"
 	timer_readout=label("",Vector2(905,-113),Vector2(325,82),56)
 	timer_readout.name="ClassicMatchTimer"
+	var digital:=NewUIAssets.face("DigitalNumbers-Regular")
+	if digital!=null: timer_readout.add_theme_font_override("font",digital)
 	timer_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	timer_readout.visible=model.timer_enabled
 	_build_grid(model.width(),620.0,Vector2(360,70))
@@ -211,6 +214,7 @@ func refresh() -> void:
 	var b: Board=model.board if playing else null
 	if is_instance_valid(timer_button): timer_button.text=tr("CLASSIC_ON" if selected_timer else "CLASSIC_OFF")
 	_update_readout()
+	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
 		var state: int=Board.Cell.CLOSED if b==null else b.cells[i]
@@ -219,6 +223,7 @@ func refresh() -> void:
 		elif state==Board.Cell.FLAG: tile.text="P"
 		elif state==Board.Cell.NEUTRALIZED: tile.text="×"
 		elif b!=null and b.finished() and not b.won() and b._mask[i]==1: tile.text="×"
+		NewUIAssets.flag(tile,flag_tex,flag_tex!=null and tile.text=="P")
 		tile.disabled=not playing or (b!=null and b.finished())
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		var ink: Color=Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")

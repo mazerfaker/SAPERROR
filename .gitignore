@@ -3,3 +3,6 @@
 !/build/README.md
 *.translation
 *.tmp
+
+/assets/ui/new_ui/generated/
+/assets/ui/new_ui/generated_tmp/

@@ -70,6 +70,15 @@ jobs:
           $exe = Get-ChildItem "$dir/editor" -Recurse -Filter '*console.exe' | Select-Object -First 1
           if (-not $exe) { throw 'Console Godot executable missing' }
           "GODOT_EXE=$($exe.FullName)" | Add-Content $env:GITHUB_ENV
+      - name: Import supplied New UI archives
+        shell: pwsh
+        run: |
+          if (Get-ChildItem assets/ui/new_ui -Filter *.zip -ErrorAction SilentlyContinue) {
+            python -m pip install --disable-pip-version-check Pillow==11.3.0
+            if ($LASTEXITCODE -ne 0) { throw 'Pillow install failed' }
+          }
+          python tools/import_new_ui.py
+          if ($LASTEXITCODE -ne 0) { throw 'New UI asset import failed' }
       - name: Import and focused regressions
         shell: pwsh
         run: |
@@ -79,6 +88,7 @@ jobs:
             if (Select-String -Path "build/logs/$log" -Pattern 'SCRIPT ERROR|Parse Error|ERROR:' -Quiet) { throw "Godot reported errors: $log" }
           }
           Invoke-Godot 'import.txt' @('--headless','--path','.','--editor','--import')
+          Invoke-Godot 'new-ui-assets.txt' @('--headless','--path','.','--script','res://tests/new_ui_assets_test.gd')
           Invoke-Godot 'ui-refinement-tests.txt' @('--headless','--path','.','--script','res://tests/ui_refinement_test.gd')
           if (-not (Select-String -Path build/logs/ui-refinement-tests.txt -Pattern 'UI_REFINEMENT_QA.*failures=0' -Quiet)) { throw 'UI regression failed' }
           Invoke-Godot 'final-polish.txt' @('--headless','--path','.','--script','res://tests/final_polish_test.gd')

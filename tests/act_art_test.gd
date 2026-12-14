@@ -38,10 +38,16 @@ func run() -> void:
 				check(is_instance_valid(records) and records.get_rect()==Rect2(124,705,696,52),"BOOT live archive count slot")
 				check(is_instance_valid(start) and start.get_rect()==Rect2(987,810,300,90),"BOOT start slot")
 				check(is_instance_valid(back) and back.get_rect()==Rect2(124,825,250,60),"BOOT back slot")
-				check(ui.header_title.get_theme_font("font").resource_path=="res://assets/fonts/figma/DotGothic16-Regular.ttf","actual DotGothic16 title source")
-				check(dialogue.get_theme_font("font").resource_path=="res://assets/fonts/figma/PublicPixel.ttf","actual Public Pixel body source")
+				check(ui.header_title.get_theme_font("font").resource_path.ends_with("/DotGothic16-Regular.ttf"),"actual DotGothic16 title source")
+				check(dialogue.get_theme_font("font").resource_path.ends_with("/PublicPixel.ttf"),"actual Public Pixel body source")
 				if is_instance_valid(start) and is_instance_valid(back):
 					check(start.get_theme_font("font")==dialogue.get_theme_font("font") and back.get_theme_font("font")==dialogue.get_theme_font("font"),"same Public Pixel button font")
+				await process_frame
+				continue
+			if act==3:
+				check(not is_instance_valid(plate) and is_instance_valid(dialogue),"revised ADMIN has centered narrative")
+				if is_instance_valid(dialogue): check(dialogue.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER and dialogue.text==TranslationServer.translate("CAM_ACT_3"),"ADMIN live localized story")
+				check(ui.campaign.snapshot()==before,"ADMIN view does not change story")
 				await process_frame
 				continue
 			check(is_instance_valid(plate) and is_instance_valid(dialogue),"intro nodes "+locale+" "+str(act))

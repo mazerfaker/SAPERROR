@@ -1,0 +1,51 @@
+extends SceneTree
+const Assets=preload("res://scripts/ui/new_ui_assets.gd")
+const UI=preload("res://scripts/ui/terminal_ui.gd")
+const Campaign=preload("res://scripts/run/campaign.gd")
+const IDS := ["ADMIN","DOUBLE","INSTABILITY","LIAR","LOOP","MAGNET","MIMIC","NULL","REWRITE","WATCHER","ENDING_CONTAINMENT","ENDING_REWRITE"]
+var checks: int=0
+var failures: int=0
+func check(ok: bool,msg: String) -> void:
+	checks+=1
+	if not ok:
+		failures+=1
+		printerr("NEW_UI_FAIL: ",msg)
+func _initialize() -> void:
+	call_deferred("run")
+func run() -> void:
+	var ui:=UI.new()
+	ui.size=Vector2(1426,962)
+	root.add_child(ui)
+	check(ui.theme.default_font.resource_path.ends_with("/PublicPixel.ttf"),"pixel body font")
+	check(ui.header_title.get_theme_font("font").resource_path.ends_with("/DotGothic16-Regular.ttf"),"title font")
+	ui.ending_gallery.assign(["CONTAINMENT"])
+	ui._show("gallery")
+	var old_index: int=ui.gallery_index
+	var next:=ui.page.find_child("GalleryNext",true,false) as Button
+	check(is_instance_valid(next),"native gallery arrow")
+	if is_instance_valid(next): next.pressed.emit()
+	check(ui.gallery_index==posmod(old_index+1,Campaign.ENDINGS.size()),"carousel advances")
+	var locked:=ui.page.find_child("EndingCard_REWRITE",true,false) as Button
+	check(is_instance_valid(locked) and locked.disabled,"locked ending not playable")
+	if Assets.has_animation("WATCHER"):
+		for id in IDS:
+			var frames: Array[Texture2D]=Assets.frames(id)
+			check(frames.size()==6,"six original frames "+id)
+			if frames.size()==6:
+				check(Assets.frame_at(frames,0.15)==frames[1] and Assets.frame_at(frames,0.85)==frames[0],"timing and loop "+id)
+				for frame in frames: check(frame.get_size()==frames[0].get_size(),"stable frame geometry "+id)
+		ui._launch_boss_intro("WATCHER","challenge")
+		check(ui.screen=="boss_intro","separate boss intro")
+		var button:=ui.page.find_child("BossIntroContinue",true,false) as Button
+		check(is_instance_valid(button),"interactive intro")
+		if is_instance_valid(button): button.pressed.emit()
+		check(ui.screen=="challenge" and is_instance_valid(ui.active_trial),"intro enters existing playable trial")
+		check(Assets.face("PublicPixel")!=null and Assets.face("DigitalNumbers-Regular")!=null,"supplied font resources")
+	else:
+		print("NEW_UI_QA source archive pending; existing fonts and native controls verified")
+	if Assets.texture("heart_full")!=null:
+		for id in ["heart_full","heart_empty","flag","gallery_arrow","small_arrow","progress_reference"]: check(Assets.texture(id)!=null,"supplied SVG "+id)
+	ui.queue_free()
+	await process_frame
+	print("NEW_UI_QA checks=",checks," failures=",failures)
+	quit(0 if failures==0 else 1)

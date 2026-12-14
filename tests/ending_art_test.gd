@@ -31,7 +31,7 @@ func run() -> void:
 			check(plate.ending_id==id and EndingPlate.ART[id].get_size()==Vector2(480,380),"imported art")
 			check(not plate.is_processing() and plate.mouse_filter==Control.MOUSE_FILTER_IGNORE,"static decoration")
 			check(dialogue.text==TranslationServer.translate("CAM_END_"+id) and not dialogue.text.begins_with("CAM_END_"),"localized story")
-			check(dialogue.position.x+dialogue.size.x<=plate.position.x and plate.position.y+plate.size.y<810,"art separated from controls")
+			check(plate.position.y+plate.size.y<=dialogue.position.y and dialogue.position.y+dialogue.size.y<825,"centered art separated from story and controls")
 			check(ui.campaign.snapshot()==before and ui.ending_gallery==gallery,"view cannot change progression")
 			var back_button:=ui.page.find_child("EndingBack",true,false) as Button
 			check(is_instance_valid(back_button),"back control")
@@ -45,7 +45,7 @@ func run() -> void:
 		root.add_child(animated)
 		check(animated.is_processing() and animated.progress==0.0,"transition starts")
 		animated._process(1.0)
-		check(animated.progress==1.0 and not animated.is_processing(),"transition terminates")
+		check(animated.progress==1.0 and animated.is_processing()==(not animated.ascii_frames.is_empty()),"legacy transition stops, supplied ASCII loops")
 		animated.queue_free()
 	ui.queue_free()
 	print("ENDING_ART_QA checks=",checks," failures=",failures)
