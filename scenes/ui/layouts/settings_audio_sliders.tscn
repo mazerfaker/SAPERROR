@@ -1,0 +1,137 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="settings_audio_sliders" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="readout_1" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 378
+offset_right = 1164
+offset_bottom = 420
+mouse_filter = 2
+text = "readout"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 378, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout_2" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 465
+offset_right = 1164
+offset_bottom = 507
+mouse_filter = 2
+text = "readout"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 465, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout_3" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 552
+offset_right = 1164
+offset_bottom = 594
+mouse_filter = 2
+text = "readout"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 552, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout_4" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 639
+offset_right = 1164
+offset_bottom = 681
+mouse_filter = 2
+text = "readout"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 639, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_1" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 423
+offset_right = 1164
+offset_bottom = 457
+mouse_filter = 2
+max_value = 1.0
+value = 0.6
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 423, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_2" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 510
+offset_right = 1164
+offset_bottom = 544
+mouse_filter = 2
+max_value = 1.0
+value = 0.6
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 510, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_3" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 597
+offset_right = 1164
+offset_bottom = 631
+mouse_filter = 2
+max_value = 1.0
+value = 0.6
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 597, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_4" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 684
+offset_right = 1164
+offset_bottom = 718
+mouse_filter = 2
+max_value = 1.0
+value = 0.6
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 684, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

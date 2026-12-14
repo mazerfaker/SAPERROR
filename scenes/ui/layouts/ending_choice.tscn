@@ -1,0 +1,156 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="ending_choice" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="cam_final_desc" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 282
+offset_right = 1294
+offset_bottom = 382
+mouse_filter = 2
+text = "The station is in your hands. Shut it down, isolate ADMIN, or rewrite the instruction that repeats the experiment. Recovered records determine which choices are available."
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "cam_final_desc"
+metadata/base_rect = Rect2(124, 282, 1170, 100)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="choice_1" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 400
+offset_right = 614
+offset_bottom = 475
+mouse_filter = 2
+text = "choice"
+theme_override_font_sizes/font_size = 29
+text_overrun_behavior = 3
+metadata/layout_slot = "choice"
+metadata/base_rect = Rect2(124, 400, 490, 75)
+metadata/base_font = 29
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="choice_2" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 496
+offset_right = 614
+offset_bottom = 571
+mouse_filter = 2
+text = "choice"
+theme_override_font_sizes/font_size = 29
+text_overrun_behavior = 3
+metadata/layout_slot = "choice"
+metadata/base_rect = Rect2(124, 496, 490, 75)
+metadata/base_font = 29
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="choice_3" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 592
+offset_right = 614
+offset_bottom = 667
+mouse_filter = 2
+text = "choice"
+theme_override_font_sizes/font_size = 29
+text_overrun_behavior = 3
+metadata/layout_slot = "choice"
+metadata/base_rect = Rect2(124, 592, 490, 75)
+metadata/base_font = 29
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="cam_require__1" type="Label" parent="."]
+layout_mode = 0
+offset_left = 635
+offset_top = 400
+offset_right = 1285
+offset_bottom = 480
+mouse_filter = 2
+text = "CAM REQUIRE "
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "cam_require_"
+metadata/base_rect = Rect2(635, 400, 650, 80)
+metadata/base_font = 25
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="cam_require__2" type="Label" parent="."]
+layout_mode = 0
+offset_left = 635
+offset_top = 496
+offset_right = 1285
+offset_bottom = 576
+mouse_filter = 2
+text = "CAM REQUIRE "
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "cam_require_"
+metadata/base_rect = Rect2(635, 496, 650, 80)
+metadata/base_font = 25
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="cam_require__3" type="Label" parent="."]
+layout_mode = 0
+offset_left = 635
+offset_top = 592
+offset_right = 1285
+offset_bottom = 672
+mouse_filter = 2
+text = "CAM REQUIRE "
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "cam_require_"
+metadata/base_rect = Rect2(635, 592, 650, 80)
+metadata/base_font = 25
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="rewrite" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 705
+offset_right = 1294
+offset_bottom = 770
+mouse_filter = 2
+text = "OPEN OPTIONAL REWRITE TRIAL"
+theme_override_font_sizes/font_size = 25
+text_overrun_behavior = 3
+metadata/layout_slot = "rewrite"
+metadata/base_rect = Rect2(124, 705, 1170, 65)
+metadata/base_font = 25
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 810
+offset_right = 474
+offset_bottom = 870
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_back"
+metadata/base_rect = Rect2(124, 810, 350, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

@@ -1,0 +1,46 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="shared_chrome" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="version" type="Label" parent="."]
+layout_mode = 0
+offset_left = 850
+offset_top = 82
+offset_right = 1336
+offset_bottom = 130
+mouse_filter = 2
+text = "version"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "version"
+metadata/base_rect = Rect2(850, 82, 486, 48)
+metadata/base_font = 24
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="line" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 80
+offset_top = 153
+offset_right = 1346
+offset_bottom = 155
+mouse_filter = 2
+color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+metadata/layout_slot = "line"
+metadata/base_rect = Rect2(80, 153, 1266, 2)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

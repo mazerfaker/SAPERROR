@@ -1,0 +1,95 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="act_boot" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="signal_text" type="Label" parent="."]
+layout_mode = 0
+offset_left = 88
+offset_top = 230
+offset_right = 1346
+offset_bottom = 278
+mouse_filter = 2
+text = "SECTORS"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.6313725, 0.8470588, 0.627451, 1)
+autowrap_mode = 3
+metadata/layout_slot = "signal_text"
+metadata/base_rect = Rect2(88, 230, 1258, 48)
+metadata/base_font = 25
+metadata/base_ink = Color(0.6313725, 0.8470588, 0.627451, 1)
+
+[node name="dialogue" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 381
+offset_right = 1294
+offset_bottom = 681
+mouse_filter = 2
+text = "ADMIN: Operator, can you hear me? Restore the damaged archive. Open safe cells and leave mines marked. I'll guide you.\n\nECHO: ...you're here again?"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "dialogue"
+metadata/base_rect = Rect2(124, 381, 1170, 300)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="records" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 705
+offset_right = 820
+offset_bottom = 757
+mouse_filter = 2
+text = "Memory records"
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "records"
+metadata/base_rect = Rect2(124, 705, 696, 52)
+metadata/base_font = 27
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="start" type="Button" parent="."]
+layout_mode = 0
+offset_left = 987
+offset_top = 810
+offset_right = 1287
+offset_bottom = 900
+mouse_filter = 2
+text = "START WORK"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "start"
+metadata/base_rect = Rect2(987, 810, 300, 90)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 825
+offset_right = 374
+offset_bottom = 885
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "back"
+metadata/base_rect = Rect2(124, 825, 250, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

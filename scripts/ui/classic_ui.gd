@@ -1,4 +1,5 @@
 extends Control
+const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
 const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
@@ -38,8 +39,14 @@ func _ready() -> void:
 			fresh=(int(rng.randi() & 0x7fffffff) << 32) | int(rng.randi())
 		selected_seed=str(fresh)
 	rebuild()
-func label(value: String, pos: Vector2, extent: Vector2, font: int=26) -> Label:
+func label(value: String, pos: Vector2, extent: Vector2, font: int=26, slot: String="") -> Label:
+	var original:=Rect2(pos,extent)
+	var authored: Rect2=SceneLayout.rect(slot,original)
+	pos=authored.position
+	extent=authored.size
+	font=SceneLayout.font_size(slot,original,font)
 	var l := Label.new()
+	SceneLayout.decorate(l,slot,original)
 	l.text=value
 	l.position=pos
 	l.size=extent
@@ -48,12 +55,17 @@ func label(value: String, pos: Vector2, extent: Vector2, font: int=26) -> Label:
 	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	body.add_child(l)
 	return l
-func button(value: String,pos: Vector2,extent: Vector2,cb: Callable) -> Button:
+func button(value: String,pos: Vector2,extent: Vector2,cb: Callable, slot: String="") -> Button:
+	var original:=Rect2(pos,extent)
+	var authored: Rect2=SceneLayout.rect(slot,original)
+	pos=authored.position
+	extent=authored.size
 	var b := Button.new()
+	SceneLayout.decorate(b,slot,original)
 	b.text=value
 	b.position=pos
 	b.size=extent
-	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,26,text_scale,extent-Vector2(12,8),false))
+	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,SceneLayout.font_size(slot,original,26),text_scale,extent-Vector2(12,8),false))
 	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.tooltip_text=value
 	b.pressed.connect(func(): ui_clicked.emit(); cb.call())
@@ -81,18 +93,20 @@ func rebuild() -> void:
 func _build_setup() -> void:
 	for i in range(3):
 		var n: int=Classic.Profiles.SIZES[i]
-		var b:=button("%d × %d" % [n,n],Vector2(i*170,61),Vector2(158,54),_size.bind(i))
+		var b:=button("%d × %d" % [n,n], Vector2(i*170,61), Vector2(158,54), _size.bind(i), "classic_setup/b")
 		b.name="ClassicSize_"+str(i)
 		b.disabled=selected_profile==i
-	_build_grid(Classic.Profiles.SIZES[selected_profile],468.0,Vector2(17,141))
-	readout=label("",Vector2(550,196),Vector2(680,272),28)
-	var seed_caption:=label(tr("CORE_SEED")+":",Vector2(550,68),Vector2(125,42),36)
+	var field: Rect2=SceneLayout.rect("classic_setup/ClassicField",Rect2(17,141,468,468))
+	_build_grid(Classic.Profiles.SIZES[selected_profile],minf(field.size.x,field.size.y),field.position)
+	readout=label("", Vector2(550,196), Vector2(680,272), 28, "classic_setup/readout")
+	var seed_caption:=label(tr("CORE_SEED")+":", Vector2(550,68), Vector2(125,42), 36, "classic_setup/seed_caption")
 	seed_caption.name="ClassicSeedCaption"
 	seed_caption.hide()
 	seed_edit=LineEdit.new()
 	seed_edit.name="ClassicSeed"
-	seed_edit.position=Vector2(675,61)
-	seed_edit.size=Vector2(170,60)
+	var seed_rect: Rect2=SceneLayout.rect("classic_setup/ClassicSeed",Rect2(675,61,170,60))
+	seed_edit.position=seed_rect.position
+	seed_edit.size=seed_rect.size
 	seed_edit.text=selected_seed
 	seed_edit.text_changed.connect(func(value: String):
 		selected_seed=value
@@ -101,25 +115,26 @@ func _build_setup() -> void:
 	seed_edit.focus_mode=Control.FOCUS_NONE
 	seed_edit.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	seed_edit.hide()
-	label(tr("CLASSIC_TIMER")+":",Vector2(922,70),Vector2(164,42),36)
-	timer_button=button("",Vector2(1086,61),Vector2(180,60),_toggle_timer)
+	label(tr("CLASSIC_TIMER")+":", Vector2(922,70), Vector2(164,42), 36, "classic_setup/classic_timer")
+	timer_button=button("", Vector2(1086,61), Vector2(180,60), _toggle_timer, "classic_setup/timer_button")
 	timer_button.name="ClassicTimerToggle"
-	start_button=button(tr("REF_CLASSIC_START"),Vector2(936,544),Vector2(330,65),_start)
+	start_button=button(tr("REF_CLASSIC_START"), Vector2(936,544), Vector2(330,65), _start, "classic_setup/start_button")
 	start_button.name="ClassicStart"
 	start_button.disabled=not selected_seed.is_valid_int()
-	button(tr("VIS_BACK"),Vector2(546,544),Vector2(330,65),func(): back.emit())
+	button(tr("VIS_BACK"), Vector2(546,544), Vector2(330,65), func(): back.emit(), "classic_setup/vis_back")
 func _build_play() -> void:
-	readout=label("",Vector2(0,70),Vector2(300,335),29)
+	readout=label("", Vector2(0,70), Vector2(300,335), 29, "classic_play/readout")
 	readout.name="ClassicMatchStats"
-	var retry:=button(tr("REF_CLASSIC_RESTART"),Vector2(0,625),Vector2(300,65),_retry)
+	var retry:=button(tr("REF_CLASSIC_RESTART"), Vector2(0,625), Vector2(300,65), _retry, "classic_play/retry")
 	retry.name="ClassicRestart"
-	timer_readout=label("",Vector2(905,-113),Vector2(325,82),56)
+	timer_readout=label("", Vector2(905,-113), Vector2(325,82), 56, "classic_play/timer_readout")
 	timer_readout.name="ClassicMatchTimer"
 	var digital:=NewUIAssets.face("DigitalNumbers-Regular")
 	if digital!=null: timer_readout.add_theme_font_override("font",digital)
 	timer_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	timer_readout.visible=model.timer_enabled
-	_build_grid(model.width(),620.0,Vector2(360,70))
+	var field: Rect2=SceneLayout.rect("classic_play/ClassicField",Rect2(360,70,620,620))
+	_build_grid(model.width(),minf(field.size.x,field.size.y),field.position)
 func _build_grid(width: int,limit: float,pos: Vector2) -> void:
 	var grid:=GridContainer.new()
 	grid.name="ClassicField"

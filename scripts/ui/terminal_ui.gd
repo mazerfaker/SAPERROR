@@ -1,4 +1,5 @@
 extends Control
+const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
 const Board = preload("res://scripts/board/state.gd")
 const MainMenuScene = preload("res://scenes/ui/main_menu.tscn")
 const Generator = preload("res://scripts/board/generator.gd")
@@ -247,16 +248,20 @@ func _terminal_theme() -> Theme:
 	t.set_color("font_color","LineEdit",GREEN)
 	t.set_color("caret_color","LineEdit",GREEN)
 	return t
-func _place(n: Control, rect: Rect2, parent: Control) -> void:
+func _place(n: Control, rect: Rect2, parent: Control, slot: String="") -> void:
+	if not slot.is_empty():
+		SceneLayout.decorate(n,slot,rect)
+		rect=SceneLayout.rect(slot,rect)
 	n.position = rect.position
 	n.size = rect.size
 	parent.add_child(n)
 # Native controls for the approved Figma secondary actions and slider geometry.
-func _figma_nav(value: String, rect: Rect2, action: Callable) -> Button:
-	var b:=_button(value,rect,page,action,27)
+func _figma_nav(value: String, rect: Rect2, action: Callable, slot: String="") -> Button:
+	var b:=_button(value,rect,page,action,27,slot)
 	b.add_theme_stylebox_override("normal",_style(Color("26563f"),Color("26563f"),0))
 	b.add_theme_stylebox_override("hover",_style(Color("244a30"),GREEN,2))
 	b.add_theme_stylebox_override("pressed",_style(Color("396a43"),GREEN,2))
+	SceneLayout.decorate(b,slot,rect)
 	return b
 func _figma_slider(slider: HSlider, show_handle: bool) -> void:
 	var track:=_style(Color("284436"),Color("284436"),0)
@@ -276,19 +281,28 @@ func _figma_slider(slider: HSlider, show_handle: bool) -> void:
 	handle.height=30 if show_handle else 8
 	for state in ["grabber","grabber_highlight","grabber_disabled"]:
 		slider.add_theme_icon_override(state,handle)
-func _label(value: String, rect: Rect2, parent: Control, font_size: int = 28, color: Color = GREEN) -> Label:
+func _label(value: String, rect: Rect2, parent: Control, font_size: int = 28, color: Color = GREEN, slot: String="") -> Label:
 	var l := Label.new()
+	var original: Rect2=rect
+	font_size=SceneLayout.font_size(slot,original,font_size)
+	color=SceneLayout.ink(slot,original,color)
+	rect=SceneLayout.rect(slot,original)
+	SceneLayout.decorate(l,slot,original)
 	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	l.text = value
-	l.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,font_size,text_scale,rect.size,true))
+	l.add_theme_font_size_override("font_size",Access.fit_font(l.get_theme_font("font") if l.has_theme_font_override("font") else theme.default_font,value,font_size,text_scale,rect.size,true))
 	l.add_theme_color_override("font_color",Access.readable(color,high_contrast))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_place(l,rect,parent)
 	return l
-func _button(value: String, rect: Rect2, parent: Control, action: Callable, font_size: int = 27) -> Button:
+func _button(value: String, rect: Rect2, parent: Control, action: Callable, font_size: int = 27, slot: String="") -> Button:
 	var b := Button.new()
+	var original: Rect2=rect
+	font_size=SceneLayout.font_size(slot,original,font_size)
+	rect=SceneLayout.rect(slot,original)
+	SceneLayout.decorate(b,slot,original)
 	b.text = value
-	b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,font_size,text_scale,rect.size-Vector2(16,8),false))
+	b.add_theme_font_size_override("font_size",Access.fit_font(b.get_theme_font("font") if b.has_theme_font_override("font") else theme.default_font,value,font_size,text_scale,rect.size-Vector2(16,8),false))
 	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.tooltip_text=value
 	b.pressed.connect(func():
@@ -297,11 +311,11 @@ func _button(value: String, rect: Rect2, parent: Control, action: Callable, font
 		action.call())
 	_place(b,rect,parent)
 	return b
-func _panel(rect: Rect2) -> Panel:
+func _panel(rect: Rect2, slot: String="") -> Panel:
 	var p := Panel.new()
 	p.add_theme_stylebox_override("panel",_style(Color("081a10"),DIM))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(p,rect,page)
+	_place(p,rect,page,slot)
 	return p
 func _show(next: String) -> void:
 	if not pause_origin.is_empty():
@@ -357,12 +371,12 @@ func _build_screen() -> void:
 	header_emblem_slot=null
 	if not no_logo and screen!="menu": _build_terminal_header()
 	if screen not in ["menu","settings","audio","accessibility","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial","boss_intro","gallery","gallery_preview","ending_scene"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
-		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")),Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48),page,24,DIM)
+		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")), Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48), page, 24, DIM, "shared_chrome/version")
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
 	line.color = DIM
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if screen not in ["modes","game","menu"]: _place(line,Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2),page)
+	if screen not in ["modes","game","menu"]: _place(line, Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2), page, "shared_chrome/line")
 	else: line.free()
 	if screen == "warning": _content_warning()
 	elif screen == "game": _game()
@@ -458,17 +472,17 @@ func _build_terminal_header() -> void:
 		width=820.0
 	elif screen=="menu": width=1059.0
 	var origin:=Vector2(80,44) if screen in ["collection","tutorial"] else Vector2(88,52)
-	header_title=_label(title_text,Rect2(origin,Vector2(width,92)),page,72)
+	header_title=_label(title_text, Rect2(origin,Vector2(width,92)), page, 72, GREEN, "shared_header/header_title")
 	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
 	header_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var title_font: Font=_boot_font(true)
 	header_title.add_theme_font_override("font",title_font)
-	var font_size: int=Access.fit_font(title_font,title_text+" ▌",72,text_scale,Vector2(width,92),false)
+	var font_size: int=Access.fit_font(title_font,title_text+" ▌",SceneLayout.font_size("shared_header/header_title",Rect2(origin,Vector2(width,92)),72),text_scale,header_title.size,false)
 	header_title.add_theme_font_size_override("font_size",font_size)
 	var prefix_width: float=title_font.get_string_size(title_text+" ",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	var title_width: float=title_font.get_string_size(title_text+" ▌",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-	header_cursor=_label("▌",Rect2(origin.x+prefix_width,origin.y,maxf(30.0,title_width-prefix_width+4.0),92),page,72)
+	header_cursor=_label("▌",Rect2(header_title.position.x+prefix_width,header_title.position.y,maxf(30.0,title_width-prefix_width+4.0),header_title.size.y),page,72)
 	header_cursor.name="TerminalHeaderCursor"
 	header_cursor.add_theme_font_override("font",title_font)
 	header_cursor.add_theme_font_size_override("font_size",font_size)
@@ -488,7 +502,7 @@ func _build_terminal_header() -> void:
 	var slot_rect:=Rect2(slot_x,44,110,88)
 	if screen=="campaign_boss" and campaign.reworked:
 		slot_rect=BossEmblem.CAMPAIGN_SLOTS.get(campaign.boss_pending(sector_number),slot_rect)
-	_place(header_emblem_slot,slot_rect,page)
+	_place(header_emblem_slot,slot_rect,page,"shared_header/HeaderEmblemSlot")
 	_update_header_caret(0.0)
 func _update_header_caret(delta: float) -> void:
 	header_caret_elapsed=fposmod(header_caret_elapsed+delta,HEADER_CARET_INTERVAL*2.0)
@@ -589,19 +603,19 @@ func _menu() -> void:
 	_menu_button("LabButton",func(): _show("challenges"))
 	_menu_button("CollectionButton",func(): _show("collection"))
 func _profiles() -> void:
-	if _has_run(): _label(tr("VIS_REPLACE_RUN"),Rect2(124,212,530,70),page,27,AMBER)
-	var panel:=_panel(Rect2(684,312,610,414))
-	profile_detail=_label("",Rect2(24,16,562,294),panel,30)
+	if _has_run(): _label(tr("VIS_REPLACE_RUN"), Rect2(124,212,530,70), page, 27, AMBER, "profiles/vis_replace_run")
+	var panel:=_panel(Rect2(684,312,610,414), "profiles/panel")
+	profile_detail=_label("", Rect2(24,16,562,294), panel, 30, GREEN, "profiles/profile_detail")
 	profile_detail.name="ProfileDetails"
 	profile_hearts=Hearts.new()
-	_place(profile_hearts,Rect2(24,325,562,65),panel)
+	_place(profile_hearts, Rect2(24,325,562,65), panel, "profiles/profile_hearts")
 	for i in range(4):
-		var choice:=_button(tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper()),Rect2(124,319+i*104,530,88),page,_request_profile.bind(i,campaign_selected,finite_selected),30)
+		var choice:=_button(tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper()), Rect2(124,319+i*104,530,88), page, _request_profile.bind(i,campaign_selected,finite_selected), 30, "profiles/choice")
 		choice.name="ProfileChoice_"+str(i)
 		choice.mouse_entered.connect(_profile_details.bind(i))
 		choice.focus_entered.connect(_profile_details.bind(i))
 	_profile_details(0)
-	_figma_nav(tr("VIS_BACK"),Rect2(124,802,250,60),func(): _show("modes"))
+	_figma_nav(tr("VIS_BACK"), Rect2(124,802,250,60), func(): _show("modes"), "profiles/vis_back")
 func _profile_details(i: int) -> void:
 	if not is_instance_valid(profile_detail) or not is_instance_valid(profile_hearts): return
 	var caption: String=tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper())
@@ -701,8 +715,9 @@ func _advance_sector() -> void:
 	_show("campaign_intro" if campaign.needs_intro(sector_number) else "game")
 func _tutorial() -> void:
 	tutorial = Tutorial.new()
-	tutorial.size = Vector2(1266,710)
-	tutorial.position = Vector2(80,180)
+	var view_rect: Rect2=SceneLayout.rect("tutorial_host/ViewHost",Rect2(80,180,1266,710))
+	tutorial.position=view_rect.position
+	tutorial.size=view_rect.size
 	tutorial.theme = theme
 	tutorial.high_contrast=high_contrast
 	tutorial.large_symbols=large_symbols
@@ -866,7 +881,7 @@ func begin_boot() -> void:
 	boot_overlay.size=size
 	add_child(boot_overlay)
 	var extent:=Vector2(1206,822)
-	boot_log=_label("",Rect2(Vector2(110,65),extent),boot_overlay,25)
+	boot_log=_label("", Rect2(Vector2(110,65),extent), boot_overlay, 25, GREEN, "bios/boot_log")
 	boot_log.name="BIOSConsole"
 	boot_log.autowrap_mode=TextServer.AUTOWRAP_OFF
 	# Fit the complete 24-line transcript before typing so layout never jumps.
@@ -905,11 +920,11 @@ func _show_outcome(won: bool) -> void:
 	outcome_banner=result
 	_place(result,Rect2(Vector2.ZERO,page.size),page)
 	var tint: Color=GREEN if won else Color("f18b7d")
-	_result_heading(tr("FIGMA_ROUND_WON" if won else "FIGMA_ROUND_LOST"),Rect2(124,88,1170,54),result,tint)
+	_result_heading(tr("FIGMA_ROUND_WON" if won else "FIGMA_ROUND_LOST"), Rect2(124,88,1170,54), result, tint, "round_result/figma_round_won")
 	var line:=ColorRect.new()
 	line.color=DIM
 	line.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	_place(line,Rect2(80,142,1266,2),result)
+	_place(line, Rect2(80,142,1266,2), result, "round_result/line")
 	var review:=GridContainer.new()
 	review.name="RoundReviewBoard"
 	review.columns=board.width
@@ -919,7 +934,7 @@ func _show_outcome(won: bool) -> void:
 	var cell:=Geometry.grid_metrics(Vector2(520,520),board.width,board.height,4.0)
 	var extent:=Vector2(board.width,board.height)*cell+Vector2(board.width-1,board.height-1)*4.0
 	if board.width==board.height: extent=Vector2(520,520)
-	_place(review,Rect2(Vector2(124,240)+(Vector2(520,520)-extent)*0.5,extent),result)
+	_place(review, Rect2(Vector2(124,240)+(Vector2(520,520)-extent)*0.5,extent), result, "round_result/review")
 	for i in range(board.cells.size()):
 		var state: int=board.cells[i]
 		var ink: Color=DIM
@@ -949,39 +964,41 @@ func _show_outcome(won: bool) -> void:
 		glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_result_heading(tr("FIGMA_ROUND_RESTORED" if won else "FIGMA_ROUND_EXHAUSTED"),Rect2(740,300,550,72),result,tint)
+	_result_heading(tr("FIGMA_ROUND_RESTORED" if won else "FIGMA_ROUND_EXHAUSTED"), Rect2(740,300,550,72), result, tint, "round_result/figma_round_restored")
 	var hearts:=Hearts.new()
 	hearts.name="RoundHealth"
-	_place(hearts,Rect2(740,406,mini(_max_hp()*61,550),54),result)
+	_place(hearts, Rect2(740,406,mini(_max_hp()*61,550),54), result, "round_result/hearts")
 	hearts.set_health(board.hp,_max_hp(),high_contrast)
 	# Reuse the primary button and its existing campaign/reward route.
 	next_button.name="RoundPrimary"
-	next_button.position=Vector2(740,650)
+	var primary_rect: Rect2=SceneLayout.rect("round_result/RoundPrimary",Rect2(740,650,550,70))
+	next_button.position=primary_rect.position
 	next_button.text=tr("REF_NEXT" if won else "TUT_REPEAT")
-	next_button.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,next_button.text,27,text_scale,Vector2(534,62),false))
-	next_button.size=Vector2(550,70)
+	next_button.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,next_button.text,SceneLayout.font_size("round_result/RoundPrimary",Rect2(740,650,550,70),27),text_scale,primary_rect.size-Vector2(16,8),false))
+	next_button.size=primary_rect.size
 	next_button.add_theme_stylebox_override("normal",_style(Color("0c2117"),AMBER,2))
 	next_button.show()
-	var back:=_button(tr("VIS_BACK"),Rect2(740,745,550,70),result,func(): _show("menu"),27)
+	var back:=_button(tr("VIS_BACK"), Rect2(740,745,550,70), result, func(): _show("menu"), 27, "round_result/back")
 	back.name="RoundBack"
 	if won:
 		# The prototype previews the next route, not a second playable field.
 		# Do not generate or advance a sector until the primary button is used.
-		var preview:=_label(_round_route_preview(),Rect2(740,510,550,112),result,24,DIM)
+		var preview:=_label(_round_route_preview(), Rect2(740,510,550,112), result, 24, DIM, "round_result/preview")
 		preview.name="RoundRoutePreview"
 		preview.hide()
-		var toggle:=_button(tr("FIGMA_ROUND_PREVIEW"),Rect2(740,835,550,60),result,func(): preview.visible=not preview.visible,24)
+		var toggle:=_button(tr("FIGMA_ROUND_PREVIEW"), Rect2(740,835,550,60), result, func(): preview.visible=not preview.visible, 24, "round_result/toggle")
 		toggle.name="RoundPreview"
 	next_button.grab_focus()
 var result_font: SystemFont
-func _result_heading(value: String,rect: Rect2,parent: Control,tint: Color) -> void:
+func _result_heading(value: String,rect: Rect2,parent: Control,tint: Color, slot: String="") -> void:
 	if result_font==null:
 		result_font=SystemFont.new()
 		result_font.font_names=terminal_font.font_names
 		result_font.font_weight=700
-	var heading:=_label(value,rect,parent,38,tint)
+	var heading:=_label(value,rect,parent,38,tint,slot)
+	rect=heading.get_rect()
 	heading.add_theme_font_override("font",result_font)
-	heading.add_theme_font_size_override("font_size",Access.fit_font(result_font,value,38,text_scale,rect.size,true))
+	heading.add_theme_font_size_override("font_size",Access.fit_font(result_font,value,SceneLayout.font_size(slot,rect,38),text_scale,rect.size,true))
 func _round_route_preview() -> String:
 	if campaign.active:
 		if campaign.archive_pending(sector_number): return tr("CAM_ROUTE")
@@ -999,18 +1016,18 @@ func _language() -> void:
 	_save_session()
 	_show(screen)
 func _help() -> void:
-	_label(tr("VIS_HELP_TEXT"),Rect2(124,215,1170,500),page,34)
-	_button(tr("VIS_BACK"),Rect2(124,790,350,62),page,func(): _show("menu"))
+	_label(tr("VIS_HELP_TEXT"), Rect2(124,215,1170,500), page, 34, GREEN, "help/vis_help_text")
+	_button(tr("VIS_BACK"), Rect2(124,790,350,62), page, func(): _show("menu"), 27, "help/vis_back")
 	# No player-facing diagnostics entry; direct QA access is retained.
 func _settings_back() -> void:
 	_show("pause" if not pause_origin.is_empty() else settings_return)
 func _settings_nav(category: String) -> void:
-	var back:=_figma_nav(tr("VIS_BACK"),Rect2(124,835,250,57),_settings_back)
+	var back:=_figma_nav(tr("VIS_BACK"), Rect2(124,835,250,57), _settings_back, "settings_navigation/back")
 	back.name="SettingsBack"
 	var ids: Array[String]=["settings","audio","accessibility"]
 	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE"]
 	for i in range(ids.size()):
-		var tab:=_button(tr(keys[i]),Rect2(124+i*295,242,285,58),page,_show.bind(ids[i]),26)
+		var tab:=_button(tr(keys[i]), Rect2(124+i*295,242,285,58), page, _show.bind(ids[i]), 26, "settings_navigation/tab")
 		tab.name="SettingsTab_"+ids[i]
 		if ids[i]==category:
 			tab.disabled=true
@@ -1018,28 +1035,28 @@ func _settings_nav(category: String) -> void:
 			tab.add_theme_stylebox_override("disabled",_style(Color("1d2c1c"),AMBER,3))
 func _settings() -> void:
 	_settings_nav("settings")
-	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"),Rect2(720,506,574,62),page,_language,22)
+	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"), Rect2(720,506,574,62), page, _language, 22, "settings_video/language_button")
 	language_button.name = "LanguageSetting"
-	_button(tr("FIGMA_FULLSCREEN")+": "+_on_off(window_fullscreen),Rect2(719,586,575,62),page,func(): fullscreen_requested.emit(); _show("settings"),22)
-	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)),Rect2(719,666,575,62),page,func(): _show("resolution"),22)
+	_button(tr("FIGMA_FULLSCREEN")+": "+_on_off(window_fullscreen), Rect2(719,586,575,62), page, func(): fullscreen_requested.emit(); _show("settings"), 22, "settings_video/figma_fullscreen")
+	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)), Rect2(719,666,575,62), page, func(): _show("resolution"), 22, "settings_video/resolution_button")
 	resolution_button.name="ResolutionSetting"
-	var crt_readout := _label(tr("VIS_CRT")+": "+str(roundi(amount*100))+"%",Rect2(124,332,1170,35),page,28)
+	var crt_readout := _label(tr("VIS_CRT")+": "+str(roundi(amount*100))+"%", Rect2(124,332,1170,35), page, 28, GREEN, "settings_video/crt_readout")
 	var crt_slider := HSlider.new()
 	crt_slider.min_value = 0.0
 	crt_slider.max_value = 1.0
 	crt_slider.step = 0.05
 	crt_slider.value = amount
 	_figma_slider(crt_slider,true)
-	_place(crt_slider,Rect2(124,375,1170,30),page)
+	_place(crt_slider, Rect2(124,375,1170,30), page, "settings_video/crt_slider")
 	crt_slider.value_changed.connect(func(v: float):
 		amount = v
 		crt_readout.text = tr("VIS_CRT")+": "+str(roundi(v*100))+"%"
 		_apply())
-	_button(tr("VIS_GLASS")+": "+_on_off(glass),Rect2(124,426,575,62),page,func(): glass = not glass; _apply(); _show("settings"))
-	_button(tr("VIS_GLITCHES")+": "+_on_off(glitches),Rect2(719,426,575,62),page,func(): glitches = not glitches; _apply(); _show("settings"))
-	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,506,575,62),page,func(): reduced = not reduced; _apply(); _show("settings"))
-	_button(tr("VIS_FLICKER")+": "+_on_off(flicker),Rect2(124,586,575,62),page,func(): flicker = not flicker; _apply(); _show("settings"))
-	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0),Rect2(124,666,575,62),page,func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"))
+	_button(tr("VIS_GLASS")+": "+_on_off(glass), Rect2(124,426,575,62), page, func(): glass = not glass; _apply(); _show("settings"), 27, "settings_video/vis_glass")
+	_button(tr("VIS_GLITCHES")+": "+_on_off(glitches), Rect2(719,426,575,62), page, func(): glitches = not glitches; _apply(); _show("settings"), 27, "settings_video/vis_glitches")
+	_button(tr("VIS_MOTION")+": "+_on_off(reduced), Rect2(124,506,575,62), page, func(): reduced = not reduced; _apply(); _show("settings"), 27, "settings_video/vis_motion")
+	_button(tr("VIS_FLICKER")+": "+_on_off(flicker), Rect2(124,586,575,62), page, func(): flicker = not flicker; _apply(); _show("settings"), 27, "settings_video/vis_flicker")
+	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0), Rect2(124,666,575,62), page, func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"), 27, "settings_video/vis_grade")
 
 static func resolution_name(value: Vector2i) -> String:
 	return "%d × %d" % [value.x,value.y]
@@ -1058,41 +1075,41 @@ func _select_resolution(value: Vector2i) -> void:
 	_save_session()
 	_show("resolution")
 func _resolution_settings() -> void:
-	_figma_nav(tr("VIS_BACK"),Rect2(124,835,250,57),func(): _show("settings"))
-	_label(tr("VIS_RESOLUTION"),Rect2(114,204,880,66),page,37)
+	_figma_nav(tr("VIS_BACK"), Rect2(124,835,250,57), func(): _show("settings"), "settings_resolution/vis_back")
+	_label(tr("VIS_RESOLUTION"), Rect2(114,204,880,66), page, 37, GREEN, "settings_resolution/vis_resolution")
 	var native_size: Vector2i=Vector2i.ZERO if DisplayServer.get_name()=="headless" else DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 	var native_text: String=tr("VIS_NATIVE_FULLSCREEN")
 	if native_size!=Vector2i.ZERO: native_text+=" — "+resolution_name(native_size)
-	var full:=_button(("✓ " if window_fullscreen else "")+native_text,Rect2(124,290,1040,62),page,func():
+	var full:=_button(("✓ " if window_fullscreen else "")+native_text, Rect2(124,290,1040,62), page, func():
 		window_fullscreen=true
 		resolution_requested.emit()
 		_save_session()
-		_show("resolution"),26)
+		_show("resolution"), 26, "settings_resolution/full")
 	full.name="NativeFullscreen"
-	_label(tr("VIS_RESOLUTION_HELP"),Rect2(124,365,1040,70),page,24,DIM)
+	_label(tr("VIS_RESOLUTION_HELP"), Rect2(124,365,1040,70), page, 24, DIM, "settings_resolution/vis_resolution_help")
 	var available: Vector2i=available_window_size()
 	for i in range(WINDOW_RESOLUTIONS.size()):
 		var value: Vector2i=WINDOW_RESOLUTIONS[i]
 		var col: int=i%3
 		var row: int=floori(i/3.0)
 		var selected: bool=not window_fullscreen and window_resolution==value
-		var b:=_button(("✓ " if selected else "")+resolution_name(value),Rect2(124+col*350,444+row*70,340,58),page,func(): _select_resolution(value),27)
+		var b:=_button(("✓ " if selected else "")+resolution_name(value), Rect2(124+col*350,444+row*70,340,58), page, func(): _select_resolution(value), 27, "settings_resolution/b")
 		b.name="Resolution_%dx%d" % [value.x,value.y]
 		if fit_window_resolution(value,available)!=value:
 			b.disabled=true
 			b.tooltip_text=tr("VIS_RESOLUTION_UNAVAILABLE")
 			b.add_theme_color_override("font_disabled_color",Color("737973"))
-	_label(tr("VIS_RESOLUTION_NOTE"),Rect2(124,732,1040,62),page,23,DIM)
+	_label(tr("VIS_RESOLUTION_NOTE"), Rect2(124,732,1040,62), page, 23, DIM, "settings_resolution/vis_resolution_note")
 func _audio_settings() -> void:
 	_settings_nav("audio")
-	_button(tr("VIS_SOUND")+": "+_on_off(audio.enabled),Rect2(124,316,1040,54),page,func(): audio.set_levels(audio.sfx_level,audio.hum_level,not audio.enabled); _save_session(); _show("audio"))
+	_button(tr("VIS_SOUND")+": "+_on_off(audio.enabled), Rect2(124,316,1040,54), page, func(): audio.set_levels(audio.sfx_level,audio.hum_level,not audio.enabled); _save_session(); _show("audio"), 27, "settings_audio/vis_sound")
 	_audio_slider(tr("VIS_MASTER"),audio.master_level,378,"master")
 	_audio_slider(tr("VIS_SFX"),audio.sfx_level,465,"sfx")
 	_audio_slider(tr("VIS_HUM"),audio.hum_level,552,"hum")
 	_audio_slider(tr("VIS_MUSIC"),audio.music_level,639,"music")
-	_button(tr("VIS_AUDIO_TEST"),Rect2(124,740,1040,55),page,func(): audio.play_event("reveal"))
+	_button(tr("VIS_AUDIO_TEST"), Rect2(124,740,1040,55), page, func(): audio.play_event("reveal"), 27, "settings_audio/vis_audio_test")
 func _audio_slider(caption: String, value: float, y: float, channel: String) -> void:
-	var readout := _label(caption+": "+str(roundi(value*100))+"%",Rect2(124,y,1040,42),page,28)
+	var readout := _label(caption+": "+str(roundi(value*100))+"%", Rect2(124,y,1040,42), page, 28, GREEN, "settings_audio_sliders/readout")
 	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
@@ -1100,7 +1117,7 @@ func _audio_slider(caption: String, value: float, y: float, channel: String) -> 
 	slider.value = value
 	slider.name="AudioSlider_"+channel
 	_figma_slider(slider,false)
-	_place(slider,Rect2(124,y+45,1040,34),page)
+	_place(slider, Rect2(124,y+45,1040,34), page, "settings_audio_sliders/slider")
 	slider.value_changed.connect(func(v: float):
 		readout.text = caption+": "+str(roundi(v*100))+"%"
 		if channel=="sfx": audio.set_levels(v,audio.hum_level,audio.enabled)
@@ -1119,29 +1136,29 @@ func _apply() -> void:
 	_save_session()
 func _game() -> void:
 	# Figma 63:6871. Preserve all existing gameplay bindings and real model values.
-	var left := _panel(Rect2(80,71,284,820))
+	var left := _panel(Rect2(80,71,284,820), "game/left")
 	left.name="GameHud"
-	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number,Rect2(16,17,252,50),left,32)
+	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number, Rect2(16,17,252,50), left, 32, GREEN, "game/vis_sector")
 	if campaign.active:
-		_label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]],Rect2(16,65,252,22),left,17,AMBER)
-		_label(tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()),Rect2(16,92,252,32),left,21,DIM)
-		narrative_label=_label("",Rect2(16,130,252,136),left,21,AMBER)
+		_label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]], Rect2(16,65,252,22), left, 17, AMBER, "game/label")
+		_label(tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()), Rect2(16,92,252,32), left, 21, DIM, "game/vis_profile_")
+		narrative_label=_label("", Rect2(16,130,252,136), left, 21, AMBER, "game/narrative_label")
 		narrative_label.name="LiveTransmission"
 	else:
-		_label(tr("VIS_DIFFICULTY")+"\n"+tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()),Rect2(16,85,252,84),left,30)
+		_label(tr("VIS_DIFFICULTY")+"\n"+tr("VIS_PROFILE_"+Profiles.IDS[profile].to_upper()), Rect2(16,85,252,84), left, 30, GREEN, "game/vis_difficulty")
 	var track := Panel.new()
 	track.name="GameProgressTrack"
 	track.add_theme_stylebox_override("panel",_style(Color("09170f"),DIM,1))
 	track.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var progress_y: float=278.0 if campaign.active else 194.0
-	_place(track,Rect2(16,progress_y,252,18),left)
-	recovered=_label(tr("SIMPLE_PROGRESS"),Rect2(16,progress_y+24,252,42),left,22,DIM)
+	_place(track, Rect2(16,progress_y,252,18), left, "game/track")
+	recovered=_label(tr("SIMPLE_PROGRESS"), Rect2(16,progress_y+24,252,42), left, 22, DIM, "game/recovered")
 	recovered.name="ProgressCaption"
 	integrity=null
 	health_hearts=Hearts.new()
 	health_hearts.name="RunHealthHearts"
-	_place(health_hearts,Rect2(16,745,252,44),left)
-	_label(tr("REF_YOUR_HEALTH"),Rect2(16,702,252,38),left,20,DIM)
+	_place(health_hearts, Rect2(16,745,252,44), left, "game/health_hearts")
+	_label(tr("REF_YOUR_HEALTH"), Rect2(16,702,252,38), left, 20, DIM, "game/ref_your_health")
 	progress_fill = ColorRect.new()
 	progress_fill.color = GREEN
 	progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1149,26 +1166,26 @@ func _game() -> void:
 	progress_target=0.0
 	# These real game messages and advanced actions are not all pictured by Figma.
 	# Keep them accessible in the unused sidebar space, without a second panel.
-	status = _label("",Rect2(16,346,252,52),left,21)
+	status = _label("", Rect2(16,346,252,52), left, 21, GREEN, "game/status")
 	status.name="SystemMessage"
-	flag_count = _label("",Rect2(515,881,180,52),page,21)
-	credit_label = _label("",Rect2(701,881,202,52),page,20,AMBER)
-	journal_button = _button(tr("VIS_JOURNAL"),Rect2(16,402,122,34),left,_open_journal,18)
-	cleanse_button = _button(tr("VIS_CLEANSE"),Rect2(146,402,122,34),left,_cleanse,18)
-	guide_rule_title=_label(tr("VIS_RULE"),Rect2(16,402,252,26),left,18,DIM)
-	rule_button = _button("CLASSIC",Rect2(16,438,122,34),left,_cycle_rule,18)
-	guide_rule_help=_label(tr("VIS_RULE_HOVER"),Rect2(16,474,252,34),left,18,DIM)
-	portal_button = _button("PORTAL",Rect2(146,438,122,34),left,_toggle_portal,18)
+	flag_count = _label("", Rect2(515,881,180,52), page, 21, GREEN, "game/flag_count")
+	credit_label = _label("", Rect2(701,881,202,52), page, 20, AMBER, "game/credit_label")
+	journal_button = _button(tr("VIS_JOURNAL"), Rect2(16,402,122,34), left, _open_journal, 18, "game/journal_button")
+	cleanse_button = _button(tr("VIS_CLEANSE"), Rect2(146,402,122,34), left, _cleanse, 18, "game/cleanse_button")
+	guide_rule_title=_label(tr("VIS_RULE"), Rect2(16,402,252,26), left, 18, DIM, "game/guide_rule_title")
+	rule_button = _button("CLASSIC", Rect2(16,438,122,34), left, _cycle_rule, 18, "game/rule_button")
+	guide_rule_help=_label(tr("VIS_RULE_HOVER"), Rect2(16,474,252,34), left, 18, DIM, "game/guide_rule_help")
+	portal_button = _button("PORTAL", Rect2(146,438,122,34), left, _toggle_portal, 18, "game/portal_button")
 	portal_button.hide()
-	hint_button = _button("",Rect2(16,514,252,62),left,_request_hint,25)
+	hint_button = _button("", Rect2(16,514,252,62), left, _request_hint, 25, "game/hint_button")
 	hint_button.name="GameHint"
-	rewind_button = _button("",Rect2(16,592,252,62),left,_rewind,23)
+	rewind_button = _button("", Rect2(16,592,252,62), left, _rewind, 23, "game/rewind_button")
 	rewind_button.name="GameUndo"
-	shield_button = _button("",Rect2(16,474,122,34),left,_arm_shield,18)
-	analyzer_button = _button("",Rect2(146,474,122,34),left,_select_inspection.bind("analyzer"),18)
-	third_button = _button("",Rect2(16,658,122,34),left,_select_inspection.bind("third"),18)
+	shield_button = _button("", Rect2(16,474,122,34), left, _arm_shield, 18, "game/shield_button")
+	analyzer_button = _button("", Rect2(146,474,122,34), left, _select_inspection.bind("analyzer"), 18, "game/analyzer_button")
+	third_button = _button("", Rect2(16,658,122,34), left, _select_inspection.bind("third"), 18, "game/third_button")
 	if _guided_early():
-		guide_label=_label("",Rect2(16,400,252,46),left,20,AMBER)
+		guide_label=_label("", Rect2(16,400,252,46), left, 20, AMBER, "game/guide_label")
 		guide_label.name="FieldGuide"
 	grid = GridContainer.new()
 	grid.name="GameBoard"
@@ -1178,9 +1195,10 @@ func _game() -> void:
 	grid.add_theme_constant_override("h_separation",Geometry.GAME_CELL_GAP)
 	grid.add_theme_constant_override("v_separation",Geometry.GAME_CELL_GAP)
 	var gap: float = float(Geometry.GAME_CELL_GAP)
-	var cell: Vector2 = Geometry.grid_metrics(Geometry.GAME_GRID_AREA,w,h,gap)
-	var extent: Vector2 = Geometry.GAME_GRID_AREA if w==h else Vector2(w,h)*cell+Vector2(w-1,h-1)*gap
-	_place(grid,Rect2(Geometry.GAME_GRID_CENTER-extent*0.5,extent),page)
+	var board_area: Rect2=SceneLayout.rect("game/GameBoard",Rect2(Geometry.GAME_GRID_CENTER-Geometry.GAME_GRID_AREA*0.5,Geometry.GAME_GRID_AREA))
+	var cell: Vector2 = Geometry.grid_metrics(board_area.size,w,h,gap)
+	var extent: Vector2 = board_area.size if w==h else Vector2(w,h)*cell+Vector2(w-1,h-1)*gap
+	_place(grid,Rect2(board_area.get_center()-extent*0.5,extent),page)
 	last_states.clear()
 	last_visual_styles.clear()
 	var grid_focus: StyleBoxFlat=Access.focus_style(high_contrast)
@@ -1209,7 +1227,7 @@ func _game() -> void:
 		btn.focus_exited.connect(_leave_cell.bind(i))
 		last_states.append(-1)
 		last_visual_styles.append([])
-	var seed_caption:=_label(tr("CORE_SEED"),Rect2(80,898,100,36),page,28)
+	var seed_caption:=_label(tr("CORE_SEED"), Rect2(80,898,100,36), page, 28, GREEN, "game/seed_caption")
 	seed_caption.name="GameSeedCaption"
 	seed_caption.hide()
 	seed_input = LineEdit.new()
@@ -1219,12 +1237,12 @@ func _game() -> void:
 	# Fit the longest signed 64-bit seed and account for LineEdit minimum height.
 	# Leave the approved field and sidebar untouched; the advanced footer is not in Figma.
 	seed_input.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,"-9223372036854775808",22,text_scale,Vector2(218,36),false))
-	_place(seed_input,Rect2(184,892,230,44),page)
+	_place(seed_input, Rect2(184,892,230,44), page, "game/seed_input")
 	# Internal seed control retained for deterministic regression fixtures only.
 	seed_input.focus_mode=Control.FOCUS_NONE
 	seed_input.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	seed_input.hide()
-	next_button = _button(tr("CORE_NEW"),Rect2(910,881,391,52),page,_game_next,28)
+	next_button = _button(tr("CORE_NEW"), Rect2(910,881,391,52), page, _game_next, 28, "game/next_button")
 	_refresh()
 	progress_fill.size.x=progress_target
 	if board!=null and board.finished() and not protocol_active: _show_outcome(board.won())
@@ -1404,7 +1422,7 @@ func _refresh() -> void:
 	if is_instance_valid(health_hearts): health_hearts.set_health(hp,max_hp,high_contrast)
 	var opened: int = 0 if board == null else board.opened
 	var total: int = Profiles.SIZES[profile]*Profiles.SIZES[profile]-Profiles.MINES[profile] if board == null else board.width * board.height - board.mine_total
-	progress_target=252.0*clampf(float(opened)/float(maxi(total,1)),0.0,1.0)
+	progress_target=(progress_fill.get_parent() as Control).size.x*clampf(float(opened)/float(maxi(total,1)),0.0,1.0)
 	if reduced: progress_fill.size.x=progress_target
 	var flags: int = 0
 	refresh_style_writes=0
@@ -1536,9 +1554,9 @@ func _begin_protocol() -> void:
 	protocol_panel = Panel.new()
 	protocol_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	protocol_panel.add_theme_stylebox_override("panel",_style(Color("061b0f"),GREEN,3))
-	_place(protocol_panel,Rect2(80,71,284,820),page)
-	_label("PROTOCOL K-30",Rect2(14,12,256,54),protocol_panel,26,GREEN)
-	protocol_log = _label("",Rect2(14,72,256,720),protocol_panel,23,GREEN)
+	_place(protocol_panel, Rect2(80,71,284,820), page, "protocol_k30/protocol_panel")
+	_label("PROTOCOL K-30", Rect2(14,12,256,54), protocol_panel, 26, GREEN, "protocol_k30/label")
+	protocol_log = _label("", Rect2(14,72,256,720), protocol_panel, 23, GREEN, "protocol_k30/protocol_log")
 	audio.play_event("k30")
 	protocol_triggered.emit()
 	_refresh()
@@ -1811,8 +1829,9 @@ func _layout_game_tools() -> void:
 		if not is_instance_valid(b) or not b.visible: continue
 		# Guided lessons never show the rule selector with the guide; at most six extras.
 		var row: int=mini(floori(float(count)/2.0),rows.size()-1)
-		b.position=Vector2(16.0+130.0*float(count%2),rows[row])
-		var extent:=Vector2(122,32 if guided else 34)
+		var tool_rect: Rect2=SceneLayout.rect("game_tools/ToolRow",Rect2(16.0+130.0*float(count%2),rows[row],122,32 if guided else 34))
+		b.position=tool_rect.position
+		var extent:=tool_rect.size
 		b.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,b.text,18,text_scale,extent-Vector2(12,6),false))
 		b.size=extent
 		b.tooltip_text=b.text if b not in [journal_button,cleanse_button] else b.tooltip_text
@@ -1894,48 +1913,48 @@ func _shop() -> void:
 	if _simple_campaign():
 		_simple_shop()
 		return
-	_label((tr("GUIDE_SHOP") if campaign.active and profile==0 else tr("VIS_SHOP"))+" // %02d" % sector_number,Rect2(124,185,1160,65),page,40)
-	_label("CR %d  |  HP %d/%d  |  %s %d/%d  |  %s %d/%d" % [economy.credits,run_hp,_max_hp(),tr("VIS_STOCK"),economy.stock,economy.capacity(),tr("VIS_MODULES"),economy.owned.size(),economy.slot_limit()],Rect2(124,256,1170,60),page,27,AMBER)
+	_label((tr("GUIDE_SHOP") if campaign.active and profile==0 else tr("VIS_SHOP"))+" // %02d" % sector_number, Rect2(124,185,1160,65), page, 40, GREEN, "shop_modules/guide_shop")
+	_label("CR %d  |  HP %d/%d  |  %s %d/%d  |  %s %d/%d" % [economy.credits,run_hp,_max_hp(),tr("VIS_STOCK"),economy.stock,economy.capacity(),tr("VIS_MODULES"),economy.owned.size(),economy.slot_limit()], Rect2(124,256,1170,60), page, 27, AMBER, "shop_modules/vis_stock")
 	var offers: Array[String] = economy.offers()
 	for i in range(offers.size()):
 		var id: String = offers[i]
 		var y: int = 340+i*110
-		var buy := _button(tr("MOD_"+id)+"  /  "+str(economy.price(id))+" CR",Rect2(124,y,510,86),page,_buy_module.bind(id),26)
+		var buy := _button(tr("MOD_"+id)+"  /  "+str(economy.price(id))+" CR", Rect2(124,y,510,86), page, _buy_module.bind(id), 26, "shop_modules/buy")
 		buy.name="ModuleOffer_"+id
 		_lock_shop_offer(buy,economy.credits<economy.price(id))
-		_label(tr("DESC_PROFIT_HARD" if id=="PROFIT" and profile==3 else "DESC_"+id),Rect2(654,y,630,100),page,25,DIM if economy.shop_locked() else GREEN)
-	var charge := _button(tr("VIS_BUY_CHARGE")+" / 12",Rect2(124,684,275,60),page,_buy_charge,21)
+		_label(tr("DESC_PROFIT_HARD" if id=="PROFIT" and profile==3 else "DESC_"+id), Rect2(654,y,630,100), page, 25, DIM if economy.shop_locked() else GREEN, "shop_modules/desc_profit_hard")
+	var charge := _button(tr("VIS_BUY_CHARGE")+" / 12", Rect2(124,684,275,60), page, _buy_charge, 21, "shop_modules/charge")
 	_lock_shop_offer(charge,economy.stock>=economy.capacity() or economy.credits<12)
-	var repair := _button(tr("VIS_REPAIR")+" / %d" % economy.repair_price(),Rect2(419,684,275,60),page,_repair,21)
+	var repair := _button(tr("VIS_REPAIR")+" / %d" % economy.repair_price(), Rect2(419,684,275,60), page, _repair, 21, "shop_modules/repair")
 	repair.disabled = run_hp>=_max_hp() or economy.credits<economy.repair_price()
-	var shield := _button(tr("VIS_SHIELD")+" / 18",Rect2(714,684,275,60),page,_buy_shield,21)
+	var shield := _button(tr("VIS_SHIELD")+" / 18", Rect2(714,684,275,60), page, _buy_shield, 21, "shop_modules/shield")
 	_lock_shop_offer(shield,economy.shield_stock>=1 or economy.credits<18)
-	var reroll := _button(tr("VIS_REROLL")+" / %d" % economy.reroll_price(),Rect2(1009,684,275,60),page,_reroll_shop,21)
+	var reroll := _button(tr("VIS_REROLL")+" / %d" % economy.reroll_price(), Rect2(1009,684,275,60), page, _reroll_shop, 21, "shop_modules/reroll")
 	_lock_shop_offer(reroll,economy.credits<economy.reroll_price() or economy.rerolls>=100)
 	var installed := PackedStringArray()
 	for id in economy.owned: installed.append(tr("MOD_"+id))
-	_label(tr("VIS_MODULES")+": "+(", ".join(installed) if not installed.is_empty() else "—"),Rect2(124,754,1160,68),page,24,DIM)
-	if economy.shop_locked(): _label(tr("SHOP_FULL"),Rect2(124,316,1160,24),page,18,DIM)
-	_button(tr("GUIDE_SHOP_NEXT" if campaign.active and profile==0 else "VIS_NEXT_SECTOR"),Rect2(124,836,570,64),page,func(): _show("game"),28)
-	_button(tr("VIS_BACK"),Rect2(714,836,570,64),page,func(): _show("menu"),28)
+	_label(tr("VIS_MODULES")+": "+(", ".join(installed) if not installed.is_empty() else "—"), Rect2(124,754,1160,68), page, 24, DIM, "shop_modules/vis_modules")
+	if economy.shop_locked(): _label(tr("SHOP_FULL"), Rect2(124,316,1160,24), page, 18, DIM, "shop_modules/shop_full")
+	_button(tr("GUIDE_SHOP_NEXT" if campaign.active and profile==0 else "VIS_NEXT_SECTOR"), Rect2(124,836,570,64), page, func(): _show("game"), 28, "shop_modules/guide_shop_next")
+	_button(tr("VIS_BACK"), Rect2(714,836,570,64), page, func(): _show("menu"), 28, "shop_modules/vis_back")
 func _reward_shop() -> void:
 	economy.prepare_rewards(active_seed,run_hp<_max_hp())
-	_label(tr("RC7_REWARD_TITLE")+" %02d" % sector_number,Rect2(124,185,1170,65),page,40)
+	_label(tr("RC7_REWARD_TITLE")+" %02d" % sector_number, Rect2(124,185,1170,65), page, 40, GREEN, "shop_rewards/rc7_reward_title")
 	var locked: bool=not economy.chosen_reward.is_empty() or economy.reward_skipped
 	if economy.pending_reward=="REPAIR" and run_hp>=_max_hp(): economy.select_reward("")
 	var selected: String=economy.chosen_reward if locked else economy.pending_reward
 	var hearts:=Hearts.new()
 	hearts.name="RewardHealthHearts"
-	_place(hearts,Rect2(735,52,470,82),page)
+	_place(hearts, Rect2(735,52,470,82), page, "shop_rewards/hearts")
 	hearts.set_health(run_hp,_max_hp(),high_contrast)
-	_label(tr("REF_YOUR_HEALTH")+" :",Rect2(88,52,645,92),page,72)
+	_label(tr("REF_YOUR_HEALTH")+" :", Rect2(88,52,645,92), page, 72, GREEN, "shop_rewards/ref_your_health")
 	var prompt: String="RC7_REWARD_LOCKED" if locked else ("RC7_REWARD_CHOOSE" if selected.is_empty() else "RC7_REWARD_SELECTED")
-	_label(tr(prompt),Rect2(124,260,1170,60),page,28,AMBER)
+	_label(tr(prompt), Rect2(124,260,1170,60), page, 28, AMBER, "shop_rewards/label")
 	for i in range(economy.reward_choices.size()):
 		var id: String=economy.reward_choices[i]
 		var y: int=340+i*145
 		var name_text: String=tr("RC7_REPAIR" if id=="REPAIR" else "MOD_"+id)
-		var b:=_button(("✓ " if selected==id else "")+name_text,Rect2(124,y,348,112),page,_select_reward.bind(id),30)
+		var b:=_button(("✓ " if selected==id else "")+name_text, Rect2(124,y,348,112), page, _select_reward.bind(id), 30, "shop_rewards/b")
 		b.name="Reward_"+id
 		b.disabled=locked or (id=="REPAIR" and run_hp>=_max_hp())
 		if b.disabled: b.add_theme_color_override("font_disabled_color",AMBER if selected==id else Color("737973"))
@@ -1944,8 +1963,8 @@ func _reward_shop() -> void:
 			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]: b.add_theme_color_override(state,ink)
 			b.add_theme_stylebox_override("normal",_style(Color("0c2117"),ink))
 			b.grab_focus()
-		_label(tr("RC7_REWARD_"+id),Rect2(568,y,630,112),page,27,DIM if locked and selected!=id else GREEN).vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-	var onward:=_figma_nav(tr("REF_NEXT"),Rect2(1050,836,250,64),_leave_reward_shop)
+		_label(tr("RC7_REWARD_"+id), Rect2(568,y,630,112), page, 27, DIM if locked and selected!=id else GREEN, "shop_rewards/rc7_reward_").vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	var onward:=_figma_nav(tr("REF_NEXT"), Rect2(1050,836,250,64), _leave_reward_shop, "shop_rewards/onward")
 	onward.name="RewardContinue"
 func _leave_reward_shop() -> void:
 	if screen!="shop" or not economy.choice_mode: return
@@ -1975,28 +1994,28 @@ func _claim_reward(id: String) -> bool:
 	_save_session()
 	return true
 func _simple_shop() -> void:
-	_label(tr("GUIDE_SHOP")+" // %02d" % sector_number,Rect2(124,185,1160,65),page,40)
-	_label("%d CR  |  %s %d/%d  |  %s %d/%d" % [economy.credits,tr("SIMPLE_HEALTH"),run_hp,_max_hp(),tr("VIS_MODULES"),economy.owned.size(),economy.slot_limit()],Rect2(124,256,1170,60),page,27,AMBER)
-	var repair:=_button(tr("SIMPLE_REPAIR")+" / %d CR" % economy.repair_price(),Rect2(124,340,510,86),page,_repair,26)
+	_label(tr("GUIDE_SHOP")+" // %02d" % sector_number, Rect2(124,185,1160,65), page, 40, GREEN, "shop_guided/guide_shop")
+	_label("%d CR  |  %s %d/%d  |  %s %d/%d" % [economy.credits,tr("SIMPLE_HEALTH"),run_hp,_max_hp(),tr("VIS_MODULES"),economy.owned.size(),economy.slot_limit()], Rect2(124,256,1170,60), page, 27, AMBER, "shop_guided/simple_health")
+	var repair:=_button(tr("SIMPLE_REPAIR")+" / %d CR" % economy.repair_price(), Rect2(124,340,510,86), page, _repair, 26, "shop_guided/repair")
 	repair.name="SimpleRepair"
 	repair.disabled=run_hp>=_max_hp() or economy.credits<economy.repair_price()
-	_label(tr("SIMPLE_REPAIR_DESC"),Rect2(654,340,630,86),page,25)
+	_label(tr("SIMPLE_REPAIR_DESC"), Rect2(654,340,630,86), page, 25, GREEN, "shop_guided/simple_repair_desc")
 	if campaign.compact and profile<=1:
-		_label(tr("BALANCE_STOCK_NOTE"),Rect2(124,310,1160,28),page,18,DIM)
+		_label(tr("BALANCE_STOCK_NOTE"), Rect2(124,310,1160,28), page, 18, DIM, "shop_guided/balance_stock_note")
 	var offers: Array[String]=economy.offers()
 	for i in range(offers.size()):
 		var id: String=offers[i]
 		var y: int=450+i*110
-		var buy:=_button(tr("MOD_"+id)+" / %d CR" % economy.price(id),Rect2(124,y,510,86),page,_buy_module.bind(id),26)
+		var buy:=_button(tr("MOD_"+id)+" / %d CR" % economy.price(id), Rect2(124,y,510,86), page, _buy_module.bind(id), 26, "shop_guided/buy")
 		buy.name="SimpleOffer_"+id
 		_lock_shop_offer(buy,economy.credits<economy.price(id))
-		_label(tr("SIMPLE_DESC_"+id),Rect2(654,y,630,100),page,25,DIM if economy.shop_locked() else GREEN)
+		_label(tr("SIMPLE_DESC_"+id), Rect2(654,y,630,100), page, 25, DIM if economy.shop_locked() else GREEN, "shop_guided/simple_desc_")
 	var installed:=PackedStringArray()
 	for id in economy.owned: installed.append(tr("MOD_"+id))
-	_label(tr("VIS_MODULES")+": "+(", ".join(installed) if not installed.is_empty() else "—"),Rect2(124,690,1160,74),page,24,DIM)
-	if economy.shop_locked(): _label(tr("SHOP_FULL"),Rect2(124,766,1160,54),page,23,DIM)
-	_button(tr("GUIDE_SHOP_NEXT"),Rect2(124,836,570,64),page,func(): _show("game"),28)
-	_button(tr("VIS_BACK"),Rect2(714,836,570,64),page,func(): _show("menu"),28)
+	_label(tr("VIS_MODULES")+": "+(", ".join(installed) if not installed.is_empty() else "—"), Rect2(124,690,1160,74), page, 24, DIM, "shop_guided/vis_modules")
+	if economy.shop_locked(): _label(tr("SHOP_FULL"), Rect2(124,766,1160,54), page, 23, DIM, "shop_guided/shop_full")
+	_button(tr("GUIDE_SHOP_NEXT"), Rect2(124,836,570,64), page, func(): _show("game"), 28, "shop_guided/guide_shop_next")
+	_button(tr("VIS_BACK"), Rect2(714,836,570,64), page, func(): _show("menu"), 28, "shop_guided/vis_back")
 func _buy_module(id: String) -> void:
 	if not _shop_available() or screen!="shop": return
 	if economy.shop_locked(): return
@@ -2171,15 +2190,15 @@ func _toggle_portal() -> void:
 	_save_session()
 
 func _challenges() -> void:
-	var title:=_label(tr("CH_MENU")+" %d/%d" % [collection.trials.size(),Challenge.KINDS.size()],Rect2(88,52,1260,92),page,72)
+	var title:=_label(tr("CH_MENU")+" %d/%d" % [collection.trials.size(),Challenge.KINDS.size()], Rect2(88,52,1260,92), page, 72, GREEN, "anomaly_lab/title")
 	_title_face(title,72)
-	_label(tr("CH_MENU_INTRO"),Rect2(124,232,1170,90),page,28,DIM)
+	_label(tr("CH_MENU_INTRO"), Rect2(124,232,1170,90), page, 28, DIM, "anomaly_lab/ch_menu_intro")
 	for i in range(Challenge.KINDS.size()):
 		var id: String = Challenge.KINDS[i]
 		var completed: bool=collection.trials.has(id)
-		var item:=_button(id+("  ✓" if completed else ""),Rect2(124+float(i%2)*570,335+float(floori(float(i)/2.0))*97,540,76),page,_launch_boss_intro.bind(id,"challenge"),30)
+		var item:=_button(id+("  ✓" if completed else ""), Rect2(124+float(i%2)*570,335+float(floori(float(i)/2.0))*97,540,76), page, _launch_boss_intro.bind(id,"challenge"), 30, "anomaly_lab/item")
 		item.name="LabCard_"+id
-	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("menu"))
+	_figma_nav(tr("VIS_BACK"), Rect2(124,810,250,60), func(): _show("menu"), "anomaly_lab/vis_back")
 func _title_face(item: Label,point: int) -> void:
 	var face: Font=_boot_font(true)
 	item.add_theme_font_override("font",face)
@@ -2196,16 +2215,16 @@ func _launch_boss_intro(id: String,target: String) -> void:
 	intro_target=target
 	_show("boss_intro")
 func _boss_intro() -> void:
-	var title:=_label(intro_boss_id,Rect2(88,44,1250,96),page,72,Color("d36c60") if intro_boss_id=="ADMIN" else GREEN)
+	var title:=_label(intro_boss_id, Rect2(88,44,1250,96), page, 72, Color("d36c60") if intro_boss_id=="ADMIN" else GREEN, "boss_intro/title")
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_title_face(title,72)
 	var emblem:=BossEmblem.new()
 	emblem.name="BossIntroASCII"
 	emblem.boss_id=intro_boss_id
 	emblem.reduced_motion=reduced or clear_display
-	_place(emblem,Rect2(300,175,826,580),page)
+	_place(emblem, Rect2(300,175,826,580), page, "boss_intro/emblem")
 	var caption: String="Ну що: пограємо?" if TranslationServer.get_locale().begins_with("uk") else "Well: shall we play?"
-	var start:=_button(caption,Rect2(344,790,738,72),page,func(): _show(intro_target),30)
+	var start:=_button(caption, Rect2(344,790,738,72), page, func(): _show(intro_target), 30, "boss_intro/start")
 	start.name="BossIntroContinue"
 	start.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 	start.add_theme_stylebox_override("hover",StyleBoxEmpty.new())
@@ -2219,8 +2238,9 @@ func _challenge() -> void:
 	challenge.emblem_host=header_emblem_slot
 	challenge.reduced_motion=reduced
 	challenge.kind=challenge_kind
-	challenge.position=Vector2(80,180)
-	challenge.size=Vector2(1266,710)
+	var view_rect: Rect2=SceneLayout.rect("challenge_host/ViewHost",Rect2(80,180,1266,710))
+	challenge.position=view_rect.position
+	challenge.size=view_rect.size
 	challenge.theme=theme
 	challenge.high_contrast=high_contrast
 	challenge.large_symbols=large_symbols
@@ -2236,23 +2256,23 @@ func _challenge() -> void:
 	_play_immersion(Immersion.identity(challenge_kind),true)
 
 func _modes() -> void:
-	_label(tr("CAM_MODE"),Rect2(124,96,1170,65),page,42)
-	_label(tr("MODE_DESC"),Rect2(124,170,1170,94),page,26,DIM)
-	_button(tr("CAM_CAMPAIGN"),Rect2(124,286,1170,104),page,func():
+	_label(tr("CAM_MODE"), Rect2(124,96,1170,65), page, 42, GREEN, "mode_select/cam_mode")
+	_label(tr("MODE_DESC"), Rect2(124,170,1170,94), page, 26, DIM, "mode_select/mode_desc")
+	_button(tr("CAM_CAMPAIGN"), Rect2(124,286,1170,104), page, func():
 		campaign_selected=true
 		finite_selected=false
-		_show("profiles"),30)
-	var free := _button(tr("MODE_FREE_TEN"),Rect2(124,408,1170,104),page,func():
+		_show("profiles"), 30, "mode_select/cam_campaign")
+	var free := _button(tr("MODE_FREE_TEN"), Rect2(124,408,1170,104), page, func():
 		campaign_selected=false
 		finite_selected=true
-		_show("profiles"),30)
+		_show("profiles"), 30, "mode_select/free")
 	free.disabled=ending_gallery.is_empty()
-	_button(tr("MODE_ENDLESS"),Rect2(124,530,1170,104),page,func():
+	_button(tr("MODE_ENDLESS"), Rect2(124,530,1170,104), page, func():
 		campaign_selected=false
 		finite_selected=false
-		_show("profiles"),30)
-	_button("CLASSIC",Rect2(124,652,1170,104),page,func(): _show("classic"),30)
-	_figma_nav(tr("VIS_BACK"),Rect2(124,802,250,60),func(): _show("menu"))
+		_show("profiles"), 30, "mode_select/mode_endless")
+	_button("CLASSIC", Rect2(124,652,1170,104), page, func(): _show("classic"), 30, "mode_select/button")
+	_figma_nav(tr("VIS_BACK"), Rect2(124,802,250,60), func(): _show("menu"), "mode_select/vis_back")
 
 # New UI export: use the supplied typefaces throughout the terminal.
 # Previously verified repository copies are the development fallback.
@@ -2268,8 +2288,10 @@ func _boot_font(title: bool) -> Font:
 		else: figma_boot_body_font=source
 		return source
 	return terminal_font
-func _boot_label(value: String,rect: Rect2,point: int,tint: Color,center: bool) -> Label:
-	var item:=_label(value,rect,page,point,tint)
+func _boot_label(value: String,rect: Rect2,point: int,tint: Color,center: bool, slot: String="") -> Label:
+	var item:=_label(value,rect,page,point,tint,slot)
+	point=SceneLayout.font_size(slot,rect,point)
+	rect=item.get_rect()
 	var face: Font=_boot_font(false)
 	item.add_theme_font_override("font",face)
 	item.add_theme_font_size_override("font_size",Access.fit_font(face,value,point,text_scale,rect.size,true))
@@ -2282,23 +2304,23 @@ func _boot_button_style(item: Button,rect: Rect2,wrapped: bool) -> void:
 	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,27,text_scale,rect.size-Vector2(16,8),wrapped))
 	item.size=rect.size
 func _campaign_boot_intro() -> void:
-	var signal_text:=_boot_label(tr("CAM_ACT_RANGE")+" 01–03  //  "+tr("CAM_ACT_SIGNAL_0"),Rect2(88,230,1258,48),25,Color("a1d8a0"),true)
+	var signal_text:=_boot_label(tr("CAM_ACT_RANGE")+" 01–03  //  "+tr("CAM_ACT_SIGNAL_0"), Rect2(88,230,1258,48), 25, Color("a1d8a0"), true, "act_boot/signal_text")
 	signal_text.name="BootSignal"
-	var dialogue:=_boot_label(tr("CAM_ACT_0"),Rect2(124,381,1170,300),30,GREEN,true)
+	var dialogue:=_boot_label(tr("CAM_ACT_0"), Rect2(124,381,1170,300), 30, GREEN, true, "act_boot/dialogue")
 	dialogue.name="ActDialogue"
 	_animate_transmission(dialogue)
-	var records:=_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(),Rect2(124,705,696,52),27,DIM,false)
+	var records:=_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,696,52), 27, DIM, false, "act_boot/records")
 	records.name="BootRecords"
 	var start_rect:=Rect2(987,810,300,90)
-	var start:=_button(tr("GUIDE_START").replace(" ","\n"),start_rect,page,func():
+	var start:=_button(tr("GUIDE_START").replace(" ","\n"), start_rect, page, func():
 		campaign.acknowledge(sector_number)
 		_save_session()
-		_show("shop" if _shop_available() else "game"))
+		_show("shop" if _shop_available() else "game"), 27, "act_boot/start")
 	start.name="BootStart"
 	start.tooltip_text=tr("GUIDE_START")
 	_boot_button_style(start,start_rect,true)
 	var back_rect:=Rect2(124,825,250,60)
-	var back:=_figma_nav(tr("VIS_BACK"),back_rect,func(): _show("menu"))
+	var back:=_figma_nav(tr("VIS_BACK"), back_rect, func(): _show("menu"), "act_boot/back")
 	back.name="BootBack"
 	_boot_button_style(back,back_rect,false)
 func _campaign_intro() -> void:
@@ -2307,35 +2329,35 @@ func _campaign_intro() -> void:
 		_campaign_boot_intro()
 		return
 	if act==3:
-		var signal_text:=_boot_label(tr("CAM_ACT_RANGE")+" 10  //  "+tr("CAM_ACT_SIGNAL_3"),Rect2(88,230,1258,48),25,Color("d36c60"),true)
+		var signal_text:=_boot_label(tr("CAM_ACT_RANGE")+" 10  //  "+tr("CAM_ACT_SIGNAL_3"), Rect2(88,230,1258,48), 25, Color("d36c60"), true, "act_other/signal_text")
 		signal_text.name="AdminSignal"
-		var text:=_boot_label(tr("CAM_ACT_3"),Rect2(124,367,1170,285),30,GREEN,true)
+		var text:=_boot_label(tr("CAM_ACT_3"), Rect2(124,367,1170,285), 30, GREEN, true, "act_other/text")
 		text.name="ActDialogue"
 		_animate_transmission(text)
-		_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(),Rect2(124,705,696,52),27,DIM,false)
-		_button(tr("CAM_ENTER"),Rect2(987,803,300,60),page,func():
+		_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,696,52), 27, DIM, false, "act_other/cam_records")
+		_button(tr("CAM_ENTER"), Rect2(987,803,300,60), page, func():
 			campaign.acknowledge(sector_number)
 			_save_session()
-			_show("shop" if _shop_available() else "game"))
-		_figma_nav(tr("VIS_BACK"),Rect2(124,803,250,60),func(): _show("menu"))
+			_show("shop" if _shop_available() else "game"), 27, "act_other/cam_enter")
+		_figma_nav(tr("VIS_BACK"), Rect2(124,803,250,60), func(): _show("menu"), "act_other/vis_back")
 		return
 	var tint: Color=[Color("a1d8a0"),Color("e5b86c"),Color("a0c2c4"),Color("d36c60")][act]
 	var ranges: Array[String]=["01–03","04–06","07–09","10"]
-	_label(tr("CAM_ACT_RANGE")+" "+ranges[act]+"  //  "+tr("CAM_ACT_SIGNAL_%d" % act),Rect2(124,306 if act==2 else (277 if act==3 else 298),1170,48),page,25,tint)
-	var dialogue:=_label(tr("CAM_ACT_%d" % act),Rect2(124,371 if act==2 else (343 if act==3 else 363),696,300),page,30)
+	_label(tr("CAM_ACT_RANGE")+" "+ranges[act]+"  //  "+tr("CAM_ACT_SIGNAL_%d" % act), Rect2(124,306 if act==2 else (277 if act==3 else 298),1170,48), page, 25, tint, "act_other/cam_act_range")
+	var dialogue:=_label(tr("CAM_ACT_%d" % act), Rect2(124,371 if act==2 else (343 if act==3 else 363),696,300), page, 30, GREEN, "act_other/dialogue")
 	dialogue.name="ActDialogue"
 	_animate_transmission(dialogue)
 	var plate:=ActPlate.new()
 	plate.name="ActIllustration"
 	plate.act_index=act
 	plate.reduced_motion=reduced
-	_place(plate,Rect2(850,353,470,372),page)
-	_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(),Rect2(124,705,696,52),page,27,DIM)
-	_button(tr("GUIDE_START" if act==0 else "CAM_ENTER"),Rect2(714,810,570,60),page,func():
+	_place(plate, Rect2(850,353,470,372), page, "act_other/plate")
+	_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,696,52), page, 27, DIM, "act_other/cam_records_2")
+	_button(tr("GUIDE_START" if act==0 else "CAM_ENTER"), Rect2(714,810,570,60), page, func():
 		campaign.acknowledge(sector_number)
 		_save_session()
-		_show("shop" if _shop_available() else "game"))
-	_button(tr("VIS_BACK"),Rect2(124,810,570,60),page,func(): _show("menu"))
+		_show("shop" if _shop_available() else "game"), 27, "act_other/guide_start")
+	_button(tr("VIS_BACK"), Rect2(124,810,570,60), page, func(): _show("menu"), 27, "act_other/vis_back_2")
 func _campaign_boss() -> void:
 	var id: String=campaign.boss_pending(sector_number)
 	var kind: String=campaign.phase_kind(sector_number)
@@ -2357,8 +2379,9 @@ func _campaign_boss() -> void:
 	if campaign.reworked: trial.encounter_title=id
 	elif id=="LOOP": trial.encounter_title="LOOP // %d/2" % (campaign.loop_phase+1)
 	elif id=="ADMIN": trial.encounter_title="ADMIN // %d/3" % (campaign.admin_phase+1)
-	trial.position=Vector2(80,180)
-	trial.size=Vector2(1266,710)
+	var view_rect: Rect2=SceneLayout.rect("campaign_boss_host/ViewHost",Rect2(80,180,1266,710))
+	trial.position=view_rect.position
+	trial.size=view_rect.size
 	trial.theme=theme
 	trial.high_contrast=high_contrast
 	trial.large_symbols=large_symbols
@@ -2384,9 +2407,9 @@ func _campaign_boss() -> void:
 	if trial.kind!="ADMIN_LINK": _play_immersion(Immersion.identity(trial.kind),true)
 
 func _campaign_boundary() -> void:
-	_label("ACT IV // ADMIN",Rect2(124,215,1170,80),page,42,AMBER)
-	_label(tr("CAM_BOUNDARY"),Rect2(124,320,1170,300),page,32)
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
+	_label("ACT IV // ADMIN", Rect2(124,215,1170,80), page, 42, AMBER, "campaign_boundary/label")
+	_label(tr("CAM_BOUNDARY"), Rect2(124,320,1170,300), page, 32, GREEN, "campaign_boundary/cam_boundary")
+	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "campaign_boundary/vis_back")
 
 func _capture_checkpoint() -> void:
 	act_checkpoint={"sector":sector_number,"profile":profile,"hp":run_hp,"seed":active_seed,"economy":economy.snapshot(),"campaign":campaign.snapshot()}
@@ -2427,21 +2450,21 @@ func _retry_checkpoint() -> void:
 	_save_session()
 	_show("campaign_intro" if campaign.needs_intro(sector_number) else "game")
 func _campaign_recovery() -> void:
-	_label(tr("CAM_RETRY"),Rect2(124,215,1170,80),page,42,RED)
-	_label(tr("CAM_RETRY_HARD" if profile==3 else ("CAM_RETRY_SECTOR" if profile==0 else "CAM_RETRY_ACT")),Rect2(124,320,1170,280),page,32)
-	_button(tr("CAM_ENTER"),Rect2(124,810,570,60),page,_retry_checkpoint)
-	_button(tr("VIS_BACK"),Rect2(714,810,570,60),page,func(): _show("menu"))
+	_label(tr("CAM_RETRY"), Rect2(124,215,1170,80), page, 42, RED, "campaign_recovery/cam_retry")
+	_label(tr("CAM_RETRY_HARD" if profile==3 else ("CAM_RETRY_SECTOR" if profile==0 else "CAM_RETRY_ACT")), Rect2(124,320,1170,280), page, 32, GREEN, "campaign_recovery/cam_retry_hard")
+	_button(tr("CAM_ENTER"), Rect2(124,810,570,60), page, _retry_checkpoint, 27, "campaign_recovery/cam_enter")
+	_button(tr("VIS_BACK"), Rect2(714,810,570,60), page, func(): _show("menu"), 27, "campaign_recovery/vis_back")
 func _campaign_route() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
-	var route_dialogue:=_label(tr("NARR_ARCHIVE_%02d" % sector_number)+"\n\n"+tr("RC7_ARCHIVE_DESC" if economy.choice_mode else ("COMPACT_ROUTE_DESC" if campaign.compact else "CAM_ROUTE_DESC")),Rect2(124,310,1170,220),page,30)
+	var route_dialogue:=_label(tr("NARR_ARCHIVE_%02d" % sector_number)+"\n\n"+tr("RC7_ARCHIVE_DESC" if economy.choice_mode else ("COMPACT_ROUTE_DESC" if campaign.compact else "CAM_ROUTE_DESC")), Rect2(124,310,1170,220), page, 30, GREEN, "campaign_route/route_dialogue")
 	_animate_transmission(route_dialogue)
-	_button(tr("COMPACT_READ" if campaign.compact else "CAM_ARCHIVE"),Rect2(124,575,1170,80),page,func(): _show("campaign_archive"))
-	_button(tr("COMPACT_SKIP" if campaign.compact else "CAM_SKIP"),Rect2(124,680,1170,80),page,func():
+	_button(tr("COMPACT_READ" if campaign.compact else "CAM_ARCHIVE"), Rect2(124,575,1170,80), page, func(): _show("campaign_archive"), 27, "campaign_route/compact_read")
+	_button(tr("COMPACT_SKIP" if campaign.compact else "CAM_SKIP"), Rect2(124,680,1170,80), page, func():
 		if campaign.choose_route(sector_number,false):
 			_save_session()
 			_advance_sector()
-			if screen=="game" and _shop_available(): _show("shop"))
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
+			if screen=="game" and _shop_available(): _show("shop"), 27, "campaign_route/compact_skip")
+	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "campaign_route/vis_back")
 func _keep_compact_archive() -> void:
 	if screen!="campaign_archive" or not campaign.active or not campaign.compact or not pending_sector or not campaign.choose_route(sector_number,true): return
 	collection.recover("MEMORY_%02d" % sector_number)
@@ -2454,12 +2477,12 @@ func _campaign_archive() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
 	if campaign.compact:
 		var record: String="MEMORY_%02d" % sector_number
-		var text_record:=_label(tr("COL_BODY_"+record),Rect2(124,320,1170,380),page,30)
+		var text_record:=_label(tr("COL_BODY_"+record), Rect2(124,320,1170,380), page, 30, GREEN, "campaign_archive/text_record")
 		text_record.name="RecoveredRecord"
 		_animate_transmission(text_record)
-		var save_record:=_button(tr("COMPACT_KEEP"),Rect2(124,810,570,60),page,_keep_compact_archive)
+		var save_record:=_button(tr("COMPACT_KEEP"), Rect2(124,810,570,60), page, _keep_compact_archive, 27, "campaign_archive/save_record")
 		save_record.name="KeepRecord"
-		_button(tr("VIS_BACK"),Rect2(714,810,570,60),page,func(): _show("campaign_route"))
+		_button(tr("VIS_BACK"), Rect2(714,810,570,60), page, func(): _show("campaign_route"), 27, "campaign_archive/vis_back")
 		return
 	var trial := ChallengeUI.new()
 	trial.emblem_host=header_emblem_slot
@@ -2467,8 +2490,9 @@ func _campaign_archive() -> void:
 	trial.kind=Campaign.ARCHIVES[sector_number]
 	trial.campaign_encounter=true
 	trial.encounter_hp=Profiles.HP[profile]
-	trial.position=Vector2(80,180)
-	trial.size=Vector2(1266,710)
+	var view_rect: Rect2=SceneLayout.rect("campaign_archive/ViewHost",Rect2(80,180,1266,710))
+	trial.position=view_rect.position
+	trial.size=view_rect.size
 	trial.theme=theme
 	trial.high_contrast=high_contrast
 	trial.large_symbols=large_symbols
@@ -2492,16 +2516,16 @@ func _campaign_archive() -> void:
 
 func _admin_intro() -> void:
 	if not campaign.active or not pending_sector or campaign.boss_pending(sector_number)!="ADMIN": return
-	_label("ADMIN // ROOT ACCESS",Rect2(124,215,1170,90),page,48,RED)
-	var admin_dialogue:=_label(tr("RC7_ADMIN_INTRO" if campaign.reworked else "CAM_ADMIN_INTRO"),Rect2(124,330,1170,350),page,32)
+	_label("ADMIN // ROOT ACCESS", Rect2(124,215,1170,90), page, 48, RED, "admin_intro/label")
+	var admin_dialogue:=_label(tr("RC7_ADMIN_INTRO" if campaign.reworked else "CAM_ADMIN_INTRO"), Rect2(124,330,1170,350), page, 32, GREEN, "admin_intro/admin_dialogue")
 	_animate_transmission(admin_dialogue)
 	var emblem:=BossEmblem.new()
 	emblem.boss_id="ADMIN"
 	emblem.reduced_motion=reduced
 	_place(emblem,Rect2(Vector2.ZERO,header_emblem_slot.size),header_emblem_slot)
-	var enter:=_button(tr("CAM_ENTER"),Rect2(124,810,570,60),page,func(): _launch_boss_intro("ADMIN","campaign_boss"))
+	var enter:=_button(tr("CAM_ENTER"), Rect2(124,810,570,60), page, func(): _launch_boss_intro("ADMIN","campaign_boss"), 27, "admin_intro/enter")
 	enter.name="AdminIntroContinue"
-	_button(tr("VIS_BACK"),Rect2(714,810,570,60),page,func(): _show("menu"))
+	_button(tr("VIS_BACK"), Rect2(714,810,570,60), page, func(): _show("menu"), 27, "admin_intro/vis_back")
 	if not campaign.admin_intro_seen:
 		campaign.admin_intro_seen=true
 		audio.play_event("admin_intro")
@@ -2512,18 +2536,18 @@ func _ending_choice() -> void:
 	if not campaign.ending.is_empty():
 		_show("ending_scene")
 		return
-	_label(tr("CAM_FINAL_DESC")+"  "+tr("CAM_RECORDS")+" %d/3" % campaign.records.size(),Rect2(124,282,1170,100),page,27)
+	_label(tr("CAM_FINAL_DESC")+"  "+tr("CAM_RECORDS")+" %d/3" % campaign.records.size(), Rect2(124,282,1170,100), page, 27, GREEN, "ending_choice/cam_final_desc")
 	var y: int=400
 	for id in Campaign.ENDINGS:
-		var choice := _button(id,Rect2(124,y,490,75),page,_choose_ending.bind(id),29)
+		var choice := _button(id, Rect2(124,y,490,75), page, _choose_ending.bind(id), 29, "ending_choice/choice")
 		choice.name="EndingChoice_"+id
 		choice.disabled=not campaign.can_end(id)
-		_label(tr("CAM_REQUIRE_"+id),Rect2(635,y,650,80),page,25,DIM)
+		_label(tr("CAM_REQUIRE_"+id), Rect2(635,y,650,80), page, 25, DIM, "ending_choice/cam_require_")
 		y+=96
-	var rewrite := _button(tr("CAM_REWRITE_TRIAL"),Rect2(124,705,1170,65),page,func(): _launch_boss_intro("REWRITE","rewrite_trial"),25)
+	var rewrite := _button(tr("CAM_REWRITE_TRIAL"), Rect2(124,705,1170,65), page, func(): _launch_boss_intro("REWRITE","rewrite_trial"), 25, "ending_choice/rewrite")
 	rewrite.name="EndingRewriteTrial"
 	rewrite.disabled=campaign.records.size()!=3 or campaign.rewrite_done
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
+	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "ending_choice/vis_back")
 func _rewrite_trial() -> void:
 	if not campaign.cleared.has(10) or campaign.records.size()!=3 or campaign.rewrite_done or not campaign.ending.is_empty(): return
 	var trial := ChallengeUI.new()
@@ -2532,8 +2556,9 @@ func _rewrite_trial() -> void:
 	trial.kind="REWRITE"
 	trial.campaign_encounter=true
 	trial.encounter_hp=Profiles.HP[profile]
-	trial.position=Vector2(80,180)
-	trial.size=Vector2(1266,710)
+	var view_rect: Rect2=SceneLayout.rect("rewrite_trial_host/ViewHost",Rect2(80,180,1266,710))
+	trial.position=view_rect.position
+	trial.size=view_rect.size
 	trial.theme=theme
 	trial.high_contrast=high_contrast
 	trial.large_symbols=large_symbols
@@ -2561,32 +2586,32 @@ func _ending_scene(id: String) -> void:
 	if id not in Campaign.ENDINGS: return
 	var tint: Color=Color("d36c60") if id=="SHUTDOWN" else (Color("e5b86c") if id=="CONTAINMENT" else Color("a1d8a0"))
 	var replay: bool=screen=="gallery_preview"
-	var status_label:=_label(tr("CAM_FINAL_STATUS")+" // "+tr("CAM_END_STATUS_"+id),Rect2(124,190,1170,54),page,25,tint)
+	var status_label:=_label(tr("CAM_FINAL_STATUS")+" // "+tr("CAM_END_STATUS_"+id), Rect2(124,190,1170,54), page, 25, tint, "ending_scene/status_label")
 	status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var plate:=EndingPlate.new()
 	plate.name="EndingIllustration"
 	plate.ending_id=id
 	plate.reduced_motion=reduced or clear_display
-	_place(plate,Rect2(453,257,520,407),page)
-	var dialogue:=_label(tr("CAM_END_"+id),Rect2(124,683,1170,110),page,27)
+	_place(plate, Rect2(453,257,520,407), page, "ending_scene/plate")
+	var dialogue:=_label(tr("CAM_END_"+id), Rect2(124,683,1170,110), page, 27, GREEN, "ending_scene/dialogue")
 	dialogue.name="EndingDialogue"
 	dialogue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_animate_transmission(dialogue)
 	if not replay:
-		var gallery_button:=_button(tr("CAM_GALLERY"),Rect2(844,825,450,60),page,func():
+		var gallery_button:=_button(tr("CAM_GALLERY"), Rect2(844,825,450,60), page, func():
 			gallery_index=Campaign.ENDINGS.find(id)
-			_show("gallery"))
+			_show("gallery"), 27, "ending_scene/gallery_button")
 		gallery_button.name="EndingGallery"
-	var back_button:=_figma_nav(tr("VIS_BACK"),Rect2(124,825,250,60),func(): _show("gallery" if replay else "menu"))
+	var back_button:=_figma_nav(tr("VIS_BACK"), Rect2(124,825,250,60), func(): _show("gallery" if replay else "menu"), "ending_scene/back_button")
 	back_button.name="EndingBack"
 # New UI: native ending carousel. The locked story remains inaccessible.
 func _collection_menu() -> void:
-	_label(tr("FIGMA_COLLECTION_INTRO"),Rect2(124,270,1170,65),page,28,DIM)
-	var records:=_button(tr("FIGMA_MEMORY_RECORDS")+"  %d/3" % collection.archives.size(),Rect2(124,350,1170,110),page,func(): _show("archives"),27)
+	_label(tr("FIGMA_COLLECTION_INTRO"), Rect2(124,270,1170,65), page, 28, DIM, "collection/figma_collection_intro")
+	var records:=_button(tr("FIGMA_MEMORY_RECORDS")+"  %d/3" % collection.archives.size(), Rect2(124,350,1170,110), page, func(): _show("archives"), 27, "collection/records")
 	records.name="CollectionRecords"
-	var endings:=_button(tr("FIGMA_ENDING_GALLERY")+"  %d/3" % ending_gallery.size(),Rect2(124,484,1170,110),page,func(): _show("gallery"),27)
+	var endings:=_button(tr("FIGMA_ENDING_GALLERY")+"  %d/3" % ending_gallery.size(), Rect2(124,484,1170,110), page, func(): _show("gallery"), 27, "collection/endings")
 	endings.name="CollectionEndings"
-	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("menu"))
+	_figma_nav(tr("VIS_BACK"), Rect2(124,810,250,60), func(): _show("menu"), "collection/vis_back")
 func _gallery() -> void:
 	gallery_index=posmod(gallery_index,Campaign.ENDINGS.size())
 	var selected: String=Campaign.ENDINGS[gallery_index]
@@ -2596,18 +2621,18 @@ func _gallery() -> void:
 	plate.ending_id=selected
 	plate.reduced_motion=reduced or clear_display or not unlocked
 	if not unlocked: plate.modulate.a=0.28
-	_place(plate,Rect2(451,248,524,430),page)
+	_place(plate, Rect2(451,248,524,430), page, "ending_gallery/plate")
 	for id in Campaign.ENDINGS:
-		var card:=_button(id+" // "+tr("CAM_UNLOCKED" if ending_gallery.has(id) else "CAM_LOCKED"),Rect2(254,722,918,68),page,_show_gallery_ending.bind(id),29)
+		var card:=_button(id+" // "+tr("CAM_UNLOCKED" if ending_gallery.has(id) else "CAM_LOCKED"), Rect2(254,722,918,68), page, _show_gallery_ending.bind(id), 29, "ending_gallery/card")
 		card.name="EndingCard_"+id
 		card.disabled=not ending_gallery.has(id)
 		card.visible=id==selected
 		card.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		card.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
-	_gallery_arrow(-1,Rect2(120,397,106,120))
-	_gallery_arrow(1,Rect2(1200,397,106,120))
-	_figma_nav(tr("VIS_BACK"),Rect2(124,825,250,60),func(): _show("collection"))
-	_button(tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size(),Rect2(760,825,534,60),page,func(): _show("archives"),24)
+	_gallery_arrow(-1, SceneLayout.rect("ending_gallery/gallery_arrow", Rect2(120,397,106,120)))
+	_gallery_arrow(1, SceneLayout.rect("ending_gallery/gallery_arrow_2", Rect2(1200,397,106,120)))
+	_figma_nav(tr("VIS_BACK"), Rect2(124,825,250,60), func(): _show("collection"), "ending_gallery/vis_back")
+	_button(tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size(), Rect2(760,825,534,60), page, func(): _show("archives"), 24, "ending_gallery/collection_archives")
 func _gallery_arrow(direction: int,rect: Rect2) -> void:
 	var b:=_button("‹" if direction<0 else "›",rect,page,func():
 		gallery_index=posmod(gallery_index+direction,Campaign.ENDINGS.size())
@@ -2638,8 +2663,9 @@ func _classic() -> void:
 	view.model=classic
 	view.playing=screen=="classic_play"
 	view.text_scale=text_scale
-	view.position=Vector2(80,180)
-	view.size=Vector2(1266,710)
+	var view_rect: Rect2=SceneLayout.rect("classic_host/ViewHost",Rect2(80,180,1266,710))
+	view.position=view_rect.position
+	view.size=view_rect.size
 	view.theme=theme
 	view.high_contrast=high_contrast
 	view.large_symbols=large_symbols
@@ -2649,9 +2675,9 @@ func _classic() -> void:
 	view.ui_clicked.connect(func(): audio.play_event("menu_click"))
 	page.add_child(view)
 func _free_complete() -> void:
-	_label(tr("MODE_FREE_COMPLETE"),Rect2(124,215,1170,100),page,42,AMBER)
-	_label(tr("MODE_FREE_RESULT")+("\nHP %d" % run_hp if economy.choice_mode else "\nCR %d / HP %d" % [economy.credits,run_hp]),Rect2(124,350,1170,300),page,32)
-	_button(tr("VIS_BACK"),Rect2(124,810,570,60),page,func(): _show("menu"))
+	_label(tr("MODE_FREE_COMPLETE"), Rect2(124,215,1170,100), page, 42, AMBER, "free_complete/mode_free_complete")
+	_label(tr("MODE_FREE_RESULT")+("\nHP %d" % run_hp if economy.choice_mode else "\nCR %d / HP %d" % [economy.credits,run_hp]), Rect2(124,350,1170,300), page, 32, GREEN, "free_complete/mode_free_result")
+	_button(tr("VIS_BACK"), Rect2(124,810,570,60), page, func(): _show("menu"), 27, "free_complete/vis_back")
 
 func _update_music() -> void:
 	if not is_instance_valid(audio): return
@@ -2659,14 +2685,14 @@ func _update_music() -> void:
 	audio.select_music(Atmosphere.scene_theme(screen,campaign.active,campaign.act_index(sector_number),campaign.boss_pending(sector_number),ending_id,challenge_kind))
 
 func _archives() -> void:
-	_label(tr("COLLECTION_ARCHIVE_DESC"),Rect2(124,280,1170,80),page,25,DIM)
+	_label(tr("COLLECTION_ARCHIVE_DESC"), Rect2(124,280,1170,80), page, 25, DIM, "archives/collection_archive_desc")
 	for i in range(Collection.RECORDS.size()):
 		var id: String=Collection.RECORDS[i]
 		var unlocked: bool=collection.archives.has(id)
-		var item:=_button(id+" // "+tr("COL_TITLE_"+id if unlocked else "CAM_LOCKED"),Rect2(124,380+i*120,1170,92),page,_open_archive.bind(id),28)
+		var item:=_button(id+" // "+tr("COL_TITLE_"+id if unlocked else "CAM_LOCKED"), Rect2(124,380+i*120,1170,92), page, _open_archive.bind(id), 28, "archives/item")
 		item.name="ArchiveCard_"+id
 		item.disabled=not unlocked
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("collection"))
+	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("collection"), 27, "archives/vis_back")
 func _open_archive(id: String) -> void:
 	if not collection.archives.has(id) or not Collection.RECORDS.has(id): return
 	archive_preview=id
@@ -2675,47 +2701,47 @@ func _archive_preview() -> void:
 	if not Collection.RECORDS.has(archive_preview) or not collection.archives.has(archive_preview):
 		_show("archives")
 		return
-	var record:=_label(tr("COL_BODY_"+archive_preview),Rect2(124,320,1170,380),page,30)
+	var record:=_label(tr("COL_BODY_"+archive_preview), Rect2(124,320,1170,380), page, 30, GREEN, "archive_preview/record")
 	record.name="ArchiveText"
-	_label(tr("COLLECTION_READ_ONLY"),Rect2(124,727,1170,50),page,24,DIM)
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("archives"))
+	_label(tr("COLLECTION_READ_ONLY"), Rect2(124,727,1170,50), page, 24, DIM, "archive_preview/collection_read_only")
+	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("archives"), 27, "archive_preview/vis_back")
 
 func _performance() -> void:
-	_label(tr("PERF_TITLE"),Rect2(124,205,1170,76),page,42)
+	_label(tr("PERF_TITLE"), Rect2(124,205,1170,76), page, 42, GREEN, "performance/perf_title")
 	var panel:=PerformancePanel.new()
 	panel.name="PerformanceReadout"
-	_place(panel,Rect2(124,310,1170,450),page)
-	_button(tr("VIS_BACK"),Rect2(124,810,350,60),page,func(): _show("menu"))
+	_place(panel, Rect2(124,310,1170,450), page, "performance/panel")
+	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "performance/vis_back")
 
 func _accessibility() -> void:
 	_settings_nav("accessibility")
-	var contrast_button:=_button(tr("ACC_CONTRAST")+": "+_on_off(high_contrast),Rect2(124,318,1170,60),page,func():
+	var contrast_button:=_button(tr("ACC_CONTRAST")+": "+_on_off(high_contrast), Rect2(124,318,1170,60), page, func():
 		high_contrast=not high_contrast
 		theme=_terminal_theme()
 		_save_session()
-		_show("accessibility"))
+		_show("accessibility"), 27, "settings_accessibility/contrast_button")
 	contrast_button.name="ContrastSetting"
-	var symbols_button:=_button(tr("ACC_SYMBOLS")+": "+_on_off(large_symbols),Rect2(124,388,1170,60),page,func():
+	var symbols_button:=_button(tr("ACC_SYMBOLS")+": "+_on_off(large_symbols), Rect2(124,388,1170,60), page, func():
 		large_symbols=not large_symbols
 		_save_session()
-		_show("accessibility"))
+		_show("accessibility"), 27, "settings_accessibility/symbols_button")
 	symbols_button.name="SymbolsSetting"
-	var clear_button:=_button(tr("ACC_CLEAR")+": "+_on_off(clear_display),Rect2(124,458,1170,60),page,func():
+	var clear_button:=_button(tr("ACC_CLEAR")+": "+_on_off(clear_display), Rect2(124,458,1170,60), page, func():
 		clear_display=not clear_display
 		_apply()
-		_show("accessibility"))
+		_show("accessibility"), 27, "settings_accessibility/clear_button")
 	clear_button.name="ClearDisplaySetting"
-	_button(tr("VIS_MOTION")+": "+_on_off(reduced),Rect2(124,528,1170,60),page,func():
+	_button(tr("VIS_MOTION")+": "+_on_off(reduced), Rect2(124,528,1170,60), page, func():
 		reduced=not reduced
 		_apply()
-		_show("accessibility"))
-	var lamp:=_button(tr("RC_LAMP")+": "+_on_off(lamp_animation),Rect2(124,598,1170,60),page,func():
+		_show("accessibility"), 27, "settings_accessibility/vis_motion")
+	var lamp:=_button(tr("RC_LAMP")+": "+_on_off(lamp_animation), Rect2(124,598,1170,60), page, func():
 		lamp_animation=not lamp_animation
 		_save_session()
-		_show("accessibility"))
+		_show("accessibility"), 27, "settings_accessibility/lamp")
 	lamp.name="LampSetting"
-	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100),Rect2(124,668,1170,60),page,func(): _show("text_scale"))
-	_label(tr("ACC_KEYS"),Rect2(124,748,1170,104),page,20)
+	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100), Rect2(124,668,1170,60), page, func(): _show("text_scale"), 27, "settings_accessibility/polish_text_scale")
+	_label(tr("ACC_KEYS"), Rect2(124,748,1170,104), page, 20, GREEN, "settings_accessibility/acc_keys")
 
 func _ui_preferences() -> Array:
 	return [is_uk,high_contrast,large_symbols,clear_display,text_scale,reduced]
@@ -2750,16 +2776,16 @@ func _pause_overlay() -> void:
 	header_title=null
 	header_cursor=null
 	header_emblem_slot=null
-	var panel:=_panel(Rect2(396,237,634,488))
+	var panel:=_panel(Rect2(396,237,634,488), "pause/panel")
 	panel.mouse_filter=Control.MOUSE_FILTER_STOP
-	var caption:=_label(tr("REF_PAUSE"),Rect2(32,26,570,70),panel,40,AMBER)
+	var caption:=_label(tr("REF_PAUSE"), Rect2(32,26,570,70), panel, 40, AMBER, "pause/caption")
 	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_title_face(caption,40)
-	var resume:=_button(tr("REF_PAUSE_CONTINUE"),Rect2(42,122,550,82),panel,_resume_pause,32)
+	var resume:=_button(tr("REF_PAUSE_CONTINUE"), Rect2(42,122,550,82), panel, _resume_pause, 32, "pause/resume")
 	resume.name="PauseContinue"
-	var settings:=_button(tr("VIS_SETTINGS"),Rect2(42,222,550,82),panel,func(): _show("settings"),32)
+	var settings:=_button(tr("VIS_SETTINGS"), Rect2(42,222,550,82), panel, func(): _show("settings"), 32, "pause/settings")
 	settings.name="PauseSettings"
-	var exit:=_button(tr("REF_EXIT_LEVEL"),Rect2(42,322,550,82),panel,_exit_paused_level,32)
+	var exit:=_button(tr("REF_EXIT_LEVEL"), Rect2(42,322,550,82), panel, _exit_paused_level, 32, "pause/exit")
 	exit.name="PauseExitLevel"
 	resume.grab_focus()
 func _pause_settings_page(next: String) -> void:
@@ -2835,15 +2861,15 @@ func back_shortcut() -> bool:
 	return true
 
 func _content_warning() -> void:
-	_label(tr("RC_WARNING_TITLE"),Rect2(124,210,1170,74),page,42,AMBER)
-	_label(tr("RC_WARNING_TEXT"),Rect2(124,305,1170,230),page,34)
-	_button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"),Rect2(124,560,1170,62),page,func():
+	_label(tr("RC_WARNING_TITLE"), Rect2(124,210,1170,74), page, 42, AMBER, "content_warning/rc_warning_title")
+	_label(tr("RC_WARNING_TEXT"), Rect2(124,305,1170,230), page, 34, GREEN, "content_warning/rc_warning_text")
+	_button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"), Rect2(124,560,1170,62), page, func():
 		is_uk=not is_uk
 		TranslationServer.set_locale("uk" if is_uk else "en")
-		_show("warning"),25)
-	var normal:=_button(tr("RC_WARNING_CONTINUE"),Rect2(124,650,1170,64),page,_accept_warning.bind(false),30)
+		_show("warning"), 25, "content_warning/vis_language")
+	var normal:=_button(tr("RC_WARNING_CONTINUE"), Rect2(124,650,1170,64), page, _accept_warning.bind(false), 30, "content_warning/normal")
 	normal.name="WarningContinue"
-	var safe:=_button(tr("RC_WARNING_SAFE"),Rect2(124,734,1170,72),page,_accept_warning.bind(true),28)
+	var safe:=_button(tr("RC_WARNING_SAFE"), Rect2(124,734,1170,72), page, _accept_warning.bind(true), 28, "content_warning/safe")
 	safe.name="WarningSafe"
 func _accept_warning(safe: bool) -> void:
 	if not warning_pending: return
@@ -2871,13 +2897,13 @@ func _request_profile(next_profile: int,story: bool,finite: bool) -> void:
 	requested_finite=finite
 	_show("confirm_run")
 func _confirm_run() -> void:
-	_label(tr("POLISH_REPLACE_TITLE"),Rect2(124,240,1170,100),page,42,AMBER)
-	_label(tr("POLISH_REPLACE_BODY"),Rect2(124,365,1170,200),page,32)
-	var cancel:=_button(tr("POLISH_CANCEL"),Rect2(719,730,575,72),page,func(): _show("profiles"))
+	_label(tr("POLISH_REPLACE_TITLE"), Rect2(124,240,1170,100), page, 42, AMBER, "confirm_run/polish_replace_title")
+	_label(tr("POLISH_REPLACE_BODY"), Rect2(124,365,1170,200), page, 32, GREEN, "confirm_run/polish_replace_body")
+	var cancel:=_button(tr("POLISH_CANCEL"), Rect2(719,730,575,72), page, func(): _show("profiles"), 27, "confirm_run/cancel")
 	cancel.name="ConfirmCancel"
 	cancel.add_theme_color_override("font_focus_color",AMBER)
 	cancel.add_theme_stylebox_override("focus",_style(Color("1d2c1c"),AMBER,3))
-	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"),Rect2(124,730,575,72),page,func(): _start_profile(requested_profile,requested_campaign,requested_finite,true))
+	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"), Rect2(124,730,575,72), page, func(): _start_profile(requested_profile,requested_campaign,requested_finite,true), 27, "confirm_run/confirm")
 	confirm.name="ConfirmAction"
 func _power_off() -> void:
 	if screen!="menu" or warning_pending or protocol_active: return
@@ -2885,14 +2911,14 @@ func _power_off() -> void:
 	shutdown_requested.emit()
 
 func _text_scale_page() -> void:
-	_button(tr("VIS_BACK"),Rect2(124,164,260,52),page,func(): _show("accessibility"),24)
-	_label(tr("POLISH_TEXT_SCALE"),Rect2(414,162,880,72),page,37)
-	_label(tr("POLISH_SCALE_DESC"),Rect2(124,300,1170,145),page,30)
+	_button(tr("VIS_BACK"), Rect2(124,164,260,52), page, func(): _show("accessibility"), 24, "settings_text_scale/vis_back")
+	_label(tr("POLISH_TEXT_SCALE"), Rect2(414,162,880,72), page, 37, GREEN, "settings_text_scale/polish_text_scale")
+	_label(tr("POLISH_SCALE_DESC"), Rect2(124,300,1170,145), page, 30, GREEN, "settings_text_scale/polish_scale_desc")
 	for i in range(4):
 		var value: float=[0.75,1.0,1.25,1.5][i]
-		var b:=_button("%d%% %s" % [roundi(value*100),"●" if is_equal_approx(value,text_scale) else ""],Rect2(124+float(i%2)*590,490+float(i/2)*110,570,88),page,func():
+		var b:=_button("%d%% %s" % [roundi(value*100),"●" if is_equal_approx(value,text_scale) else ""], Rect2(124+float(i%2)*590,490+float(i/2)*110,570,88), page, func():
 			text_scale=value
 			theme=_terminal_theme()
 			_save_session()
-			_show("text_scale"),32)
+			_show("text_scale"), 32, "settings_text_scale/b")
 		b.name="TextScale"+str(roundi(value*100))

@@ -1,4 +1,5 @@
 extends Control
+const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
 var large_symbols: bool=false
@@ -33,8 +34,14 @@ var next_button: Button
 func _ready() -> void:
 	step = clampi(start_at,0,8)
 	_build()
-func _label(value: String, p: Vector2, extent: Vector2, font_size: int) -> Label:
+func _label(value: String, p: Vector2, extent: Vector2, font_size: int, slot: String="") -> Label:
+	var original:=Rect2(p,extent)
+	var authored: Rect2=SceneLayout.rect(slot,original)
+	p=authored.position
+	extent=authored.size
+	font_size=SceneLayout.font_size(slot,original,font_size)
 	var l := Label.new()
+	SceneLayout.decorate(l,slot,original)
 	l.text = value
 	l.position = p
 	l.size = extent
@@ -43,13 +50,18 @@ func _label(value: String, p: Vector2, extent: Vector2, font_size: int) -> Label
 	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,font_size,text_scale,extent,true))
 	body.add_child(l)
 	return l
-func _button(value: String, p: Vector2, extent: Vector2, action: Callable) -> Button:
+func _button(value: String, p: Vector2, extent: Vector2, action: Callable, slot: String="") -> Button:
+	var original:=Rect2(p,extent)
+	var authored: Rect2=SceneLayout.rect(slot,original)
+	p=authored.position
+	extent=authored.size
 	var b := Button.new()
+	SceneLayout.decorate(b,slot,original)
 	b.text = value
 	b.position = p
 	b.size = extent
 	b.pressed.connect(func(): ui_clicked.emit(); action.call())
-	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,26,text_scale,extent-Vector2(20,12),false))
+	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,SceneLayout.font_size(slot,original,26),text_scale,extent-Vector2(20,12),false))
 	body.add_child(b)
 	return b
 func _build() -> void:
@@ -92,12 +104,12 @@ func _build() -> void:
 	if step == 4:
 		board.reveal(4)
 		board.flag(0)
-	var title:=_label(tr("TUT_TITLE_"+str(step))+"  //  %d / 9" % (step+1),Vector2(44,42),Vector2(1170,90),28)
+	var title:=_label(tr("TUT_TITLE_"+str(step))+"  //  %d / 9" % (step+1), Vector2(44,42), Vector2(1170,90), 28, "tutorial/title")
 	title.add_theme_color_override("font_color",Access.readable(Color("729b79"),high_contrast))
-	hint = _label("",Vector2(530,180),Vector2(680,330),28)
+	hint = _label("", Vector2(530,180), Vector2(680,330), 28, "tutorial/hint")
 	tool_button = null
 	if step>=5 and step!=7:
-		tool_button = _button(tr("VIS_REWIND") if step==5 else ("CLASSIC" if step==6 else tr("VIS_JOURNAL")),Vector2(530,530),Vector2(680,64),_lesson_tool)
+		tool_button = _button(tr("VIS_REWIND") if step==5 else ("CLASSIC" if step==6 else tr("VIS_JOURNAL")), Vector2(530,530), Vector2(680,64), _lesson_tool, "tutorial/tool_button")
 	if step==7:
 		practice.reset(1)
 		practice.choice_mode=true
@@ -105,13 +117,15 @@ func _build() -> void:
 		practice.prepare_rewards(1702,false)
 		for i in range(practice.reward_choices.size()):
 			var id: String=practice.reward_choices[i]
-			var b:=_button(tr("MOD_"+id),Vector2(44,175+i*100),Vector2(396,80),_choose_practice.bind(id))
+			var b:=_button(tr("MOD_"+id), Vector2(44,175+i*100), Vector2(396,80), _choose_practice.bind(id), "tutorial/b")
 			practice_buttons[id]=b
 			if id=="ASSISTANT": tool_button=b
-		practice_label = _label("",Vector2(44,484),Vector2(396,110),28)
+		practice_label = _label("", Vector2(44,484), Vector2(396,110), 28, "tutorial/practice_label")
 	var grid := GridContainer.new()
 	grid.columns = 4
-	grid.position = Vector2(44,175)
+	var field: Rect2=SceneLayout.rect("tutorial/LessonBoard",Rect2(44,175,396,396))
+	grid.position=field.position
+	var cell_extent: float=maxf(12.0,floorf((minf(field.size.x,field.size.y)-12.0)/4.0))
 	grid.name="LessonBoard"
 	grid.add_theme_constant_override("h_separation",4)
 	grid.add_theme_constant_override("v_separation",4)
@@ -120,23 +134,23 @@ func _build() -> void:
 	var focus: StyleBoxFlat=Access.focus_style(high_contrast)
 	for i in range(0 if step==7 else 16):
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(96,96)
+		b.custom_minimum_size = Vector2.ONE*cell_extent
 		b.add_theme_font_size_override("font_size",50 if large_symbols else 38)
 		b.add_theme_stylebox_override("focus",focus)
 		b.pressed.connect(_action.bind(i,"reveal"))
 		b.gui_input.connect(_cell_input.bind(i))
 		grid.add_child(b)
 		tiles.append(b)
-	previous_button = _button(tr("TUT_PREVIOUS"),Vector2(316,630),Vector2(190,60),_previous)
+	previous_button = _button(tr("TUT_PREVIOUS"), Vector2(316,630), Vector2(190,60), _previous, "tutorial/previous_button")
 	previous_button.name="LessonPrevious"
 	previous_button.disabled=step==0
-	var repeat:=_button(tr("TUT_REPEAT"),Vector2(518,630),Vector2(190,60),_build)
+	var repeat:=_button(tr("TUT_REPEAT"), Vector2(518,630), Vector2(190,60), _build, "tutorial/repeat")
 	repeat.name="LessonRepeat"
-	skip_button = _button(tr("TUT_SKIP"),Vector2(720,630),Vector2(190,60),_next)
+	skip_button = _button(tr("TUT_SKIP"), Vector2(720,630), Vector2(190,60), _next, "tutorial/skip_button")
 	skip_button.name="LessonSkip"
-	next_button = _button(tr("TUT_FINISH" if step==8 else "TUT_NEXT"),Vector2(970,630),Vector2(250,64),_next)
+	next_button = _button(tr("TUT_FINISH" if step==8 else "TUT_NEXT"), Vector2(970,630), Vector2(250,64), _next, "tutorial/next_button")
 	next_button.name="LessonNext"
-	var menu:=_button(tr("VIS_BACK"),Vector2(44,630),Vector2(250,60),func(): back.emit())
+	var menu:=_button(tr("VIS_BACK"), Vector2(44,630), Vector2(250,60), func(): back.emit(), "tutorial/menu")
 	for nav in [menu,next_button]:
 		var style:=StyleBoxFlat.new()
 		style.bg_color=Color("26563f")

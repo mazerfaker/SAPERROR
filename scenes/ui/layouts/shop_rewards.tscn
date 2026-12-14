@@ -1,0 +1,196 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="shop_rewards" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="rc7_reward_title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 185
+offset_right = 1294
+offset_bottom = 250
+mouse_filter = 2
+text = "Choose a boost"
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "rc7_reward_title"
+metadata/base_rect = Rect2(124, 185, 1170, 65)
+metadata/base_font = 40
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="hearts" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 735
+offset_top = 52
+offset_right = 1205
+offset_bottom = 134
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "hearts"
+metadata/base_rect = Rect2(735, 52, 470, 82)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="hearts"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 466
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "hearts"
+
+[node name="ref_your_health" type="Label" parent="."]
+layout_mode = 0
+offset_left = 88
+offset_top = 52
+offset_right = 733
+offset_bottom = 144
+mouse_filter = 2
+text = "Your Health"
+theme_override_font_sizes/font_size = 72
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "ref_your_health"
+metadata/base_rect = Rect2(88, 52, 645, 92)
+metadata/base_font = 72
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="label" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 260
+offset_right = 1294
+offset_bottom = 320
+mouse_filter = 2
+text = "label"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "label"
+metadata/base_rect = Rect2(124, 260, 1170, 60)
+metadata/base_font = 28
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="b_1" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 340
+offset_right = 472
+offset_bottom = 452
+mouse_filter = 2
+text = "b"
+theme_override_font_sizes/font_size = 30
+text_overrun_behavior = 3
+metadata/layout_slot = "b"
+metadata/base_rect = Rect2(124, 340, 348, 112)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="b_2" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 485
+offset_right = 472
+offset_bottom = 597
+mouse_filter = 2
+text = "b"
+theme_override_font_sizes/font_size = 30
+text_overrun_behavior = 3
+metadata/layout_slot = "b"
+metadata/base_rect = Rect2(124, 485, 348, 112)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="b_3" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 630
+offset_right = 472
+offset_bottom = 742
+mouse_filter = 2
+text = "b"
+theme_override_font_sizes/font_size = 30
+text_overrun_behavior = 3
+metadata/layout_slot = "b"
+metadata/base_rect = Rect2(124, 630, 348, 112)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="rc7_reward__1" type="Label" parent="."]
+layout_mode = 0
+offset_left = 568
+offset_top = 340
+offset_right = 1198
+offset_bottom = 452
+mouse_filter = 2
+text = "RC7 REWARD "
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "rc7_reward_"
+metadata/base_rect = Rect2(568, 340, 630, 112)
+metadata/base_font = 27
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="rc7_reward__2" type="Label" parent="."]
+layout_mode = 0
+offset_left = 568
+offset_top = 485
+offset_right = 1198
+offset_bottom = 597
+mouse_filter = 2
+text = "RC7 REWARD "
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "rc7_reward_"
+metadata/base_rect = Rect2(568, 485, 630, 112)
+metadata/base_font = 27
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="rc7_reward__3" type="Label" parent="."]
+layout_mode = 0
+offset_left = 568
+offset_top = 630
+offset_right = 1198
+offset_bottom = 742
+mouse_filter = 2
+text = "RC7 REWARD "
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "rc7_reward_"
+metadata/base_rect = Rect2(568, 630, 630, 112)
+metadata/base_font = 27
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="onward" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1050
+offset_top = 836
+offset_right = 1300
+offset_bottom = 900
+mouse_filter = 2
+text = "Next →"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "onward"
+metadata/base_rect = Rect2(1050, 836, 250, 64)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

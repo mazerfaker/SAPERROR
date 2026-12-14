@@ -1,0 +1,33 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="bios" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="boot_log" type="Label" parent="."]
+layout_mode = 0
+offset_left = 110
+offset_top = 65
+offset_right = 1316
+offset_bottom = 887
+mouse_filter = 2
+text = "boot log"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "boot_log"
+metadata/base_rect = Rect2(110, 65, 1206, 822)
+metadata/base_font = 25
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

@@ -1,0 +1,79 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="campaign_recovery" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="cam_retry" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 215
+offset_right = 1294
+offset_bottom = 295
+mouse_filter = 2
+text = "RECOVERY"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.945098, 0.545098, 0.4901961, 1)
+autowrap_mode = 3
+metadata/layout_slot = "cam_retry"
+metadata/base_rect = Rect2(124, 215, 1170, 80)
+metadata/base_font = 42
+metadata/base_ink = Color(0.945098, 0.545098, 0.4901961, 1)
+
+[node name="cam_retry_hard" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 320
+offset_right = 1294
+offset_bottom = 600
+mouse_filter = 2
+text = "Hardcore restarts from the beginning."
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "cam_retry_hard"
+metadata/base_rect = Rect2(124, 320, 1170, 280)
+metadata/base_font = 32
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="cam_enter" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 810
+offset_right = 694
+offset_bottom = 870
+mouse_filter = 2
+text = "CONTINUE"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "cam_enter"
+metadata/base_rect = Rect2(124, 810, 570, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 714
+offset_top = 810
+offset_right = 1284
+offset_bottom = 870
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_back"
+metadata/base_rect = Rect2(714, 810, 570, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

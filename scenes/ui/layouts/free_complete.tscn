@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="free_complete" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="mode_free_complete" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 215
+offset_right = 1294
+offset_bottom = 315
+mouse_filter = 2
+text = "FREE RUN COMPLETE"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "mode_free_complete"
+metadata/base_rect = Rect2(124, 215, 1170, 100)
+metadata/base_font = 42
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="mode_free_result" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 350
+offset_right = 1294
+offset_bottom = 650
+mouse_filter = 2
+text = "All ten sectors recovered."
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "mode_free_result"
+metadata/base_rect = Rect2(124, 350, 1170, 300)
+metadata/base_font = 32
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 810
+offset_right = 694
+offset_bottom = 870
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_back"
+metadata/base_rect = Rect2(124, 810, 570, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

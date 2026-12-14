@@ -1,0 +1,200 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="classic_setup" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="Group_view" type="Control" parent="."]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 180.0
+offset_right = 81.0
+offset_bottom = 181.0
+mouse_filter = 2
+
+[node name="b_1" type="Button" parent="Group_view"]
+layout_mode = 0
+offset_left = 0
+offset_top = 61
+offset_right = 158
+offset_bottom = 115
+mouse_filter = 2
+text = "%d × %d"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "b"
+metadata/base_rect = Rect2(0, 61, 158, 54)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="b_2" type="Button" parent="Group_view"]
+layout_mode = 0
+offset_left = 170
+offset_top = 61
+offset_right = 328
+offset_bottom = 115
+mouse_filter = 2
+text = "%d × %d"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "b"
+metadata/base_rect = Rect2(170, 61, 158, 54)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="b_3" type="Button" parent="Group_view"]
+layout_mode = 0
+offset_left = 340
+offset_top = 61
+offset_right = 498
+offset_bottom = 115
+mouse_filter = 2
+text = "%d × %d"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "b"
+metadata/base_rect = Rect2(340, 61, 158, 54)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout" type="Label" parent="Group_view"]
+layout_mode = 0
+offset_left = 550
+offset_top = 196
+offset_right = 1230
+offset_bottom = 468
+mouse_filter = 2
+text = "readout"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(550, 196, 680, 272)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="seed_caption" type="Label" parent="Group_view"]
+layout_mode = 0
+offset_left = 550
+offset_top = 68
+offset_right = 675
+offset_bottom = 110
+mouse_filter = 2
+text = "CORE SEED"
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "seed_caption"
+metadata/base_rect = Rect2(550, 68, 125, 42)
+metadata/base_font = 36
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="classic_timer" type="Label" parent="Group_view"]
+layout_mode = 0
+offset_left = 922
+offset_top = 70
+offset_right = 1086
+offset_bottom = 112
+mouse_filter = 2
+text = "Timer"
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "classic_timer"
+metadata/base_rect = Rect2(922, 70, 164, 42)
+metadata/base_font = 36
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="timer_button" type="Button" parent="Group_view"]
+layout_mode = 0
+offset_left = 1086
+offset_top = 61
+offset_right = 1266
+offset_bottom = 121
+mouse_filter = 2
+text = "timer button"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "timer_button"
+metadata/base_rect = Rect2(1086, 61, 180, 60)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="start_button" type="Button" parent="Group_view"]
+layout_mode = 0
+offset_left = 936
+offset_top = 544
+offset_right = 1266
+offset_bottom = 609
+mouse_filter = 2
+text = "Start"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "start_button"
+metadata/base_rect = Rect2(936, 544, 330, 65)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_back" type="Button" parent="Group_view"]
+layout_mode = 0
+offset_left = 546
+offset_top = 544
+offset_right = 876
+offset_bottom = 609
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_back"
+metadata/base_rect = Rect2(546, 544, 330, 65)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ClassicField" type="Panel" parent="Group_view"]
+layout_mode = 0
+offset_left = 17
+offset_top = 141
+offset_right = 485
+offset_bottom = 609
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "ClassicField"
+metadata/base_rect = Rect2(17, 141, 468, 468)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="Group_view/ClassicField"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 464
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Dynamic field"
+
+[node name="ClassicSeed" type="LineEdit" parent="Group_view"]
+layout_mode = 0
+offset_left = 675
+offset_top = 61
+offset_right = 845
+offset_bottom = 121
+mouse_filter = 2
+text = "Internal seed (hidden)"
+theme_override_font_sizes/font_size = 26
+metadata/layout_slot = "ClassicSeed"
+metadata/base_rect = Rect2(675, 61, 170, 60)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

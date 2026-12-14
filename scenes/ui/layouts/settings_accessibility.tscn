@@ -1,0 +1,123 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="settings_accessibility" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="contrast_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 318
+offset_right = 1294
+offset_bottom = 378
+mouse_filter = 2
+text = "High contrast"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "contrast_button"
+metadata/base_rect = Rect2(124, 318, 1170, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="symbols_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 388
+offset_right = 1294
+offset_bottom = 448
+mouse_filter = 2
+text = "Large cell symbols"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "symbols_button"
+metadata/base_rect = Rect2(124, 388, 1170, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="clear_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 458
+offset_right = 1294
+offset_bottom = 518
+mouse_filter = 2
+text = "Clear CRT display"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "clear_button"
+metadata/base_rect = Rect2(124, 458, 1170, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_motion" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 528
+offset_right = 1294
+offset_bottom = 588
+mouse_filter = 2
+text = "Reduced motion"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_motion"
+metadata/base_rect = Rect2(124, 528, 1170, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="lamp" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 598
+offset_right = 1294
+offset_bottom = 658
+mouse_filter = 2
+text = "Room lamp flicker"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "lamp"
+metadata/base_rect = Rect2(124, 598, 1170, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="polish_text_scale" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 668
+offset_right = 1294
+offset_bottom = 728
+mouse_filter = 2
+text = "Text size"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "polish_text_scale"
+metadata/base_rect = Rect2(124, 668, 1170, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="acc_keys" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 748
+offset_right = 1294
+offset_bottom = 852
+mouse_filter = 2
+text = "Arrows: move focus · Tab: next control · Enter/Space: activate · F: flag · Space on open cell: chord · Esc: back · F11: fullscreen"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "acc_keys"
+metadata/base_rect = Rect2(124, 748, 1170, 104)
+metadata/base_font = 20
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

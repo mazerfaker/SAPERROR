@@ -1,4 +1,5 @@
 extends Control
+const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
 const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
@@ -54,8 +55,14 @@ var retry_button: Button
 var back_button: Button
 func _ready() -> void:
 	restart(not keep_model_on_ready)
-func label(value: String, pos: Vector2, extent: Vector2, font: int = 26) -> Label:
+func label(value: String, pos: Vector2, extent: Vector2, font: int = 26, slot: String="") -> Label:
+	var original:=Rect2(pos,extent)
+	var authored: Rect2=SceneLayout.rect(slot,original)
+	pos=authored.position
+	extent=authored.size
+	font=SceneLayout.font_size(slot,original,font)
 	var l := Label.new()
+	SceneLayout.decorate(l,slot,original)
 	l.text=value
 	l.position=pos
 	l.size=extent
@@ -64,12 +71,17 @@ func label(value: String, pos: Vector2, extent: Vector2, font: int = 26) -> Labe
 	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,font,text_scale,extent,true))
 	body.add_child(l)
 	return l
-func button(value: String, pos: Vector2, extent: Vector2, cb: Callable) -> Button:
+func button(value: String, pos: Vector2, extent: Vector2, cb: Callable, slot: String="") -> Button:
+	var original:=Rect2(pos,extent)
+	var authored: Rect2=SceneLayout.rect(slot,original)
+	pos=authored.position
+	extent=authored.size
 	var b := Button.new()
+	SceneLayout.decorate(b,slot,original)
 	b.text=value
 	b.position=pos
 	b.size=extent
-	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,24,text_scale,extent-Vector2(12,8),false))
+	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),value,SceneLayout.font_size(slot,original,24),text_scale,extent-Vector2(12,8),false))
 	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.tooltip_text=value
 	b.pressed.connect(func():
@@ -102,8 +114,9 @@ func restart(reset_model: bool=true) -> void:
 	if figma_sidebar:
 		sidebar=Panel.new()
 		sidebar.name="BossSidebar"
-		sidebar.position=Vector2(8 if identity=="ADMIN" else 0,5)
-		sidebar.size=Vector2(320,743)
+		var sidebar_rect: Rect2=SceneLayout.rect("trial_campaign/BossSidebar",Rect2(8 if identity=="ADMIN" else 0,5,320,743))
+		sidebar.position=sidebar_rect.position
+		sidebar.size=sidebar_rect.size
 		sidebar.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		var panel_style:=StyleBoxFlat.new()
 		panel_style.bg_color=Color("081a10")
@@ -112,8 +125,8 @@ func restart(reset_model: bool=true) -> void:
 		sidebar.add_theme_stylebox_override("panel",panel_style)
 		body.add_child(sidebar)
 	var text_width: float=1060.0 if not identity.is_empty() and not is_instance_valid(emblem_host) else 1266.0
-	var title_label:=label((encounter_title if not encounter_title.is_empty() else kind)+" // "+tr("RC7_BOSS_TITLE" if reworked_encounter else "CH_AUTHORED"),Vector2(0,0),Vector2(text_width,56),36)
-	intro_label=label(tr("RC7_BOSS_"+kind if reworked_encounter else "CH_"+kind+"_INTRO"),Vector2(0,62),Vector2(text_width,92),24 if not identity.is_empty() else 26)
+	var title_label:=label((encounter_title if not encounter_title.is_empty() else kind)+" // "+tr("RC7_BOSS_TITLE" if reworked_encounter else "CH_AUTHORED"), Vector2(0,0), Vector2(text_width,56), 36, "trial_standard/title_label")
+	intro_label=label(tr("RC7_BOSS_"+kind if reworked_encounter else "CH_"+kind+"_INTRO"), Vector2(0,62), Vector2(text_width,92), 24 if not identity.is_empty() else 26, "trial_standard/intro_label")
 	if figma_sidebar: title_label.hide()
 	elif figma_compact_lab: title_label.text=tr("CH_AUTHORED")
 	if BossEmblem.ART.has(identity):
@@ -126,8 +139,9 @@ func restart(reset_model: bool=true) -> void:
 			emblem.size=emblem_host.size
 			emblem_host.add_child(emblem)
 		else:
-			emblem.position=Vector2(1070,0)
-			emblem.size=Vector2(196,154)
+			var art_rect: Rect2=SceneLayout.rect("trial_standard/BossEmblem",Rect2(1070,0,196,154))
+			emblem.position=art_rect.position
+			emblem.size=art_rect.size
 			body.add_child(emblem)
 	if model.valid:
 		var grid := GridContainer.new()
@@ -143,9 +157,14 @@ func restart(reset_model: bool=true) -> void:
 		elif figma_compact_lab:
 			grid.position.y=116 if kind=="MIMIC" else (108 if kind=="NULL" else 118)
 		var gap: int=4 if reworked_encounter else 5
+		var default_cell: int=floori((slot-(grid.columns-1)*gap)/grid.columns) if reworked_encounter else 84
+		var default_extent: float=slot if figma_sidebar else float(default_cell*grid.columns+gap*(grid.columns-1))
+		var field: Rect2=SceneLayout.rect("trial_campaign/TrialBoard" if figma_sidebar else ("trial_compact/TrialBoard" if figma_compact_lab else "trial_standard/TrialBoard"),Rect2(grid.position,Vector2.ONE*default_extent))
+		grid.position=field.position
+		if figma_sidebar: grid.size=field.size
 		grid.add_theme_constant_override("h_separation",gap)
 		grid.add_theme_constant_override("v_separation",gap)
-		var cell: int=floori((slot-(grid.columns-1)*gap)/grid.columns) if reworked_encounter else 84
+		var cell: int=maxi(12,floori((minf(field.size.x,field.size.y)-(grid.columns-1)*gap)/grid.columns))
 		body.add_child(grid)
 		var focus: StyleBoxFlat=Access.focus_style(high_contrast)
 		for i in range(model.board().cells.size()):
@@ -166,12 +185,12 @@ func restart(reset_model: bool=true) -> void:
 			tag.add_theme_font_size_override("font_size",11 if reworked_encounter else 16)
 			tag.mouse_filter=Control.MOUSE_FILTER_IGNORE
 			tile.add_child(tag)
-		info=label("",Vector2(515,166),Vector2(720,70 if guided_encounter else 116),26 if guided_encounter else 29)
+		info=label("", Vector2(515,166), Vector2(720,70 if guided_encounter else 116), 26 if guided_encounter else 29, "trial_standard/info")
 		coach=null
 		if guided_encounter:
-			coach=label("",Vector2(515,239),Vector2(720,66),23)
+			coach=label("", Vector2(515,239), Vector2(720,66), 23, "trial_standard/coach")
 			coach.add_theme_color_override("font_color",Access.readable(Color("edc27b"),high_contrast))
-		readout=label("",Vector2(515,310 if guided_encounter else 292),Vector2(720,204 if guided_encounter else 222),22 if guided_encounter else 26)
+		readout=label("", Vector2(515,310 if guided_encounter else 292), Vector2(720,204 if guided_encounter else 222), 22 if guided_encounter else 26, "trial_standard/readout")
 		layer_button=null
 		journal_button=null
 		scan_button=null
@@ -179,73 +198,79 @@ func restart(reset_model: bool=true) -> void:
 		signal_button=null
 		reward_hint_button=null
 		if reworked_encounter:
-			signal_button=button(tr("RC7_RESTORE_SIGNAL"),Vector2(515,530),Vector2(350,56),func(): model.restore_signal(); refresh())
-			if reward_id=="ASSISTANT": reward_hint_button=button(tr("VIS_HINT"),Vector2(875,530),Vector2(360,56),func(): model.reward_hint(); refresh())
+			signal_button=button(tr("RC7_RESTORE_SIGNAL"), Vector2(515,530), Vector2(350,56), func(): model.restore_signal(); refresh(), "trial_standard/signal_button")
+			if reward_id=="ASSISTANT": reward_hint_button=button(tr("VIS_HINT"), Vector2(875,530), Vector2(360,56), func(): model.reward_hint(); refresh(), "trial_standard/reward_hint_button")
 		if not reworked_encounter and kind=="LIAR":
 			for index in range(3):
-				sensor_buttons.append(button(tr("CH_SENSOR_NAME") % "ABC".substr(index,1),Vector2(515+index*240,530),Vector2(225,56),_select_sensor.bind(index)))
-		if kind in ["DOUBLE","ADMIN_LINK","INSTABILITY","MAGNET"]: layer_button=button("PARALLEL: A",Vector2(515,530),Vector2(720,56),_switch_layer)
-		if not reworked_encounter and kind=="WATCHER": journal_button=button(tr("VIS_JOURNAL"),Vector2(515,530),Vector2(720,56),_journal)
-		if kind=="NULL": scan_button=button(tr("VIS_HINT"),Vector2(515,530),Vector2(720,56),_scan)
+				sensor_buttons.append(button(tr("CH_SENSOR_NAME") % "ABC".substr(index,1), Vector2(515+index*240,530), Vector2(225,56), _select_sensor.bind(index), "trial_standard/ch_sensor_name"))
+		if kind in ["DOUBLE","ADMIN_LINK","INSTABILITY","MAGNET"]: layer_button=button("PARALLEL: A", Vector2(515,530), Vector2(720,56), _switch_layer, "trial_standard/layer_button")
+		if not reworked_encounter and kind=="WATCHER": journal_button=button(tr("VIS_JOURNAL"), Vector2(515,530), Vector2(720,56), _journal, "trial_standard/journal_button")
+		if kind=="NULL": scan_button=button(tr("VIS_HINT"), Vector2(515,530), Vector2(720,56), _scan, "trial_standard/scan_button")
 	else:
-		label(tr("CH_INVALID"),Vector2(25,180),Vector2(1100,120),30)
-	retry_button=button(tr("TUT_REPEAT"),Vector2(18,630),Vector2(300,60),restart)
+		label(tr("CH_INVALID"), Vector2(25,180), Vector2(1100,120), 30, "trial_standard/ch_invalid")
+	retry_button=button(tr("TUT_REPEAT"), Vector2(18,630), Vector2(300,60), restart, "trial_standard/retry_button")
 	retry_button.name="TrialRetry"
-	back_button=button(tr("VIS_BACK"),Vector2(936,630),Vector2(300,60),func(): back.emit())
+	back_button=button(tr("VIS_BACK"), Vector2(936,630), Vector2(300,60), func(): back.emit(), "trial_standard/back_button")
 	back_button.name="TrialBack"
 	proceed_button=null
 	if campaign_encounter and model.valid:
-		proceed_button=button(tr("CAM_ENTER"),Vector2(350,630),Vector2(550,60),_proceed)
+		proceed_button=button(tr("CAM_ENTER"), Vector2(350,630), Vector2(550,60), _proceed, "trial_standard/proceed_button")
 	if model.valid:
 		if figma_sidebar: _layout_figma_boss()
 		elif figma_compact_lab: _layout_figma_compact_lab()
 		refresh()
 	if not Access.focus_tiles(tiles): Access.focus_first(body)
 # Native positions in the CRT raster, relative to the existing (80,180) trial host.
-func _fit_label(l: Label, rect: Rect2, font: int) -> void:
+func _fit_label(l: Label, rect: Rect2, font: int, slot: String="") -> void:
+	font=SceneLayout.font_size(slot,rect,font)
+	SceneLayout.decorate(l,slot,rect)
+	rect=SceneLayout.rect(slot,rect)
 	l.position=rect.position
 	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),l.text,font,text_scale,rect.size,true))
 	l.size=rect.size
 	l.tooltip_text=l.text
-func _fit_button(b: Button, rect: Rect2) -> void:
+func _fit_button(b: Button, rect: Rect2, slot: String="") -> void:
 	if not is_instance_valid(b): return
+	var point: int=SceneLayout.font_size(slot,rect,24)
+	SceneLayout.decorate(b,slot,rect)
+	rect=SceneLayout.rect(slot,rect)
 	b.position=rect.position
-	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),b.text,24,text_scale,rect.size-Vector2(12,8),false))
+	b.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),b.text,point,text_scale,rect.size-Vector2(12,8),false))
 	b.size=rect.size
 	b.tooltip_text=b.text
 func _layout_figma_boss() -> void:
 	var x: float=sidebar.position.x
 	# All values remain live. The 13th row in the two ADMIN mockups is not a game rule.
-	_fit_label(intro_label,Rect2(x+20,23,282,150),23)
+	_fit_label(intro_label, Rect2(x+20,23,282,150), 23, "trial_campaign/intro_label")
 	intro_label.add_theme_color_override("font_color",Access.readable(Color("edc27b"),high_contrast))
-	_fit_label(info,Rect2(x+23,190,256,101),26)
+	_fit_label(info, Rect2(x+23,190,256,101), 26, "trial_campaign/info")
 	var details_y: float=330.0 if kind in ["WATCHER","LIAR"] else 304.0
-	_fit_label(readout,Rect2(x+20,details_y,282,175 if details_y==304.0 else 150),22)
+	_fit_label(readout, Rect2(x+20,details_y,282,175 if details_y==304.0 else 150), 22, "trial_campaign/readout")
 	if is_instance_valid(coach):
 		intro_label.hide()
-		_fit_label(coach,Rect2(x+20,23,282,150),23)
-	_fit_button(signal_button,Rect2(x+16,502,286 if not is_instance_valid(reward_hint_button) else 140,62))
-	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button,Rect2(x+162,502,140,62))
-	_fit_button(proceed_button,Rect2(x+16,585,286,62))
-	_fit_button(retry_button,Rect2(x+16,668,286,62))
+		_fit_label(coach, Rect2(x+20,23,282,150), 23, "trial_campaign/coach")
+	_fit_button(signal_button, Rect2(x+16,502,286 if not is_instance_valid(reward_hint_button) else 140,62), "trial_campaign/signal_button")
+	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button, Rect2(x+162,502,140,62), "trial_campaign/reward_hint_button")
+	_fit_button(proceed_button, Rect2(x+16,585,286,62), "trial_campaign/proceed_button")
+	_fit_button(retry_button, Rect2(x+16,668,286,62), "trial_campaign/retry_button")
 	# Approved screen has three rows; existing ESC pause retains the exit/back route.
 	back_button.hide()
 func _layout_figma_compact_lab() -> void:
 	var left: float=557.0 if kind=="NULL" else 515.0
 	var width: float=563.0 if kind=="NULL" else 720.0
 	# The mockup combines description and details. Keep live integrity/move counts above.
-	_fit_label(info,Rect2(left,120,width,86),25)
+	_fit_label(info, Rect2(left,120,width,86), 25, "trial_compact/info")
 	var y: float=244.0 if kind=="NULL" else (259.0 if kind=="MIMIC" else 228.0)
-	_fit_label(intro_label,Rect2(left,y,width,120),24)
-	_fit_label(readout,Rect2(left,y+126,width,120),24)
-	if kind=="NULL": _fit_button(scan_button,Rect2(557,492,563,56))
-	elif kind=="INSTABILITY": _fit_button(layer_button,Rect2(515,500,720,56))
-	_fit_button(back_button,Rect2(18,638,250,60))
+	_fit_label(intro_label, Rect2(left,y,width,120), 24, "trial_compact/intro_label")
+	_fit_label(readout, Rect2(left,y+126,width,120), 24, "trial_compact/readout")
+	if kind=="NULL": _fit_button(scan_button, Rect2(557,492,563,56), "trial_compact/scan_button")
+	elif kind=="INSTABILITY": _fit_button(layer_button, Rect2(515,500,720,56), "trial_compact/layer_button")
+	_fit_button(back_button, Rect2(18,638,250,60), "trial_compact/back_button")
 	var style:=StyleBoxFlat.new()
 	style.bg_color=Color("26563f")
 	back_button.add_theme_stylebox_override("normal",style)
 	# Retain retry even though the compact reference only shows Back.
-	_fit_button(retry_button,Rect2(936,638,300,60))
+	_fit_button(retry_button, Rect2(936,638,300,60), "trial_compact/retry_button")
 func _tile_input(event: InputEvent, i: int) -> void:
 	if Access.grid_key(event,tiles,i,model.board().width): return
 	if event is InputEventMouseButton and event.pressed:

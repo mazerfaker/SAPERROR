@@ -1,0 +1,167 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="settings_video" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="language_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 720
+offset_top = 506
+offset_right = 1294
+offset_bottom = 568
+mouse_filter = 2
+text = "Language"
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "language_button"
+metadata/base_rect = Rect2(720, 506, 574, 62)
+metadata/base_font = 22
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="figma_fullscreen" type="Button" parent="."]
+layout_mode = 0
+offset_left = 719
+offset_top = 586
+offset_right = 1294
+offset_bottom = 648
+mouse_filter = 2
+text = "Fullscreen"
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "figma_fullscreen"
+metadata/base_rect = Rect2(719, 586, 575, 62)
+metadata/base_font = 22
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="resolution_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 719
+offset_top = 666
+offset_right = 1294
+offset_bottom = 728
+mouse_filter = 2
+text = "Resolution"
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "resolution_button"
+metadata/base_rect = Rect2(719, 666, 575, 62)
+metadata/base_font = 22
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="crt_readout" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 332
+offset_right = 1294
+offset_bottom = 367
+mouse_filter = 2
+text = "CRT intensity"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "crt_readout"
+metadata/base_rect = Rect2(124, 332, 1170, 35)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="crt_slider" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 375
+offset_right = 1294
+offset_bottom = 405
+mouse_filter = 2
+max_value = 1.0
+value = 0.6
+metadata/layout_slot = "crt_slider"
+metadata/base_rect = Rect2(124, 375, 1170, 30)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_glass" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 426
+offset_right = 699
+offset_bottom = 488
+mouse_filter = 2
+text = "Glass effect"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_glass"
+metadata/base_rect = Rect2(124, 426, 575, 62)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_glitches" type="Button" parent="."]
+layout_mode = 0
+offset_left = 719
+offset_top = 426
+offset_right = 1294
+offset_bottom = 488
+mouse_filter = 2
+text = "Video faults"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_glitches"
+metadata/base_rect = Rect2(719, 426, 575, 62)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_motion" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 506
+offset_right = 699
+offset_bottom = 568
+mouse_filter = 2
+text = "Reduced motion"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_motion"
+metadata/base_rect = Rect2(124, 506, 575, 62)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_flicker" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 586
+offset_right = 699
+offset_bottom = 648
+mouse_filter = 2
+text = "Flicker"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_flicker"
+metadata/base_rect = Rect2(124, 586, 575, 62)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_grade" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 666
+offset_right = 699
+offset_bottom = 728
+mouse_filter = 2
+text = "Scene filter"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_grade"
+metadata/base_rect = Rect2(124, 666, 575, 62)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

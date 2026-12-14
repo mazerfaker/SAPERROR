@@ -1,0 +1,504 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="game" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="left" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 80
+offset_top = 71
+offset_right = 364
+offset_bottom = 891
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "left"
+metadata/base_rect = Rect2(80, 71, 284, 820)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="left"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 280
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "left"
+
+[node name="Group_left" type="Control" parent="."]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 71.0
+offset_right = 81.0
+offset_bottom = 72.0
+mouse_filter = 2
+
+[node name="vis_sector" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 17
+offset_right = 268
+offset_bottom = 67
+mouse_filter = 2
+text = "SECTOR"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "vis_sector"
+metadata/base_rect = Rect2(16, 17, 252, 50)
+metadata/base_font = 32
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="label" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 65
+offset_right = 268
+offset_bottom = 87
+mouse_filter = 2
+text = "ACT %d // %s"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "label"
+metadata/base_rect = Rect2(16, 65, 252, 22)
+metadata/base_font = 17
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="vis_profile_" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 92
+offset_right = 268
+offset_bottom = 124
+mouse_filter = 2
+text = "VIS PROFILE "
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "vis_profile_"
+metadata/base_rect = Rect2(16, 92, 252, 32)
+metadata/base_font = 21
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="narrative_label" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 130
+offset_right = 268
+offset_bottom = 266
+mouse_filter = 2
+text = "narrative label"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "narrative_label"
+metadata/base_rect = Rect2(16, 130, 252, 136)
+metadata/base_font = 21
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="vis_difficulty" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 85
+offset_right = 268
+offset_bottom = 169
+mouse_filter = 2
+text = "Difficulty"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "vis_difficulty"
+metadata/base_rect = Rect2(16, 85, 252, 84)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="track" type="Panel" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 278
+offset_right = 268
+offset_bottom = 296
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "track"
+metadata/base_rect = Rect2(16, 278, 252, 18)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="Group_left/track"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 248
+offset_bottom = 18
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "track"
+
+[node name="recovered" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 302
+offset_right = 268
+offset_bottom = 344
+mouse_filter = 2
+text = "Progress"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "recovered"
+metadata/base_rect = Rect2(16, 302, 252, 42)
+metadata/base_font = 22
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="health_hearts" type="Panel" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 745
+offset_right = 268
+offset_bottom = 789
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "health_hearts"
+metadata/base_rect = Rect2(16, 745, 252, 44)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="Group_left/health_hearts"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 248
+offset_bottom = 44
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "health hearts"
+
+[node name="ref_your_health" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 702
+offset_right = 268
+offset_bottom = 740
+mouse_filter = 2
+text = "Your Health"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "ref_your_health"
+metadata/base_rect = Rect2(16, 702, 252, 38)
+metadata/base_font = 20
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="status" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 346
+offset_right = 268
+offset_bottom = 398
+mouse_filter = 2
+text = "status"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "status"
+metadata/base_rect = Rect2(16, 346, 252, 52)
+metadata/base_font = 21
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="flag_count" type="Label" parent="."]
+layout_mode = 0
+offset_left = 515
+offset_top = 881
+offset_right = 695
+offset_bottom = 933
+mouse_filter = 2
+text = "flag count"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "flag_count"
+metadata/base_rect = Rect2(515, 881, 180, 52)
+metadata/base_font = 21
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="credit_label" type="Label" parent="."]
+layout_mode = 0
+offset_left = 701
+offset_top = 881
+offset_right = 903
+offset_bottom = 933
+mouse_filter = 2
+text = "credit label"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "credit_label"
+metadata/base_rect = Rect2(701, 881, 202, 52)
+metadata/base_font = 20
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="journal_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 402
+offset_right = 138
+offset_bottom = 436
+mouse_filter = 2
+text = "Journal"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "journal_button"
+metadata/base_rect = Rect2(16, 402, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="cleanse_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 146
+offset_top = 402
+offset_right = 268
+offset_bottom = 436
+mouse_filter = 2
+text = "Cleanse"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "cleanse_button"
+metadata/base_rect = Rect2(146, 402, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="guide_rule_title" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 402
+offset_right = 268
+offset_bottom = 428
+mouse_filter = 2
+text = "RULE"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "guide_rule_title"
+metadata/base_rect = Rect2(16, 402, 252, 26)
+metadata/base_font = 18
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="rule_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 438
+offset_right = 138
+offset_bottom = 472
+mouse_filter = 2
+text = "CLASSIC"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "rule_button"
+metadata/base_rect = Rect2(16, 438, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="guide_rule_help" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 474
+offset_right = 268
+offset_bottom = 508
+mouse_filter = 2
+text = "Cartridge / neighbors"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "guide_rule_help"
+metadata/base_rect = Rect2(16, 474, 252, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="portal_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 146
+offset_top = 438
+offset_right = 268
+offset_bottom = 472
+mouse_filter = 2
+text = "PORTAL"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "portal_button"
+metadata/base_rect = Rect2(146, 438, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="hint_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 514
+offset_right = 268
+offset_bottom = 576
+mouse_filter = 2
+text = "hint button"
+theme_override_font_sizes/font_size = 25
+text_overrun_behavior = 3
+metadata/layout_slot = "hint_button"
+metadata/base_rect = Rect2(16, 514, 252, 62)
+metadata/base_font = 25
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="rewind_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 592
+offset_right = 268
+offset_bottom = 654
+mouse_filter = 2
+text = "rewind button"
+theme_override_font_sizes/font_size = 23
+text_overrun_behavior = 3
+metadata/layout_slot = "rewind_button"
+metadata/base_rect = Rect2(16, 592, 252, 62)
+metadata/base_font = 23
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="shield_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 474
+offset_right = 138
+offset_bottom = 508
+mouse_filter = 2
+text = "shield button"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "shield_button"
+metadata/base_rect = Rect2(16, 474, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="analyzer_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 146
+offset_top = 474
+offset_right = 268
+offset_bottom = 508
+mouse_filter = 2
+text = "analyzer button"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "analyzer_button"
+metadata/base_rect = Rect2(146, 474, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="third_button" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 658
+offset_right = 138
+offset_bottom = 692
+mouse_filter = 2
+text = "third button"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "third_button"
+metadata/base_rect = Rect2(16, 658, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="guide_label" type="Label" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 400
+offset_right = 268
+offset_bottom = 446
+mouse_filter = 2
+text = "guide label"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "guide_label"
+metadata/base_rect = Rect2(16, 400, 252, 46)
+metadata/base_font = 20
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="seed_caption" type="Label" parent="."]
+layout_mode = 0
+offset_left = 80
+offset_top = 898
+offset_right = 180
+offset_bottom = 934
+mouse_filter = 2
+text = "CORE SEED"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "seed_caption"
+metadata/base_rect = Rect2(80, 898, 100, 36)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="seed_input" type="LineEdit" parent="."]
+layout_mode = 0
+offset_left = 184
+offset_top = 892
+offset_right = 414
+offset_bottom = 936
+mouse_filter = 2
+text = "seed input"
+metadata/layout_slot = "seed_input"
+metadata/base_rect = Rect2(184, 892, 230, 44)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="next_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 910
+offset_top = 881
+offset_right = 1301
+offset_bottom = 933
+mouse_filter = 2
+text = "CORE NEW"
+theme_override_font_sizes/font_size = 28
+text_overrun_behavior = 3
+metadata/layout_slot = "next_button"
+metadata/base_rect = Rect2(910, 881, 391, 52)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="GameBoard" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 515
+offset_top = 88
+offset_right = 1301
+offset_bottom = 874
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "GameBoard"
+metadata/base_rect = Rect2(515, 88, 786, 786)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="GameBoard"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 782
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Dynamic minefield"

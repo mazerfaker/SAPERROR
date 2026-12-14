@@ -1,0 +1,47 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="settings_audio" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="vis_sound" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 316
+offset_right = 1164
+offset_bottom = 370
+mouse_filter = 2
+text = "Sound"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_sound"
+metadata/base_rect = Rect2(124, 316, 1040, 54)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_audio_test" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 740
+offset_right = 1164
+offset_bottom = 795
+mouse_filter = 2
+text = "Test sound"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_audio_test"
+metadata/base_rect = Rect2(124, 740, 1040, 55)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

@@ -1,0 +1,40 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="classic_host" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="ViewHost" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 80
+offset_top = 180
+offset_right = 1346
+offset_bottom = 890
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "ViewHost"
+metadata/base_rect = Rect2(80, 180, 1266, 710)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="ViewHost"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 1262
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Dynamic view — edit its component scene"

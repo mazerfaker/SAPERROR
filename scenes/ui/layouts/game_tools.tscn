@@ -1,0 +1,145 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="game_tools" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="Group_left" type="Control" parent="."]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 71.0
+offset_right = 81.0
+offset_bottom = 72.0
+mouse_filter = 2
+
+[node name="ToolRow_1" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 402
+offset_right = 138
+offset_bottom = 436
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(16, 402, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ToolRow_2" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 146
+offset_top = 402
+offset_right = 268
+offset_bottom = 436
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(146, 402, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ToolRow_3" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 438
+offset_right = 138
+offset_bottom = 472
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(16, 438, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ToolRow_4" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 146
+offset_top = 438
+offset_right = 268
+offset_bottom = 472
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(146, 438, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ToolRow_5" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 474
+offset_right = 138
+offset_bottom = 508
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(16, 474, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ToolRow_6" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 146
+offset_top = 474
+offset_right = 268
+offset_bottom = 508
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(146, 474, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ToolRow_7" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 16
+offset_top = 658
+offset_right = 138
+offset_bottom = 692
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(16, 658, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ToolRow_8" type="Button" parent="Group_left"]
+layout_mode = 0
+offset_left = 146
+offset_top = 658
+offset_right = 268
+offset_bottom = 692
+mouse_filter = 2
+text = "Tool (dynamic)"
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+metadata/layout_slot = "ToolRow"
+metadata/base_rect = Rect2(146, 658, 122, 34)
+metadata/base_font = 18
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

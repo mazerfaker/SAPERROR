@@ -1,0 +1,178 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="profiles" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="vis_replace_run" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 212
+offset_right = 654
+offset_bottom = 282
+mouse_filter = 2
+text = "Choosing a difficulty replaces the current sector."
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "vis_replace_run"
+metadata/base_rect = Rect2(124, 212, 530, 70)
+metadata/base_font = 27
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 684
+offset_top = 312
+offset_right = 1294
+offset_bottom = 726
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "panel"
+metadata/base_rect = Rect2(684, 312, 610, 414)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 606
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "panel"
+
+[node name="Group_panel" type="Control" parent="."]
+layout_mode = 0
+offset_left = 684.0
+offset_top = 312.0
+offset_right = 685.0
+offset_bottom = 313.0
+mouse_filter = 2
+
+[node name="profile_detail" type="Label" parent="Group_panel"]
+layout_mode = 0
+offset_left = 24
+offset_top = 16
+offset_right = 586
+offset_bottom = 310
+mouse_filter = 2
+text = "profile detail"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "profile_detail"
+metadata/base_rect = Rect2(24, 16, 562, 294)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="profile_hearts" type="Panel" parent="Group_panel"]
+layout_mode = 0
+offset_left = 24
+offset_top = 325
+offset_right = 586
+offset_bottom = 390
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "profile_hearts"
+metadata/base_rect = Rect2(24, 325, 562, 65)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="Group_panel/profile_hearts"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 558
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "profile hearts"
+
+[node name="choice_1" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 319
+offset_right = 654
+offset_bottom = 407
+mouse_filter = 2
+text = "Guided story"
+theme_override_font_sizes/font_size = 30
+text_overrun_behavior = 3
+metadata/layout_slot = "choice"
+metadata/base_rect = Rect2(124, 319, 530, 88)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="choice_2" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 423
+offset_right = 654
+offset_bottom = 511
+mouse_filter = 2
+text = "Guided story"
+theme_override_font_sizes/font_size = 30
+text_overrun_behavior = 3
+metadata/layout_slot = "choice"
+metadata/base_rect = Rect2(124, 423, 530, 88)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="choice_3" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 527
+offset_right = 654
+offset_bottom = 615
+mouse_filter = 2
+text = "Guided story"
+theme_override_font_sizes/font_size = 30
+text_overrun_behavior = 3
+metadata/layout_slot = "choice"
+metadata/base_rect = Rect2(124, 527, 530, 88)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="choice_4" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 631
+offset_right = 654
+offset_bottom = 719
+mouse_filter = 2
+text = "Guided story"
+theme_override_font_sizes/font_size = 30
+text_overrun_behavior = 3
+metadata/layout_slot = "choice"
+metadata/base_rect = Rect2(124, 631, 530, 88)
+metadata/base_font = 30
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 802
+offset_right = 374
+offset_bottom = 862
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_back"
+metadata/base_rect = Rect2(124, 802, 250, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

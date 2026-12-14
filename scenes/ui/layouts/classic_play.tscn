@@ -1,0 +1,95 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="classic_play" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="Group_view" type="Control" parent="."]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 180.0
+offset_right = 81.0
+offset_bottom = 181.0
+mouse_filter = 2
+
+[node name="readout" type="Label" parent="Group_view"]
+layout_mode = 0
+offset_left = 0
+offset_top = 70
+offset_right = 300
+offset_bottom = 405
+mouse_filter = 2
+text = "readout"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(0, 70, 300, 335)
+metadata/base_font = 29
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="retry" type="Button" parent="Group_view"]
+layout_mode = 0
+offset_left = 0
+offset_top = 625
+offset_right = 300
+offset_bottom = 690
+mouse_filter = 2
+text = "Restart"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "retry"
+metadata/base_rect = Rect2(0, 625, 300, 65)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="timer_readout" type="Label" parent="Group_view"]
+layout_mode = 0
+offset_left = 905
+offset_top = -113
+offset_right = 1230
+offset_bottom = -31
+mouse_filter = 2
+text = "timer readout"
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "timer_readout"
+metadata/base_rect = Rect2(905, -113, 325, 82)
+metadata/base_font = 56
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="ClassicField" type="Panel" parent="Group_view"]
+layout_mode = 0
+offset_left = 360
+offset_top = 70
+offset_right = 980
+offset_bottom = 690
+mouse_filter = 2
+self_modulate = Color(0.35, 0.65, 0.44, 0.45)
+metadata/layout_slot = "ClassicField"
+metadata/base_rect = Rect2(360, 70, 620, 620)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewCaption" type="Label" parent="Group_view/ClassicField"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 616
+offset_bottom = 46
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "Dynamic field"

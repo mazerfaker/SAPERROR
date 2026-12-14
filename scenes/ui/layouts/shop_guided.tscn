@@ -1,0 +1,220 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="shop_guided" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="guide_shop" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 185
+offset_right = 1284
+offset_bottom = 250
+mouse_filter = 2
+text = "OPTIONAL UPGRADES"
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "guide_shop"
+metadata/base_rect = Rect2(124, 185, 1160, 65)
+metadata/base_font = 40
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="simple_health" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 256
+offset_right = 1294
+offset_bottom = 316
+mouse_filter = 2
+text = "Health"
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+autowrap_mode = 3
+metadata/layout_slot = "simple_health"
+metadata/base_rect = Rect2(124, 256, 1170, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="repair" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 340
+offset_right = 634
+offset_bottom = 426
+mouse_filter = 2
+text = "Restore health"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "repair"
+metadata/base_rect = Rect2(124, 340, 510, 86)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="simple_repair_desc" type="Label" parent="."]
+layout_mode = 0
+offset_left = 654
+offset_top = 340
+offset_right = 1284
+offset_bottom = 426
+mouse_filter = 2
+text = "Restore one health point."
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "simple_repair_desc"
+metadata/base_rect = Rect2(654, 340, 630, 86)
+metadata/base_font = 25
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="balance_stock_note" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 310
+offset_right = 1284
+offset_bottom = 338
+mouse_filter = 2
+text = "At least one reserve charge is available at the start of each sector."
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "balance_stock_note"
+metadata/base_rect = Rect2(124, 310, 1160, 28)
+metadata/base_font = 18
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="buy_1" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 450
+offset_right = 634
+offset_bottom = 536
+mouse_filter = 2
+text = "MOD "
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "buy"
+metadata/base_rect = Rect2(124, 450, 510, 86)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="buy_2" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 560
+offset_right = 634
+offset_bottom = 646
+mouse_filter = 2
+text = "MOD "
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "buy"
+metadata/base_rect = Rect2(124, 560, 510, 86)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="simple_desc__1" type="Label" parent="."]
+layout_mode = 0
+offset_left = 654
+offset_top = 450
+offset_right = 1284
+offset_bottom = 550
+mouse_filter = 2
+text = "SIMPLE DESC "
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "simple_desc_"
+metadata/base_rect = Rect2(654, 450, 630, 100)
+metadata/base_font = 25
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="simple_desc__2" type="Label" parent="."]
+layout_mode = 0
+offset_left = 654
+offset_top = 560
+offset_right = 1284
+offset_bottom = 660
+mouse_filter = 2
+text = "SIMPLE DESC "
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "simple_desc_"
+metadata/base_rect = Rect2(654, 560, 630, 100)
+metadata/base_font = 25
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="vis_modules" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 690
+offset_right = 1284
+offset_bottom = 764
+mouse_filter = 2
+text = "MODULES"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "vis_modules"
+metadata/base_rect = Rect2(124, 690, 1160, 74)
+metadata/base_font = 24
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="shop_full" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 766
+offset_right = 1284
+offset_bottom = 820
+mouse_filter = 2
+text = "3 modules installed. Purchases closed; repairs remain available."
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "shop_full"
+metadata/base_rect = Rect2(124, 766, 1160, 54)
+metadata/base_font = 23
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="guide_shop_next" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 836
+offset_right = 694
+offset_bottom = 900
+mouse_filter = 2
+text = "Next →"
+theme_override_font_sizes/font_size = 28
+text_overrun_behavior = 3
+metadata/layout_slot = "guide_shop_next"
+metadata/base_rect = Rect2(124, 836, 570, 64)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 714
+offset_top = 836
+offset_right = 1284
+offset_bottom = 900
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 28
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_back"
+metadata/base_rect = Rect2(714, 836, 570, 64)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

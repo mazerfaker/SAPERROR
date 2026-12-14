@@ -1,0 +1,78 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[node name="collection" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="figma_collection_intro" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 270
+offset_right = 1294
+offset_bottom = 335
+mouse_filter = 2
+text = "Archive of recovered records and unlocked endings."
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+autowrap_mode = 3
+metadata/layout_slot = "figma_collection_intro"
+metadata/base_rect = Rect2(124, 270, 1170, 65)
+metadata/base_font = 28
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="records" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 350
+offset_right = 1294
+offset_bottom = 460
+mouse_filter = 2
+text = "Memory records"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "records"
+metadata/base_rect = Rect2(124, 350, 1170, 110)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="endings" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 484
+offset_right = 1294
+offset_bottom = 594
+mouse_filter = 2
+text = "Ending gallery"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "endings"
+metadata/base_rect = Rect2(124, 484, 1170, 110)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="vis_back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 810
+offset_right = 374
+offset_bottom = 870
+mouse_filter = 2
+text = "← Back"
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+metadata/layout_slot = "vis_back"
+metadata/base_rect = Rect2(124, 810, 250, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
