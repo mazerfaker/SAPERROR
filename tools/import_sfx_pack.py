@@ -43,6 +43,24 @@ def main():
                 if not 0.02 < duration < (25.0 if event == "hum" else 2.0):
                     raise ValueError(f"Bad duration: {event}")
             (temp / f"{event}.wav").write_bytes(raw)
+            # Godot 4.8 defaults WAV import to lossy QOA. Pin lossless PCM
+            # only for this pack, without modifying global importer settings
+            # or existing lamp, music, and ADMIN assets.
+            resource = f"res://assets/audio/replacements/generated/{event}.wav"
+            digest = hashlib.md5(resource.encode("utf-8")).hexdigest()
+            target = f"res://.godot/imported/{event}.wav-{digest}.sample"
+            settings = (
+                '[remap]\n\nimporter="wav"\ntype="AudioStreamWAV"\n'
+                f'path="{target}"\n\n'
+                '[deps]\n\n'
+                f'source_file="{resource}"\ndest_files=["{target}"]\n\n'
+                '[params]\n\n'
+                'force/8_bit=false\nforce/mono=false\nforce/max_rate=false\n'
+                'force/max_rate_hz=44100\nedit/trim=false\nedit/normalize=false\n'
+                'edit/loop_mode=0\nedit/loop_begin=0\nedit/loop_end=-1\n'
+                'compress/mode=0\n'
+            )
+            (temp / f"{event}.wav.import").write_text(settings, encoding="utf-8", newline="\n")
         (temp / "manifest.json").write_bytes(manifest)
     if OUT.exists():
         shutil.rmtree(OUT)
