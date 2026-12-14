@@ -57,6 +57,28 @@ func run() -> void:
 		check(intro!=null,"ADMIN intro imports")
 		if intro!=null: check(not intro.loop and intro.get_length()>2.5 and intro.get_length()<2.8,"ADMIN one-shot duration")
 	else: check(false,"approved ADMIN intro asset required")
+	# The original deterministic generators stay covered as fallback. Verify
+	# every production replacement, including the actual hum loop configuration.
+	var replacement_count: int=0
+	var replacement_ids: Array=Audio.EVENTS.duplicate()
+	replacement_ids.append("menu_click")
+	for kind in replacement_ids:
+		var replacement:=Audio.replacement_stream(kind)
+		if replacement==null: continue
+		replacement_count+=1
+		check(Audio.event_stream(kind)==replacement,"replacement selected "+kind)
+		check(replacement.format==AudioStreamWAV.FORMAT_16_BITS and not replacement.stereo,"replacement PCM "+kind)
+		check(replacement.mix_rate==(Audio.HUM_RATE if kind=="hum" else Audio.RATE),"replacement sample rate "+kind)
+		check(replacement.get_length()>0.02 and replacement.get_length()<(25.0 if kind=="hum" else 2.0),"replacement duration "+kind)
+		check(replacement.loop_mode==(AudioStreamWAV.LOOP_FORWARD if kind=="hum" else AudioStreamWAV.LOOP_DISABLED),"replacement loop "+kind)
+		if kind=="hum":
+			check(replacement.loop_begin==0 and replacement.loop_end==roundi(replacement.get_length()*replacement.mix_rate),"replacement loop bounds")
+	if FileAccess.file_exists("res://assets/audio/replacements/SAPERROR_SFX_replacements.zip"):
+		check(replacement_count==replacement_ids.size(),"complete replacement archive")
+	else:
+		check(replacement_count==0 or replacement_count==replacement_ids.size(),"no partial replacement set")
+	check(Audio.event_stream("admin_intro")==Audio.admin_intro_stream(),"original ADMIN introduction unchanged")
+	print("SFX_REPLACEMENTS_QA imported=",replacement_count," expected=",replacement_ids.size())
 	var player := Audio.new()
 	root.add_child(player)
 	player.set_levels(-1.0,2.0,false)

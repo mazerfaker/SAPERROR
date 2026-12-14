@@ -17,3 +17,6 @@ Both listings state Pixabay Content License. See https://pixabay.com/service/lic
 
 ## 1.0.0 private-use build
 The owner intends noncommercial personal use. All original audio retained. This does not grant redistribution permission; the unresolved Old Ballast WAV and source-asset redistribution restrictions remain open. Do not publish packages or source archives. Owner requested a temporary CI archive download before changing visibility for 1.0.1. This is not rights clearance. CI packages have one-day retention and may be accessible while the repository is public; no GitHub Release or automatic visibility change.
+
+## 1.2.0 — proposed replacement sound pack (private testing only)
+42 processed recordings from 37 source files provided by the owner on 2026-12-14. Source filenames, source hashes and edit metadata are preserved in the pack manifest and included as SFX_SOURCES.json in the portable test package when installed. Rights to use, edit, and redistribute these source recordings have not been verified. Do not publish this test pack or game build publicly until all individual source licenses and attribution requirements have been checked. The original ADMIN intro, lamp audio and procedural score are unchanged.

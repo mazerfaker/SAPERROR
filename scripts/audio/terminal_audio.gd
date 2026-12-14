@@ -9,6 +9,7 @@ const ADMIN_INTRO_PATH := "res://assets/audio/dragon-studio-glitch-effect-1-3979
 const ADMIN_INTRO_SHA := "760b72bdaad71f83350e2ef3a9d037daf58f44855a05a6cce25d990f1ffb888a"
 const MENU_CLICK_PATH := "res://assets/audio/finntastico-old-computer-click-152513.mp3"
 const MENU_CLICK_SHA := "7ebe2a698a203d0682cfdf0d13c2a352bae46c69d989259698d9a87787a2d034"
+const REPLACEMENT_ROOT := "res://assets/audio/replacements/generated/"
 const EXTRA := {
 	"purchase":[0.18,430.0,820.0,0.16,0.03,2],
 	"module":[0.30,180.0,640.0,0.18,0.05,3],
@@ -201,6 +202,31 @@ static func admin_intro_stream() -> AudioStreamMP3:
 	if source!=null: source.loop=false
 	return source
 
+# Select the prepared recording before the procedural fallback. No change to
+# voice priorities, mixer controls or the previously approved ADMIN intro.
+static func replacement_stream(kind: String) -> AudioStreamWAV:
+	if kind not in EVENTS and kind!="menu_click": return null
+	var path: String=REPLACEMENT_ROOT+kind+".wav"
+	if not ResourceLoader.exists(path): return null
+	var source:=load(path) as AudioStreamWAV
+	if source==null or source.get_length()<=0.0: return null
+	if kind=="hum":
+		source.loop_begin=0
+		source.loop_end=roundi(source.get_length()*source.mix_rate)
+		source.loop_mode=AudioStreamWAV.LOOP_FORWARD
+	else:
+		source.loop_mode=AudioStreamWAV.LOOP_DISABLED
+	return source
+
+static func event_stream(kind: String) -> AudioStream:
+	var replacement:=replacement_stream(kind)
+	if replacement!=null: return replacement
+	if kind=="menu_click":
+		var original:=menu_click_stream()
+		return original if original!=null else synth("key")
+	if kind=="admin_intro": return admin_intro_stream()
+	return synth(kind) if kind in EVENTS else null
+
 func _ready() -> void:
 	music=Atmosphere.new()
 	music.set_levels(music_level,enabled)
@@ -208,11 +234,8 @@ func _ready() -> void:
 	add_child(music)
 	if DisplayServer.get_name() == "headless": return
 	for kind in EVENTS:
-		sounds[kind] = synth(kind)
-	var menu_click := menu_click_stream()
-	# Source checkout stays usable while original asset is awaiting upload.
-	# The old procedural click is only a fallback, never a replacement asset.
-	sounds["menu_click"] = menu_click if menu_click!=null else sounds["key"]
+		sounds[kind] = event_stream(kind)
+	sounds["menu_click"] = event_stream("menu_click")
 	ui_click_player=AudioStreamPlayer.new()
 	ui_click_player.name="UIClickPlayer"
 	ui_click_player.stream=sounds["menu_click"]

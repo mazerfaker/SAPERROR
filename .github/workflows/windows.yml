@@ -105,6 +105,11 @@ jobs:
           }
           python tools/import_new_ui.py
           if ($LASTEXITCODE -ne 0) { throw 'New UI asset import failed' }
+      - name: Import prepared SFX pack
+        shell: pwsh
+        run: |
+          python tools/import_sfx_pack.py
+          if ($LASTEXITCODE -ne 0) { throw 'SFX pack import failed' }
       - name: Import and tests
         shell: pwsh
         run: |
@@ -282,6 +287,7 @@ jobs:
           }
           Copy-Item README.md build/windows/README.md
           Copy-Item LICENSES.md build/windows/LICENSES.md
+          if (Test-Path assets/audio/replacements/generated/manifest.json) { Copy-Item assets/audio/replacements/generated/manifest.json build/windows/SFX_SOURCES.json }
           Copy-Item docs/FINAL_BETA_QA.md build/windows/FINAL_BETA_QA.md
           Copy-Item docs/RELEASE_CANDIDATE.md build/windows/RELEASE_CANDIDATE.md
           Copy-Item docs/RELEASE_NOTES_100.md build/windows/RELEASE_NOTES.md
