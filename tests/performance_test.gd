@@ -51,9 +51,14 @@ func run() -> void:
 		var index: int=ui.board.cells.find(Board.Cell.CLOSED)
 		if index>=0:
 			ui._flag_action(index)
-			check(ui.board.cells[index]==Board.Cell.FLAG and ui.buttons[index].text=="P" and ui.refresh_style_writes>0,"changed flag refreshed")
+			var expected_icon:=preload("res://scripts/ui/new_ui_assets.gd").texture("flag") if not ui.high_contrast else null
+			var tile: Button=ui.buttons[index]
+			var correct_flag: bool=tile.text=="P" and tile.icon==null if expected_icon==null else tile.text.is_empty() and tile.icon==expected_icon
+			check(ui.board.cells[index]==Board.Cell.FLAG and correct_flag and ui.refresh_style_writes>0,"changed flag refreshed")
+			ui._refresh()
+			check(ui.refresh_style_writes==0 and tile.icon==expected_icon,"idle flag retains icon without style writes")
 			ui._flag_action(index)
-			check(ui.board.cells[index]==Board.Cell.CLOSED and ui.buttons[index].text=="·","flag removed")
+			check(ui.board.cells[index]==Board.Cell.CLOSED and tile.text=="·" and tile.icon==null,"flag removed")
 		else: check(false,"closed cell available")
 	var env=game.live
 	if is_instance_valid(env):
