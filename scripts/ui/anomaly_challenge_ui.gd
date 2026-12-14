@@ -1,5 +1,6 @@
 extends Control
 const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
+const CellPalette=preload("res://scripts/ui/cell_palette.gd")
 const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
@@ -332,7 +333,7 @@ func _switch_layer() -> void:
 func refresh() -> void:
 	var b: Board = model.board()
 	info.text=("%s %d\n%s %d/%d\n%s %d" if figma_sidebar else "%s %d  |  %s %d/%d  |  %s %d") % [tr("CORE_HP"),b.hp,tr("CORE_OPEN"),b.opened,b.cells.size()-b.mine_total,tr("CH_ACTIONS"),model.actions]
-	info.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),info.text,26 if figma_sidebar else 29,text_scale,info.size,true))
+	info.add_theme_font_size_override("font_size",Access.fit_font(info.get_theme_font("font"),info.text,SceneLayout.point(info,26 if figma_sidebar else 29),text_scale,info.size,true))
 	readout.text=model.details()
 	if guided_encounter and is_instance_valid(coach):
 		var key: String="RC7_SIGNAL_HELP" if reworked_encounter else "BOSS_COACH_"+kind
@@ -343,7 +344,7 @@ func refresh() -> void:
 		elif kind=="DOUBLE" and b.won(): key="BOSS_COACH_DOUBLE_SWITCH"
 		coach.text=tr(key)
 		coach.tooltip_text=coach.text
-		coach.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),coach.text,23,text_scale,coach.size,true))
+		coach.add_theme_font_size_override("font_size",Access.fit_font(coach.get_theme_font("font"),coach.text,SceneLayout.point(coach,23),text_scale,coach.size,true))
 	if is_instance_valid(layer_button):
 		layer_button.text=tr("PORTAL_DISABLE" if b.portal_enabled else "PORTAL_ENABLE") if kind=="ADMIN_LINK" else tr("CH_SWITCH_FIELD") % (2-model.active_layer)
 		layer_button.disabled=model.done()
@@ -361,9 +362,9 @@ func refresh() -> void:
 	if is_instance_valid(journal_button): journal_button.text=tr("CH_CLOSE_JOURNAL" if model.journal_open else "CH_OPEN_JOURNAL")
 	if not model.notice.is_empty(): readout.text += "\n"+tr(model.notice)
 	if model.done(): readout.text += "\n"+tr("CH_VICTORY" if model.won() else "CH_DEFEAT")
-	readout.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),readout.text,22 if guided_encounter or figma_sidebar else 26,text_scale,readout.size,true))
+	readout.add_theme_font_size_override("font_size",Access.fit_font(readout.get_theme_font("font"),readout.text,SceneLayout.point(readout,22 if guided_encounter or figma_sidebar else 26),text_scale,readout.size,true))
 	readout.tooltip_text=readout.text
-	if is_instance_valid(layer_button): layer_button.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),layer_button.text,24,text_scale,layer_button.size-Vector2(12,8),false))
+	if is_instance_valid(layer_button): layer_button.add_theme_font_size_override("font_size",Access.fit_font(layer_button.get_theme_font("font"),layer_button.text,SceneLayout.point(layer_button,24),text_scale,layer_button.size-Vector2(12,8),false))
 	if is_instance_valid(proceed_button): proceed_button.disabled=not model.won()
 	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button,reward_hint_button.get_rect())
 	for sensor in sensor_buttons: sensor.disabled=model.liar_solved or model.lost()
@@ -383,17 +384,19 @@ func refresh() -> void:
 		var marker: String=model.badge(i)
 		var marked: bool=not marker.is_empty()
 		var tag:=tile.get_node_or_null("MechanicBadge") as Label
-		var edge: Color=Color("edc27b") if marked else Color("53775d")
+		var visual: Dictionary=CellPalette.overrides("trial",state)
+		fill=visual.get("fill",fill)
+		var edge: Color=Color("edc27b") if marked else visual.get("edge",Color("53775d"))
 		if kind=="ADMIN_LINK" and marked: edge=Color("7ac5d0") if b.portal_enabled else Color("53775d")
-		if reworked_encounter:
-			var ink: Color=Access.readable(Color("edc27b") if model.corruption.has(i) else (Color("729b79") if figma_sidebar and state==Board.Cell.CLOSED else Color("b6edb1")),high_contrast)
+		if reworked_encounter or visual.has("ink"):
+			var ink: Color=Access.readable(Color("edc27b") if model.corruption.has(i) else visual.get("ink",Color("729b79") if figma_sidebar and state==Board.Cell.CLOSED else Color("b6edb1")),high_contrast)
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,ink)
 		if kind=="DOUBLE" and marked: edge=Color("7ac5d0") if marker=="A" else Color("edc27b")
 		if is_instance_valid(tag):
 			tag.text=marker
 			tag.visible=marked
 			tag.add_theme_color_override("font_color",Access.readable(edge,high_contrast))
-		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(edge,high_contrast),3 if marked else 2,false)
+		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(edge,high_contrast),3 if marked else int(visual.get("width",2)),false)
 		if tile.get_theme_stylebox("normal")!=style: tile.add_theme_stylebox_override("normal",style)
 		if tile.get_theme_stylebox("disabled")!=style: tile.add_theme_stylebox_override("disabled",style)
 		var desc: String=model.cell_description(i)

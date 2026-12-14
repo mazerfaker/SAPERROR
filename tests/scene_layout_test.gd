@@ -1,5 +1,7 @@
 extends SceneTree
 const Layout=preload("res://scripts/ui/scene_layout.gd")
+const UI=preload("res://scripts/ui/terminal_ui.gd")
+const Palette=preload("res://scripts/ui/cell_palette.gd")
 var failures: int=0
 var checks: int=0
 func check(ok: bool,msg: String) -> void:
@@ -23,8 +25,32 @@ func run() -> void:
 	if not entry.is_empty():
 		entry["actual"]=Rect2(525,90,760,760)
 		check(Layout.rect(id,base)==Rect2(525,90,760,760),"designer scene changes drive real board rectangle")
+		var ui:=UI.new()
+		ui.size=Vector2(1426,962)
+		root.add_child(ui)
+		ui._start_profile(1)
+		await process_frame
+		check(ui.grid.get_rect().is_equal_approx(Rect2(525,90,760,760)),"actual minefield uses edited scene geometry")
+		check(ui.buttons.size()>0 and ui.buttons[0].custom_minimum_size.x<94.0,"actual tile dimensions adapt")
 		entry["actual"]=base
+		var lang_base:=Rect2(720,506,574,62)
+		var lang: Dictionary=Layout._entry("settings_video/language_button",lang_base)
+		if not lang.is_empty():
+			lang["actual"]=Rect2(710,510,580,62)
+			var options: Dictionary=lang["options"]
+			options["color/font_color"]=Color("aabbcc")
+			ui._show("settings")
+			var button:=ui.page.find_child("LanguageSetting",true,false) as Button
+			check(is_instance_valid(button) and button.get_rect().is_equal_approx(Rect2(710,510,580,62)),"actual settings button follows authored rect")
+			check(is_instance_valid(button) and button.get_theme_color("font_color").is_equal_approx(Color("aabbcc")),"actual settings button inherits designer ink")
+			lang["actual"]=lang_base
+			options.erase("color/font_color")
+		else: check(false,"settings slot present")
+		ui.queue_free()
+		await process_frame
 	else: check(false,"board slot present")
+	for mode in ["game","classic","trial","tutorial"]:
+		for cell in range(4): check(Palette.overrides(mode,cell).is_empty(),"untouched cell palette preserves original state "+mode+" "+str(cell))
 	check(Layout.rect("missing/slot",base)==base,"safe fallback")
 	print("SCENE_LAYOUT_QA checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)

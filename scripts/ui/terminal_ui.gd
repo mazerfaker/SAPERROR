@@ -1,5 +1,6 @@
 extends Control
 const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
+const CellPalette=preload("res://scripts/ui/cell_palette.gd")
 const Board = preload("res://scripts/board/state.gd")
 const MainMenuScene = preload("res://scenes/ui/main_menu.tscn")
 const TerminalTheme = preload("res://scenes/ui/main_menu_theme.tres")
@@ -610,7 +611,7 @@ func _profile_details(i: int) -> void:
 	var caption: String=tr("REF_PROFILE_GUIDED" if i==0 else "VIS_PROFILE_"+Profiles.IDS[i].to_upper())
 	if i==0: caption+="\n"+tr("REF_RECOMMENDED")
 	profile_detail.text=caption+"\n\n"+tr("REF_PROFILE_DESC_"+str(i))+"\n\n"+tr("REF_BOARD")+" %d × %d\n" % [Profiles.SIZES[i],Profiles.SIZES[i]]+tr("GUIDE_MINES")+" %d" % Profiles.MINES[i]
-	profile_detail.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,profile_detail.text,30,text_scale,Vector2(562,294),true))
+	profile_detail.add_theme_font_size_override("font_size",Access.fit_font(profile_detail.get_theme_font("font"),profile_detail.text,SceneLayout.point(profile_detail,30),text_scale,profile_detail.size,true))
 	profile_hearts.set_health(Profiles.HP[i],Profiles.HP[i],high_contrast)
 
 func _start_profile(next_profile: int, story: bool = false, finite: bool = false, reward_mode: bool = false) -> void:
@@ -1425,7 +1426,7 @@ func _refresh() -> void:
 	if board!=null and board.has_portal() and not protocol_active and not board.finished() and inspect_result.is_empty():
 		status.text += " // PORTAL %s [%d-%d]" % [_on_off(board.portal_enabled),board.portal_pair.x+1,board.portal_pair.y+1]
 	if not economy.choice_mode and pending_sector and last_reward>0: status.text += "  +%d CR" % last_reward
-	status.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,status.text,21,text_scale,status.size,true))
+	status.add_theme_font_size_override("font_size",Access.fit_font(status.get_theme_font("font"),status.text,SceneLayout.point(status,21),text_scale,status.size,true))
 	status.tooltip_text=status.text
 	status.add_theme_color_override("font_color",Access.readable(RED if message_key == "CORE_LOSS" else (AMBER if message_key in ["CORE_HIT","CORE_FAIL","CORE_SEED_BAD"] else GREEN),high_contrast))
 	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
@@ -1463,6 +1464,11 @@ func _refresh() -> void:
 			fill = Color("491e19")
 			edge = Color("b15a50")
 			desc = tr("CORE_NEUTRAL")
+		var visual: Dictionary=CellPalette.overrides("game",state)
+		fill=visual.get("fill",fill)
+		if cell_text!="?":
+			color=visual.get("ink",color)
+			edge=visual.get("edge",edge)
 		if board!=null and not protocol_active and not board.finished() and parasite.active() and i==parasite.cell:
 			cell_text = "X" if parasite.blocked() else (("⚑" if state==Board.Cell.FLAG else "!")+str(parasite.remaining()))
 			color = RED if parasite.blocked() else AMBER
@@ -1473,7 +1479,7 @@ func _refresh() -> void:
 		if board!=null and board.has_portal() and i in [board.portal_pair.x,board.portal_pair.y] and not protocol_active:
 			edge = Color("7ac5d0")
 			desc += " / PORTAL #%d" % ((board.portal_pair.y if i==board.portal_pair.x else board.portal_pair.x)+1)
-		var width: int=3 if board!=null and board.has_portal() and i in [board.portal_pair.x,board.portal_pair.y] else 2
+		var width: int=3 if board!=null and board.has_portal() and i in [board.portal_pair.x,board.portal_pair.y] else int(visual.get("width",2))
 		if high_contrast:
 			color=Access.readable(color,true)
 			edge=Access.readable(edge,true)
@@ -1481,7 +1487,7 @@ func _refresh() -> void:
 		var signature: Array=[fill,edge,color,width]
 		if last_visual_styles[i]!=signature:
 			b.add_theme_stylebox_override("normal",style_bank.get_style(fill,edge,width))
-			b.add_theme_stylebox_override("disabled",style_bank.get_style(fill,edge,2))
+			b.add_theme_stylebox_override("disabled",style_bank.get_style(fill,edge,int(visual.get("width",2))))
 			b.add_theme_stylebox_override("hover",style_bank.get_style(fill.lightened(0.13),color,2))
 			b.add_theme_stylebox_override("pressed",style_bank.get_style(fill.lightened(0.25),color,3))
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
@@ -1500,7 +1506,7 @@ func _refresh() -> void:
 		var tooltip: String="%s %d: %s" % [tr("CORE_CELL"),i+1,desc]
 		if b.tooltip_text!=tooltip: b.tooltip_text=tooltip
 	flag_count.text = tr("VIS_FLAGS")+"\n%d / %d" % [flags,Profiles.MINES[profile] if board == null else board.mine_total]
-	flag_count.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,flag_count.text,21,text_scale,flag_count.size,true))
+	flag_count.add_theme_font_size_override("font_size",Access.fit_font(flag_count.get_theme_font("font"),flag_count.text,SceneLayout.point(flag_count,21),text_scale,flag_count.size,true))
 	_refresh_tools()
 	_refresh_field_guide()
 	_refresh_simple_hud()
@@ -1749,7 +1755,7 @@ func _refresh_transmission() -> void:
 	if narrative_tween!=null and narrative_tween.is_valid(): narrative_tween.kill()
 	narrative_label.text=value
 	narrative_label.tooltip_text=value
-	narrative_label.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,value,21,text_scale,Vector2(252,136),true))
+	narrative_label.add_theme_font_size_override("font_size",Access.fit_font(narrative_label.get_theme_font("font"),value,SceneLayout.point(narrative_label,21),text_scale,narrative_label.size,true))
 	narrative_label.add_theme_color_override("font_color",Access.readable(AMBER,high_contrast))
 	narrative_tween=_animate_transmission(narrative_label)
 	if first_line and board==null and not pending_sector: _play_immersion("ECHO" if value.begins_with("ECHO:") else "VOICE_ADMIN")
@@ -1796,7 +1802,7 @@ func _refresh_field_guide() -> void:
 		elif sector_number==2: key="GUIDE_ECHO"
 		else: key="GUIDE_WATCHER"
 	guide_label.text=tr(key)
-	guide_label.add_theme_font_size_override("font_size",Access.fit_font(theme.default_font,guide_label.text,20,text_scale,guide_label.size,true))
+	guide_label.add_theme_font_size_override("font_size",Access.fit_font(guide_label.get_theme_font("font"),guide_label.text,SceneLayout.point(guide_label,20),text_scale,guide_label.size,true))
 	guide_label.tooltip_text=guide_label.text
 	hint_button.visible=true
 	rewind_button.visible=sector_number>=2 or (board!=null and board.hits>0)
@@ -2190,9 +2196,9 @@ func _challenges() -> void:
 		item.name="LabCard_"+id
 	_figma_nav(tr("VIS_BACK"), Rect2(124,810,250,60), func(): _show("menu"), "anomaly_lab/vis_back")
 func _title_face(item: Label,point: int) -> void:
-	var face: Font=_boot_font(true)
+	var face: Font=item.get_theme_font("font") if item.has_theme_font_override("font") else _boot_font(true)
 	item.add_theme_font_override("font",face)
-	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,point,text_scale,item.size,false))
+	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,SceneLayout.point(item,point),text_scale,item.size,false))
 func _launch_boss_intro(id: String,target: String) -> void:
 	if target=="challenge":
 		if not Challenge.KINDS.has(id): return

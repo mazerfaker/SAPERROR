@@ -1,5 +1,6 @@
 extends Control
 const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
+const CellPalette=preload("res://scripts/ui/cell_palette.gd")
 const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
@@ -242,9 +243,14 @@ func refresh() -> void:
 		tile.disabled=not playing or (b!=null and b.finished())
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		var ink: Color=Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")
-		if tile.text=="×": ink=Color("f18b7d")
+		if tile.text=="×":
+			ink=Color("f18b7d")
+			fill=Color("491e19")
+		var visual: Dictionary=CellPalette.overrides("classic",Board.Cell.NEUTRALIZED if tile.text=="×" else state)
+		ink=visual.get("ink",ink)
+		fill=visual.get("fill",fill)
+		var edge: Color=visual.get("edge",Color("53775d"))
 		for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,Access.readable(ink,high_contrast))
-		if tile.text=="×": fill=Color("491e19")
-		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(Color("53775d"),high_contrast),2,false)
+		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(edge,high_contrast),int(visual.get("width",2)),false)
 		if tile.get_theme_stylebox("normal")!=style: tile.add_theme_stylebox_override("normal",style)
 		if tile.get_theme_stylebox("disabled")!=style: tile.add_theme_stylebox_override("disabled",style)

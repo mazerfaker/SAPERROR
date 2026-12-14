@@ -1,5 +1,6 @@
 extends Control
 const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
+const CellPalette=preload("res://scripts/ui/cell_palette.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
 var large_symbols: bool=false
@@ -230,18 +231,18 @@ func _refresh() -> void:
 	hint.text = tr("TUT_RULE_DONE" if step==6 else "TUT_COMPLETE") if solved else tr(key)
 	if step==8 and phase==1 and not solved: hint.text=tr(key) % phantom.value
 	if invalid_action and not solved: hint.text+="\n\n"+tr("TUT_TRY_MARKED")
-	hint.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),hint.text,28,text_scale,hint.size,true))
+	hint.add_theme_font_size_override("font_size",Access.fit_font(hint.get_theme_font("font"),hint.text,SceneLayout.point(hint,28),text_scale,hint.size,true))
 	next_button.disabled = not solved
 	skip_button.disabled=solved
 	if is_instance_valid(tool_button):
 		tool_button.disabled = solved or (step==5 and phase==0)
 		if step==6:
 			tool_button.text=Tools.NAMES[Rules.Rule.DIAGONAL] if solved else tr("TUT_SWITCH_RULE") % Tools.NAMES[mini(board.rule+1,Rules.Rule.DIAGONAL)]
-			tool_button.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),tool_button.text,26,text_scale,Vector2(680,52),false))
+			tool_button.add_theme_font_size_override("font_size",Access.fit_font(tool_button.get_theme_font("font"),tool_button.text,SceneLayout.point(tool_button,26),text_scale,tool_button.size,false))
 		if step==8: tool_button.text = tr("VIS_JOURNAL") if phase==0 else tr("VIS_CLEANSE")
 		if step==7:
 			practice_label.text=tr("RC7_REWARD_LOCKED") if solved else tr("RC7_REWARD_CHOOSE")
-			practice_label.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),practice_label.text,28,text_scale,practice_label.size,true))
+			practice_label.add_theme_font_size_override("font_size",Access.fit_font(practice_label.get_theme_font("font"),practice_label.text,SceneLayout.point(practice_label,28),text_scale,practice_label.size,true))
 			for id in practice_buttons:
 				var option: Button=practice_buttons[id]
 				option.disabled=solved
@@ -254,12 +255,13 @@ func _refresh() -> void:
 		var marked: bool = (step==8 and i==1) or (step==0 and i==1) or (step==1 and (i==1 or Rules.neighbors(4,4,1).has(i))) or (step==2 and i==0) or (step==3 and (i==1 or Rules.neighbors(4,4,1).has(i))) or (step==4 and i==(4 if phase==0 else 8))
 		marked = marked or (step==5 and i==0) or (step==6 and (i==5 or Rules.neighbors(4,4,5,board.rule).has(i)))
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color("244a30") if state == Board.Cell.OPEN else Color("0c2117")
-		style.border_color = Access.readable(Color("f0c37b") if marked else Color("53775d"),high_contrast)
+		var visual: Dictionary=CellPalette.overrides("tutorial",state)
+		style.bg_color = visual.get("fill",Color("244a30") if state == Board.Cell.OPEN else Color("0c2117"))
+		style.border_color = Access.readable(Color("f0c37b") if marked else visual.get("edge",Color("53775d")),high_contrast)
 		if high_contrast: style.bg_color=style.bg_color.darkened(0.32)
-		style.set_border_width_all(4 if marked else 2)
+		style.set_border_width_all(4 if marked else int(visual.get("width",2)))
 		b.add_theme_stylebox_override("normal",style)
-		b.add_theme_color_override("font_color",Access.readable(Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1"),high_contrast))
+		b.add_theme_color_override("font_color",Access.readable(visual.get("ink",Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")),high_contrast))
 		b.tooltip_text = "%s %d" % [tr("CORE_CELL"),i+1]
 
 func _choose_practice(id: String) -> void:
