@@ -24,6 +24,10 @@ func capture(game,vp: SubViewport,name: String) -> void:
 	var result: Error=image.save_png("res://build/logs/ui-refinement/"+name+".png")
 	check(result==OK,"saved screenshot "+name)
 	if result==OK: frames+=1
+	var native: Image=game.raster.get_texture().get_image()
+	check(native.get_size()==Vector2i(1426,962),"native CRT reference geometry "+name)
+	var native_result: Error=native.save_png("res://build/logs/ui-refinement/native/"+name+".png")
+	check(native_result==OK,"saved raw CRT "+name)
 func esc(game) -> void:
 	# Exercise the actual viewport input path without artificially restoring focus.
 	game.display.release_focus()
@@ -37,7 +41,7 @@ func run() -> void:
 	if DisplayServer.get_name()=="headless":
 		quit(1)
 		return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/logs/ui-refinement"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/logs/ui-refinement/native"))
 	var vp:=SubViewport.new()
 	vp.size=Vector2i(1920,1080)
 	vp.size_2d_override=Vector2i(1920,1080)

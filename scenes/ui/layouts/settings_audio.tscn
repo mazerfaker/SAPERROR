@@ -1,6 +1,32 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/figma/DotGothic16-Regular.ttf" id="2_title"]
+
+[sub_resource type="StyleBoxFlat" id="Nav"]
+bg_color = Color(0.1490196, 0.3372549, 0.2470588, 1)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.1490196, 0.3372549, 0.2470588, 1)
+
+[sub_resource type="StyleBoxFlat" id="Selected"]
+bg_color = Color(0.1137255, 0.172549, 0.1098039, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.1568627, 0.2666667, 0.2117647, 1)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.1568627, 0.2666667, 0.2117647, 1)
 
 [node name="settings_audio" type="Control"]
 layout_mode = 0
@@ -23,8 +49,8 @@ offset_top = 316
 offset_right = 1164
 offset_bottom = 370
 mouse_filter = 2
-text = "Sound"
-theme_override_font_sizes/font_size = 27
+text = "Звукові ефекти: УВІМК."
+theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "vis_sound"
 metadata/base_rect = Rect2(124, 316, 1040, 54)
@@ -38,10 +64,233 @@ offset_top = 740
 offset_right = 1164
 offset_bottom = 795
 mouse_filter = 2
-text = "Test sound"
-theme_override_font_sizes/font_size = 27
+text = "Перевірити звук"
+theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "vis_audio_test"
 metadata/base_rect = Rect2(124, 740, 1040, 55)
 metadata/base_font = 27
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 835
+offset_right = 374
+offset_bottom = 892
+mouse_filter = 2
+text = "← Назад"
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "back"
+metadata/base_rect = Rect2(124, 835, 250, 57)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+theme_override_styles/normal = SubResource("Nav")
+
+[node name="tab_1" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 242
+offset_right = 409
+offset_bottom = 300
+mouse_filter = 2
+text = "Відео"
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "tab"
+metadata/base_rect = Rect2(124, 242, 285, 58)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="tab_2" type="Button" parent="."]
+layout_mode = 0
+offset_left = 419
+offset_top = 242
+offset_right = 704
+offset_bottom = 300
+mouse_filter = 2
+text = "Звук"
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "tab"
+metadata/base_rect = Rect2(419, 242, 285, 58)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+disabled = true
+theme_override_styles/disabled = SubResource("Selected")
+theme_override_colors/font_disabled_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="tab_3" type="Button" parent="."]
+layout_mode = 0
+offset_left = 714
+offset_top = 242
+offset_right = 999
+offset_bottom = 300
+mouse_filter = 2
+text = "Доступність"
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "tab"
+metadata/base_rect = Rect2(714, 242, 285, 58)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout_1" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 378
+offset_right = 1164
+offset_bottom = 420
+mouse_filter = 2
+text = "Загальна гучність: 80%"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 378, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout_2" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 465
+offset_right = 1164
+offset_bottom = 507
+mouse_filter = 2
+text = "Гучність ефектів: 75%"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 465, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout_3" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 552
+offset_right = 1164
+offset_bottom = 594
+mouse_filter = 2
+text = "Гул термінала: 60%"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 552, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="readout_4" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 639
+offset_right = 1164
+offset_bottom = 681
+mouse_filter = 2
+text = "Музика / атмосфера: 60%"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
+autowrap_mode = 3
+metadata/layout_slot = "readout"
+metadata/base_rect = Rect2(124, 639, 1040, 42)
+metadata/base_font = 28
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_1" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 423
+offset_right = 1164
+offset_bottom = 457
+mouse_filter = 2
+max_value = 1.0
+value = 0.8
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 423, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_2" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 510
+offset_right = 1164
+offset_bottom = 544
+mouse_filter = 2
+max_value = 1.0
+value = 0.75
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 510, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_3" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 597
+offset_right = 1164
+offset_bottom = 631
+mouse_filter = 2
+max_value = 1.0
+value = 0.6
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 597, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="slider_4" type="HSlider" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 684
+offset_right = 1164
+offset_bottom = 718
+mouse_filter = 2
+max_value = 1.0
+value = 0.6
+metadata/layout_slot = "slider"
+metadata/base_rect = Rect2(124, 684, 1040, 34)
+metadata/base_font = 0
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="HeaderTitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 88
+offset_top = 52
+offset_right = 1147
+offset_bottom = 144
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 72
+text = "Налаштування"
+metadata/layout_slot = "header_title"
+metadata/base_rect = Rect2(88, 52, 1059, 92)
+metadata/base_font = 72
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="HeaderCursor" type="Label" parent="."]
+layout_mode = 0
+offset_left = 992
+offset_top = 52
+offset_right = 1034
+offset_bottom = 144
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 72
+text = "▌"
+
+[node name="HeaderDivider" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 80
+offset_top = 153
+offset_right = 1346
+offset_bottom = 155
+mouse_filter = 2
+color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+metadata/layout_slot = "header_divider"
+metadata/base_rect = Rect2(80, 153, 1266, 2)
+metadata/base_font = 0
+metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)

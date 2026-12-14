@@ -207,6 +207,8 @@ jobs:
           $images = @(Get-ChildItem build/logs/ui-refinement -File -Filter '*.png')
           if ($images.Count -ne 124 -or @($images | Where-Object Length -le 0).Count -gt 0) { throw 'Missing control screenshots' }
           Get-Content $log
+          python tools/compare_ui_reference.py
+          if ($LASTEXITCODE -ne 0) { throw "Reference comparison failed" }
           Copy-Item $log build/logs/ui-refinement/QA.txt
           Copy-Item build/logs/ui-refinement-tests.txt build/logs/ui-refinement/HEADLESS_QA.txt
           Compress-Archive -Path build/logs/ui-refinement/* -DestinationPath "build/dist/SAPERROR_v${env:GAME_VERSION}_UI_QA.zip"
@@ -300,6 +302,8 @@ jobs:
           if ($env:SAPERROR_ICON_READY -eq 'true') { Copy-Item assets/icon/SAPERROR.ico build/windows/SAPERROR.ico }
           Compress-Archive -Path build/windows/* -DestinationPath "build/dist/SAPERROR_v${env:GAME_VERSION}_Windows_x64.zip"
           git archive --format=zip -o "build/dist/SAPERROR_v${env:GAME_VERSION}_Source.zip" HEAD
+          python tools/append_editor_assets.py "build/dist/SAPERROR_v${env:GAME_VERSION}_Source.zip"
+          if ($LASTEXITCODE -ne 0) { throw "Editor assets packaging failed" }
           if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
           $base = '1e6bc1fdc00784a9a272a8434a68efc2c4ac8e41'
           git diff --binary --output=build/dist/changes.patch $base HEAD

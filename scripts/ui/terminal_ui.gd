@@ -228,7 +228,7 @@ func _terminal_theme() -> Theme:
 	if terminal_font==null:
 		terminal_font=SystemFont.new()
 		terminal_font.font_names=PackedStringArray(["Cascadia Mono","Consolas","DejaVu Sans Mono","Courier New"])
-	if t.default_font==null or t.default_font.resource_path=="res://assets/fonts/figma/PublicPixel.ttf":
+	if t.default_font==null or t.default_font.resource_path in ["res://assets/fonts/figma/PublicPixel.ttf","res://assets/ui/new_ui/generated/fonts/PublicPixel.ttf"]:
 		t.default_font=_boot_font(false)
 	t.default_font_size=roundi(TerminalTheme.default_font_size*text_scale)
 	t.set_color("font_color","Label",Access.readable(TerminalTheme.get_color("font_color","Label"),high_contrast))
@@ -377,7 +377,7 @@ func _build_screen() -> void:
 	var line := ColorRect.new()
 	line.color = DIM
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if screen not in ["modes","game","menu"]: _place(line, Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2), page, "shared_chrome/line")
+	if screen not in ["modes","game","menu"]: _place(line, Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2), page, ("settings_video" if screen=="settings" else ("settings_audio" if screen=="audio" else "settings_accessibility"))+"/header_divider" if screen in ["settings","audio","accessibility"] else "shared_chrome/line")
 	else: line.free()
 	if screen == "warning": _content_warning()
 	elif screen == "game": _game()
@@ -473,14 +473,15 @@ func _build_terminal_header() -> void:
 		width=820.0
 	elif screen=="menu": width=1059.0
 	var origin:=Vector2(80,44) if screen in ["collection","tutorial"] else Vector2(88,52)
-	header_title=_label(title_text, Rect2(origin,Vector2(width,92)), page, 72, GREEN, "shared_header/header_title")
+	var header_slot: String=("settings_video" if screen=="settings" else ("settings_audio" if screen=="audio" else "settings_accessibility"))+"/header_title" if screen in ["settings","audio","accessibility"] else "shared_header/header_title"
+	header_title=_label(title_text, Rect2(origin,Vector2(width,92)), page, 72, GREEN, header_slot)
 	header_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_title.name="TerminalHeaderTitle"
 	header_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var title_font: Font=header_title.get_theme_font("font") if header_title.has_theme_font_override("font") else _boot_font(true)
 	if title_font.resource_path=="res://assets/fonts/figma/DotGothic16-Regular.ttf": title_font=_boot_font(true)
 	header_title.add_theme_font_override("font",title_font)
-	var header_rect: Rect2=SceneLayout.rect("shared_header/header_title",Rect2(origin,Vector2(width,92)))
+	var header_rect: Rect2=SceneLayout.rect(header_slot,Rect2(origin,Vector2(width,92)))
 	var font_size: int=Access.fit_font(title_font,title_text+" ▌",SceneLayout.point(header_title,72),text_scale,header_rect.size,false)
 	header_title.add_theme_font_size_override("font_size",font_size)
 	header_title.position=header_rect.position
@@ -1013,12 +1014,13 @@ func _help() -> void:
 func _settings_back() -> void:
 	_show("pause" if not pause_origin.is_empty() else settings_return)
 func _settings_nav(category: String) -> void:
-	var back:=_figma_nav(tr("VIS_BACK"), Rect2(124,835,250,57), _settings_back, "settings_navigation/back")
+	var group: String="settings_video" if category=="settings" else ("settings_audio" if category=="audio" else "settings_accessibility")
+	var back:=_figma_nav(tr("VIS_BACK"), Rect2(124,835,250,57), _settings_back, group+"/back")
 	back.name="SettingsBack"
 	var ids: Array[String]=["settings","audio","accessibility"]
 	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE"]
 	for i in range(ids.size()):
-		var tab:=_button(tr(keys[i]), Rect2(124+i*295,242,285,58), page, _show.bind(ids[i]), 26, "settings_navigation/tab")
+		var tab:=_button(tr(keys[i]), Rect2(124+i*295,242,285,58), page, _show.bind(ids[i]), 26, group+"/tab")
 		tab.name="SettingsTab_"+ids[i]
 		if ids[i]==category:
 			tab.disabled=true
@@ -1100,7 +1102,7 @@ func _audio_settings() -> void:
 	_audio_slider(tr("VIS_MUSIC"),audio.music_level,639,"music")
 	_button(tr("VIS_AUDIO_TEST"), Rect2(124,740,1040,55), page, func(): audio.play_event("reveal"), 27, "settings_audio/vis_audio_test")
 func _audio_slider(caption: String, value: float, y: float, channel: String) -> void:
-	var readout := _label(caption+": "+str(roundi(value*100))+"%", Rect2(124,y,1040,42), page, 28, GREEN, "settings_audio_sliders/readout")
+	var readout := _label(caption+": "+str(roundi(value*100))+"%", Rect2(124,y,1040,42), page, 28, GREEN, "settings_audio/readout")
 	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
@@ -1108,7 +1110,7 @@ func _audio_slider(caption: String, value: float, y: float, channel: String) -> 
 	slider.value = value
 	slider.name="AudioSlider_"+channel
 	_figma_slider(slider,false)
-	_place(slider, Rect2(124,y+45,1040,34), page, "settings_audio_sliders/slider")
+	_place(slider, Rect2(124,y+45,1040,34), page, "settings_audio/slider")
 	slider.value_changed.connect(func(v: float):
 		readout.text = caption+": "+str(roundi(v*100))+"%"
 		if channel=="sfx": audio.set_levels(v,audio.hum_level,audio.enabled)
@@ -2256,21 +2258,21 @@ func _challenge() -> void:
 
 func _modes() -> void:
 	_label(tr("CAM_MODE"), Rect2(124,96,1170,65), page, 42, GREEN, "mode_select/cam_mode")
-	_label(tr("MODE_DESC"), Rect2(124,170,1170,94), page, 26, DIM, "mode_select/mode_desc")
-	_button(tr("CAM_CAMPAIGN"), Rect2(124,286,1170,104), page, func():
+	_label(tr("MODE_DESC"), Rect2(124,170,1170,125), page, 26, DIM, "mode_select/mode_desc")
+	_button(tr("CAM_CAMPAIGN"), Rect2(124,324,1170,96), page, func():
 		campaign_selected=true
 		finite_selected=false
 		_show("profiles"), 30, "mode_select/cam_campaign")
-	var free := _button(tr("MODE_FREE_TEN"), Rect2(124,408,1170,104), page, func():
+	var free := _button(tr("MODE_FREE_TEN"), Rect2(124,436,1170,96), page, func():
 		campaign_selected=false
 		finite_selected=true
 		_show("profiles"), 30, "mode_select/free")
 	free.disabled=ending_gallery.is_empty()
-	_button(tr("MODE_ENDLESS"), Rect2(124,530,1170,104), page, func():
+	_button(tr("MODE_ENDLESS"), Rect2(124,548,1170,96), page, func():
 		campaign_selected=false
 		finite_selected=false
 		_show("profiles"), 30, "mode_select/mode_endless")
-	_button("CLASSIC", Rect2(124,652,1170,104), page, func(): _show("classic"), 30, "mode_select/button")
+	_button("CLASSIC", Rect2(124,660,1170,96), page, func(): _show("classic"), 30, "mode_select/button")
 	_figma_nav(tr("VIS_BACK"), Rect2(124,802,250,60), func(): _show("menu"), "mode_select/vis_back")
 
 # New UI export: use the supplied typefaces throughout the terminal.
