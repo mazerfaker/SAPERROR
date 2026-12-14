@@ -47,7 +47,8 @@ func run() -> void:
 	ui.large_symbols=false
 	ui._show("game")
 	var normal_size: int=ui.buttons[0].get_theme_font_size("font_size")
-	check(normal_size==maxi(14,roundi(tile_size.x*44.0/94.0)) and large_size>normal_size,"larger field symbols")
+	check(normal_size==maxi(14,roundi(tile_size.x*22.0/94.0)),"normal symbols match New UI reference typography")
+	check(large_size>normal_size,"larger field symbols remain accessible")
 	check(ui.grid.get_rect()==field_rect and ui.buttons[0].custom_minimum_size==tile_size,"symbol toggle preserves board geometry")
 	ui.large_symbols=true
 	ui._show("game")
