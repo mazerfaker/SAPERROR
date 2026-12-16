@@ -2,6 +2,7 @@ extends SceneTree
 const Assets=preload("res://scripts/ui/new_ui_assets.gd")
 const UI=preload("res://scripts/ui/terminal_ui.gd")
 const Campaign=preload("res://scripts/run/campaign.gd")
+const Board=preload("res://scripts/board/state.gd")
 const IDS := ["ADMIN","DOUBLE","INSTABILITY","LIAR","LOOP","MAGNET","MIMIC","NULL","REWRITE","WATCHER","ENDING_CONTAINMENT","ENDING_REWRITE"]
 var checks: int=0
 var failures: int=0
@@ -45,6 +46,24 @@ func run() -> void:
 		print("NEW_UI_QA source archive pending; existing fonts and native controls verified")
 	if Assets.texture("heart_full")!=null:
 		for id in ["heart_full","heart_empty","flag","gallery_arrow","small_arrow","progress_reference"]: check(Assets.texture(id)!=null,"supplied SVG "+id)
+	var mine: Texture2D=Assets.mine_texture()
+	check(mine!=null and mine.get_size()==Vector2(52,52),"original mine cropped to occupied square")
+	ui.high_contrast=false
+	ui._start_profile(1,false,false,true)
+	ui._reveal(0)
+	var mine_index: int=ui.board._mask.find(1)
+	check(mine_index>=0,"actual mine available")
+	if mine_index>=0:
+		check(ui.buttons[mine_index].icon==null,"hidden mine stays hidden")
+		ui.board.reveal(mine_index)
+		ui._refresh()
+		check(ui.board.cells[mine_index]==Board.Cell.NEUTRALIZED and ui.buttons[mine_index].icon==mine and ui.buttons[mine_index].text.is_empty(),"hit displays supplied mine icon")
+		ui.high_contrast=true
+		ui._refresh()
+		check(ui.buttons[mine_index].icon==null and ui.buttons[mine_index].text=="×","high contrast retains readable mine glyph")
+		ui.high_contrast=false
+		ui._refresh()
+		check(ui.buttons[mine_index].icon==mine,"normal mine icon restored")
 	ui.queue_free()
 	await process_frame
 	print("NEW_UI_QA checks=",checks," failures=",failures)

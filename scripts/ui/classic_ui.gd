@@ -231,6 +231,7 @@ func refresh() -> void:
 	if is_instance_valid(timer_button): timer_button.text=tr("CLASSIC_ON" if selected_timer else "CLASSIC_OFF")
 	_update_readout()
 	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
 		var state: int=Board.Cell.CLOSED if b==null else b.cells[i]
@@ -239,14 +240,15 @@ func refresh() -> void:
 		elif state==Board.Cell.FLAG: tile.text="P"
 		elif state==Board.Cell.NEUTRALIZED: tile.text="×"
 		elif b!=null and b.finished() and not b.won() and b._mask[i]==1: tile.text="×"
-		NewUIAssets.flag(tile,flag_tex,flag_tex!=null and tile.text=="P")
+		var shown_mine: bool=tile.text=="×"
+		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="P",shown_mine)
 		tile.disabled=not playing or (b!=null and b.finished())
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		var ink: Color=Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")
-		if tile.text=="×":
+		if shown_mine:
 			ink=Color("f18b7d")
 			fill=Color("491e19")
-		var visual: Dictionary=CellPalette.overrides("classic",Board.Cell.NEUTRALIZED if tile.text=="×" else state)
+		var visual: Dictionary=CellPalette.overrides("classic",Board.Cell.NEUTRALIZED if shown_mine else state)
 		ink=visual.get("ink",ink)
 		fill=visual.get("fill",fill)
 		var edge: Color=visual.get("edge",Color("53775d"))

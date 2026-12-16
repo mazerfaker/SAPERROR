@@ -69,6 +69,10 @@ func run() -> void:
 			var review:=ui.outcome_banner.find_child("RoundReviewBoard",true,false) as GridContainer
 			check(is_instance_valid(review) and review.get_child_count()==ui.board.cells.size(),"actual board cells")
 			check(review.get_rect()==Rect2(124,240,520,520),"result field slot")
+			for i in range(ui.board.cells.size()):
+				var tile: Node=review.get_child(i)
+				var mine_icon: Node=tile.get_node_or_null("MineIcon")
+				check(is_instance_valid(mine_icon)==(ui.board.cells[i]==2+1 and not ui.high_contrast),"review shows only revealed mines")
 			var hearts=ui.outcome_banner.find_child("RoundHealth",true,false)
 			check(hearts.current==ui.board.hp and hearts.maximum==ui._max_hp(),"actual health")
 			check(ui.next_button.get_rect()==Rect2(740,650,550,70),"primary action geometry")

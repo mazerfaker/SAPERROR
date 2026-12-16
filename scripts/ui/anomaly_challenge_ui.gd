@@ -369,6 +369,7 @@ func refresh() -> void:
 	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button,reward_hint_button.get_rect())
 	for sensor in sensor_buttons: sensor.disabled=model.liar_solved or model.lost()
 	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
 		var state: int=b.cells[i]
@@ -377,7 +378,7 @@ func refresh() -> void:
 		if state==Board.Cell.FLAG: tile.text="P"
 		if state==Board.Cell.OPEN and model.hidden(i): tile.text="?"
 		if state==Board.Cell.CLOSED and model.marker(i)=="MIMIC": tile.text="~"
-		NewUIAssets.flag(tile,flag_tex,flag_tex!=null and tile.text=="P")
+		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="P",state==Board.Cell.NEUTRALIZED and tile.text=="×")
 		tile.disabled=model.done() or b.finished() or (kind=="MAGNET" and not model.magnet_committed)
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		if state==Board.Cell.NEUTRALIZED: fill=Color("491e19")

@@ -952,10 +952,13 @@ func _show_outcome(won: bool) -> void:
 		tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		tile.add_theme_stylebox_override("panel",_style(fill,Access.readable(DIM,high_contrast),1))
 		review.add_child(tile)
-		var glyph:=_label(value,Rect2(Vector2.ZERO,cell),tile,maxi(14,roundi(cell.x*0.42)),ink)
-		glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-		glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if state==Board.Cell.NEUTRALIZED and not high_contrast:
+			NewUIAssets.review_mine(tile,cell)
+		else:
+			var glyph:=_label(value,Rect2(Vector2.ZERO,cell),tile,maxi(14,roundi(cell.x*0.42)),ink)
+			glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+			glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_heading(tr("FIGMA_ROUND_RESTORED" if won else "FIGMA_ROUND_EXHAUSTED"), Rect2(740,300,550,72), result, tint, "round_result/figma_round_restored")
 	var hearts:=Hearts.new()
 	hearts.name="RoundHealth"
@@ -1434,6 +1437,7 @@ func _refresh() -> void:
 	status.visible=message_key!="CORE_READY" and not (is_instance_valid(guide_label) and guide_label.visible)
 	status.add_theme_color_override("font_color",Access.readable(RED if message_key == "CORE_LOSS" else (AMBER if message_key in ["CORE_HIT","CORE_FAIL","CORE_SEED_BAD"] else GREEN),high_contrast))
 	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
 	for i in range(buttons.size()):
 		var b: Button = buttons[i]
 		var state: int = Board.Cell.CLOSED if board == null else board.cells[i]
@@ -1499,9 +1503,10 @@ func _refresh() -> void:
 			last_visual_styles[i]=signature
 			refresh_style_writes+=1
 		var show_flag: bool=flag_tex!=null and cell_text=="P"
-		if show_flag: cell_text=""
+		var show_mine: bool=mine_tex!=null and state==Board.Cell.NEUTRALIZED and cell_text=="×"
+		if show_flag or show_mine: cell_text=""
 		if b.text!=cell_text: b.text=cell_text
-		NewUIAssets.flag(b,flag_tex,show_flag)
+		NewUIAssets.cell_icon(b,flag_tex,mine_tex,show_flag,show_mine)
 		if b.disabled!=cell_disabled: b.disabled=cell_disabled
 		if last_states[i] >= 0 and last_states[i] != state and not reduced:
 			b.self_modulate = Color(1.4,1.4,1.4,1.0)

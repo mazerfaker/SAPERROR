@@ -43,3 +43,28 @@ static func flag(button: Button,tex: Texture2D,marked: bool) -> void:
 		button.expand_icon=true
 		button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		button.add_theme_constant_override("icon_max_width",maxi(12,roundi(minf(button.size.x,button.size.y)*0.55)))
+
+# The original artist SVG is archived unchanged. The display copy only crops
+# its transparent 54x54 canvas to the 13x13 occupied pixel bounds.
+static func mine_texture() -> Texture2D:
+	return preload("res://assets/ui/mine.svg")
+
+static func cell_icon(button: Button,flag_tex: Texture2D,mine_tex: Texture2D,show_flag: bool,show_mine: bool) -> void:
+	if show_mine and mine_tex!=null:
+		flag(button,mine_tex,true)
+	else:
+		flag(button,flag_tex,show_flag)
+
+static func review_mine(parent: Control,extent: Vector2) -> void:
+	var icon:=TextureRect.new()
+	icon.name="MineIcon"
+	icon.texture=mine_texture()
+	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(icon)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.offset_left=extent.x*0.225
+	icon.offset_right=-extent.x*0.225
+	icon.offset_top=extent.y*0.225
+	icon.offset_bottom=-extent.y*0.225

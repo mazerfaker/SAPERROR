@@ -1,6 +1,7 @@
 extends Control
 const SceneLayout=preload("res://scripts/ui/scene_layout.gd")
 const CellPalette=preload("res://scripts/ui/cell_palette.gd")
+const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
 var large_symbols: bool=false
@@ -247,11 +248,13 @@ func _refresh() -> void:
 				var option: Button=practice_buttons[id]
 				option.disabled=solved
 				option.text=("✓ " if practice.chosen_reward==id else "")+tr("MOD_"+id)
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
 	for i in range(tiles.size()):
 		var state: int = board.cells[i]
 		var b: Button = tiles[i]
 		b.text = ("" if board.clue(i,board.rule)==0 else str(board.clue(i,board.rule))) if state == Board.Cell.OPEN else ("P" if state == Board.Cell.FLAG else ("×" if state==Board.Cell.NEUTRALIZED else "·"))
 		if step==8 and phantom.hidden(i,board.rule): b.text = "?"
+		NewUIAssets.cell_icon(b,null,mine_tex,false,state==Board.Cell.NEUTRALIZED and b.text=="×")
 		var marked: bool = (step==8 and i==1) or (step==0 and i==1) or (step==1 and (i==1 or Rules.neighbors(4,4,1).has(i))) or (step==2 and i==0) or (step==3 and (i==1 or Rules.neighbors(4,4,1).has(i))) or (step==4 and i==(4 if phase==0 else 8))
 		marked = marked or (step==5 and i==0) or (step==6 and (i==5 or Rules.neighbors(4,4,5,board.rule).has(i)))
 		var style := StyleBoxFlat.new()
