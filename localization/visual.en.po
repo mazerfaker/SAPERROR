@@ -1419,3 +1419,15 @@ msgstr "Health depleted."
 
 msgid "FIGMA_ROUND_PREVIEW"
 msgstr "Preview: next route"
+
+msgid "START_LANGUAGE_TITLE"
+msgstr "Language"
+
+msgid "START_LANGUAGE_PROMPT"
+msgstr "Select your language"
+
+msgid "START_LANGUAGE_NOTE"
+msgstr "You can change the language in Settings."
+
+msgid "START_LANGUAGE_NEXT"
+msgstr "Continue"

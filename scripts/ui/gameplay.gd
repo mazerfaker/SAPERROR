@@ -15,6 +15,8 @@ const CUSTOM_CURSOR_SHAPES := [Input.CURSOR_ARROW,Input.CURSOR_POINTING_HAND,Inp
 const LiveEnvironment = preload("res://scripts/environment/live_environment.gd")
 var live: LiveEnvironment
 var skip_first_launch_warning: bool=false
+# Production always asks at physical power-on; headless fixtures can opt in.
+var force_startup_language: bool=false
 # Headless QA can bypass the physical click; every native launch starts cold.
 var force_cold_start: bool=false
 var cold_waiting: bool=false
@@ -76,6 +78,7 @@ func _ready() -> void:
 	add_child(raster)
 	ui = TerminalUI.new()
 	ui.require_content_warning=DisplayServer.get_name()!="headless" and not skip_first_launch_warning
+	ui.require_startup_language=force_startup_language or (DisplayServer.get_name()!="headless" and not skip_first_launch_warning)
 	ui.size = Vector2(Geometry.RASTER)
 	raster.add_child(ui)
 	display = TextureRect.new()
@@ -125,6 +128,7 @@ func _ready() -> void:
 	ui.connect("resolution_requested", _apply_window_settings)
 	ui.connect("shutdown_requested", _shutdown)
 	ui.connect("warning_accepted", _after_warning)
+	ui.connect("startup_language_accepted", _after_startup_language)
 	ui.connect("outcome_triggered", _on_outcome)
 	ui.connect("protocol_triggered", _on_protocol)
 	ui.connect("immersion_triggered", _on_immersion)
@@ -209,7 +213,7 @@ func _physical_power_on() -> bool:
 	display.show()
 	grade_layer.visible=scene_effects>0.0
 	if DisplayServer.get_name()!="headless": display.grab_focus()
-	if not ui.warning_pending: ui.audio.play_event("boot")
+	if not ui.warning_pending and ui.screen!="startup_language": ui.audio.play_event("boot")
 	_start_power_on()
 	live.refresh()
 	return true
@@ -217,7 +221,12 @@ func _start_power_on() -> void:
 	if cold_waiting:
 		_physical_power_on()
 		return
-	# Keep the first-launch safety notice ahead of the animation.
+	# The language picker is the first illuminated, interactive CRT page.
+	# Preserve the safety notice ahead of BIOS on first launch.
+	if ui.screen=="startup_language":
+		lifecycle.skip_boot()
+		_apply_lifecycle()
+		return
 	if ui.warning_pending or not _power_animation_allowed():
 		lifecycle.skip_boot()
 		if not ui.warning_pending: live.clock.set_mode("MAIN_MENU")
@@ -229,6 +238,10 @@ func _start_power_on() -> void:
 		# BIOS is the only visible source from the first illuminated line onward.
 		ui.begin_boot()
 	_apply_lifecycle()
+func _after_startup_language() -> void:
+	if ui.warning_pending: return
+	ui.audio.play_event("boot")
+	_start_power_on()
 func _after_warning() -> void:
 	if not _power_animation_allowed(): return
 	ui.audio.play_event("boot")
@@ -290,7 +303,7 @@ func _apply_lifecycle() -> void:
 	power_material.set_shader_parameter("line_strength",lifecycle.line_strength()*(0.30 if gentle else 0.75))
 func _finish_boot() -> void:
 	if cold_waiting: _physical_power_on()
-	if ui.warning_pending: return
+	if ui.warning_pending or ui.screen=="startup_language": return
 	lifecycle.skip_boot()
 	live.clock.set_mode("MAIN_MENU")
 	power_first_frame=false

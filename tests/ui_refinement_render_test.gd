@@ -63,6 +63,16 @@ func run() -> void:
 	ui.reduced=false
 	ui.flicker=false
 	game._set_effects(0.45,true,false,false,0.0,false)
+	# Explicitly exercise the startup picker on the native CRT; normal QA boot
+	# bypasses the production first-launch flow so existing fixtures stay intact.
+	ui.startup_language_pending=true
+	ui._show("startup_language")
+	ui._select_startup_language(false)
+	await capture(game,vp,"en_00_startup_language")
+	ui._select_startup_language(true)
+	await capture(game,vp,"uk_00_startup_language")
+	ui.startup_language_pending=false
+	ui._show("menu")
 	var live_id: int=game.live.get_instance_id()
 	var player_id: int=game.live.player.get_instance_id()
 	for lang in ["en","uk"]:
@@ -212,7 +222,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		ui._reveal(0)
 		await capture(game,vp,"resolution_%dx%d_game" % [res.x,res.y])
-	check(frames==124,"all requested screenshots captured")
+	check(frames==126,"all requested screenshots captured")
 	print("UI_RENDER_QA failures=",failures," checks=",checks," screenshots=",frames)
 	game.queue_free()
 	quit(0 if failures==0 else 1)

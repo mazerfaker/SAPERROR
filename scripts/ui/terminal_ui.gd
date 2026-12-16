@@ -77,6 +77,7 @@ var window_resolution: Vector2i=DEFAULT_WINDOW_RESOLUTION
 var window_fullscreen: bool=true
 signal shutdown_requested
 signal warning_accepted
+signal startup_language_accepted
 signal outcome_triggered(won: bool)
 signal immersion_triggered(id: String)
 const Immersion=preload("res://scripts/ui/immersion.gd")
@@ -91,6 +92,8 @@ var requested_campaign: bool=false
 var requested_finite: bool=false
 var lamp_animation: bool=true
 var require_content_warning: bool=false
+var require_startup_language: bool=false
+var startup_language_pending: bool=false
 var warning_acknowledged: bool=false
 var warning_pending: bool=false
 var warning_sound: bool=true
@@ -196,6 +199,7 @@ var global_amount: float = 0.0
 func _ready() -> void:
 	_load_session()
 	warning_pending=require_content_warning and not warning_acknowledged
+	startup_language_pending=require_startup_language
 	warning_sound=bool(cfg.get_value("settings","sound",true))
 	TranslationServer.set_locale("uk" if is_uk else "en")
 	theme = _terminal_theme()
@@ -209,7 +213,7 @@ func _ready() -> void:
 	bg.size = size
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	_show("warning" if warning_pending else "menu")
+	_show("startup_language" if startup_language_pending else ("warning" if warning_pending else "menu"))
 func _style(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
@@ -323,7 +327,7 @@ func _show(next: String) -> void:
 		if next in SETTINGS_PAGES: _pause_settings_page(next)
 		elif next=="pause": _pause_overlay()
 		return
-	if protocol_active or (warning_pending and next!="warning"): return
+	if protocol_active or (startup_language_pending and next!="startup_language") or (warning_pending and next not in ["warning","startup_language"]): return
 	if next=="menu" and screen in ["campaign_boss","campaign_archive","rewrite_trial"] and is_instance_valid(active_trial) and active_trial.model.valid:
 		suspended_trial=active_trial.model
 		suspended_trial_key=_trial_key(screen,active_trial.kind)
@@ -379,7 +383,8 @@ func _build_screen() -> void:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if screen not in ["modes","game","menu"]: _place(line, Rect2(80,142 if screen in ["collection","tutorial"] else 153,1266,2), page, ("settings_video" if screen=="settings" else ("settings_audio" if screen=="audio" else "settings_accessibility"))+"/header_divider" if screen in ["settings","audio","accessibility"] else "shared_chrome/line")
 	else: line.free()
-	if screen == "warning": _content_warning()
+	if screen == "startup_language": _startup_language()
+	elif screen == "warning": _content_warning()
 	elif screen == "game": _game()
 	elif screen == "settings": _settings()
 	elif screen == "resolution": _resolution_settings()
@@ -425,7 +430,10 @@ func _build_screen() -> void:
 func _build_terminal_header() -> void:
 	var title_text: String="SAPERROR"
 	var width: float=550.0
-	if screen in ["settings","audio","accessibility","resolution","confirm_run"]:
+	if screen=="startup_language":
+		title_text=tr("START_LANGUAGE_TITLE")
+		width=1059.0
+	elif screen in ["settings","audio","accessibility","resolution","confirm_run"]:
 		title_text=tr("VIS_SETTINGS")
 		width=1059.0
 	elif screen=="profiles":
@@ -515,7 +523,7 @@ func _update_header_caret(delta: float) -> void:
 	if not is_instance_valid(header_cursor): return
 	# Cursor feedback is independent of the CRT filter and reduced-motion flags.
 	# Keep the first-launch safety notice static; offer a smooth pulse in gentle modes.
-	if warning_pending:
+	if warning_pending or startup_language_pending:
 		header_cursor.visible=true
 		header_cursor.modulate.a=1.0
 	elif reduced or clear_display:
@@ -818,7 +826,7 @@ func _load_session() -> void:
 					var prior: Board = checked["board"]
 					if prior._mask==board._mask: rewind_data = previous.duplicate(true)
 func _save_session() -> void:
-	if warning_pending: return
+	if warning_pending or startup_language_pending: return
 	if DisplayServer.get_name() == "headless" and session_path==Store.PATH: return
 	cfg.set_value("settings","window_resolution",window_resolution)
 	cfg.set_value("settings","window_fullscreen",window_fullscreen)
@@ -2842,7 +2850,7 @@ func _exit_paused_level() -> void:
 	_save_session()
 	_show("menu")
 func back_shortcut() -> bool:
-	if protocol_active or warning_pending: return false
+	if protocol_active or warning_pending or startup_language_pending: return false
 	if not pause_origin.is_empty():
 		if screen=="pause": _resume_pause()
 		elif screen=="resolution": _show("settings")
@@ -2866,6 +2874,42 @@ func back_shortcut() -> bool:
 	_save_session()
 	_show(parent_screen)
 	return true
+
+func _startup_language() -> void:
+	var caption:=_label(tr("START_LANGUAGE_PROMPT"),Rect2(124,255,1170,62),page,27,GREEN,"startup_language/prompt")
+	caption.name="StartupLanguagePrompt"
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	for i in range(2):
+		var uk: bool=i==1
+		var b:=_button("Українська" if uk else "English",Rect2(124+i*595,365,575,104),page,_select_startup_language.bind(uk),27,"startup_language/uk" if uk else "startup_language/en")
+		b.name="StartupLanguageUK" if uk else "StartupLanguageEN"
+		if is_uk==uk:
+			b.add_theme_stylebox_override("normal",_style(Color("1d2c1c"),AMBER,3))
+			b.add_theme_stylebox_override("hover",_style(Color("244a30"),AMBER,3))
+			b.add_theme_color_override("font_color",Access.readable(AMBER,high_contrast))
+			b.add_theme_color_override("font_hover_color",Access.readable(AMBER,high_contrast))
+			b.add_theme_color_override("font_focus_color",Access.readable(AMBER,high_contrast))
+	var note:=_label(tr("START_LANGUAGE_NOTE"),Rect2(124,520,1170,62),page,22,DIM,"startup_language/note")
+	note.name="StartupLanguageNote"
+	note.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var next_button:=_button(tr("START_LANGUAGE_NEXT")+" →",Rect2(438,676,550,80),page,_accept_startup_language,27,"startup_language/next")
+	next_button.name="StartupLanguageNext"
+func _select_startup_language(uk: bool) -> void:
+	if not startup_language_pending or screen!="startup_language": return
+	is_uk=uk
+	TranslationServer.set_locale("uk" if is_uk else "en")
+	_show("startup_language")
+	var selected:=page.find_child("StartupLanguageUK" if uk else "StartupLanguageEN",true,false) as Button
+	if is_instance_valid(selected): selected.grab_focus()
+func _accept_startup_language() -> void:
+	if not startup_language_pending or screen!="startup_language": return
+	startup_language_pending=false
+	cfg.set_value("settings","uk",is_uk)
+	# If safety acknowledgement is still pending, its existing save path
+	# records the locale together with the user's safe-display preferences.
+	_save_session()
+	_show("warning" if warning_pending else "menu")
+	startup_language_accepted.emit()
 
 func _content_warning() -> void:
 	_label(tr("RC_WARNING_TITLE"), Rect2(124,210,1170,74), page, 42, AMBER, "content_warning/rc_warning_title")

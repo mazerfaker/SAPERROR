@@ -1419,3 +1419,15 @@ msgstr "Здоров’я вичерпано."
 
 msgid "FIGMA_ROUND_PREVIEW"
 msgstr "Перегляд: наступний сектор"
+
+msgid "START_LANGUAGE_TITLE"
+msgstr "Мова"
+
+msgid "START_LANGUAGE_PROMPT"
+msgstr "Оберіть мову"
+
+msgid "START_LANGUAGE_NOTE"
+msgstr "Ви можете змінити мову в налаштуваннях."
+
+msgid "START_LANGUAGE_NEXT"
+msgstr "Далі"

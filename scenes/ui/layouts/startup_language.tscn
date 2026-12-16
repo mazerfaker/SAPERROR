@@ -1,0 +1,131 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/figma/DotGothic16-Regular.ttf" id="2_title"]
+
+[sub_resource type="StyleBoxFlat" id="Selected"]
+bg_color = Color(0.1137255, 0.172549, 0.1098039, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
+
+[node name="StartupLanguage" type="Control"]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="PreviewBackground" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1426.0
+offset_bottom = 962.0
+mouse_filter = 2
+color = Color(0.0313725, 0.0901961, 0.0627451, 1)
+
+[node name="PreviewTitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 88.0
+offset_top = 52.0
+offset_right = 1147.0
+offset_bottom = 144.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 72
+text = "Мова ▌"
+
+[node name="PreviewDivider" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 153.0
+offset_right = 1346.0
+offset_bottom = 155.0
+mouse_filter = 2
+color = Color(0.4470588, 0.6078431, 0.4745098, 1)
+
+[node name="StartupLanguagePrompt" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 255
+offset_right = 1294
+offset_bottom = 317
+mouse_filter = 2
+text = "Оберіть мову"
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 1
+metadata/layout_slot = "prompt"
+metadata/base_rect = Rect2(124, 255, 1170, 62)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="StartupLanguageEN" type="Button" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 365
+offset_right = 699
+offset_bottom = 469
+mouse_filter = 2
+text = "English"
+theme_override_font_sizes/font_size = 27
+
+metadata/layout_slot = "en"
+metadata/base_rect = Rect2(124, 365, 575, 104)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="StartupLanguageUK" type="Button" parent="."]
+layout_mode = 0
+offset_left = 719
+offset_top = 365
+offset_right = 1294
+offset_bottom = 469
+mouse_filter = 2
+text = "Українська"
+theme_override_font_sizes/font_size = 27
+
+metadata/layout_slot = "uk"
+metadata/base_rect = Rect2(719, 365, 575, 104)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="StartupLanguageNote" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124
+offset_top = 520
+offset_right = 1294
+offset_bottom = 582
+mouse_filter = 2
+text = "Ви можете змінити мову в налаштуваннях."
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+metadata/layout_slot = "note"
+metadata/base_rect = Rect2(124, 520, 1170, 62)
+metadata/base_font = 22
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="StartupLanguageNext" type="Button" parent="."]
+layout_mode = 0
+offset_left = 438
+offset_top = 676
+offset_right = 988
+offset_bottom = 756
+mouse_filter = 2
+text = "Далі →"
+theme_override_font_sizes/font_size = 27
+
+metadata/layout_slot = "next"
+metadata/base_rect = Rect2(438, 676, 550, 80)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="PreviewSelectedBorder" type="Panel" parent="StartupLanguageUK"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+show_behind_parent = true
+theme_override_styles/panel = SubResource("Selected")

@@ -104,5 +104,42 @@ func run() -> void:
 			check(is_instance_valid(game.ui.outcome_banner),"outcome banner")
 		game.ui._reset()
 		game.queue_free()
+		await process_frame
+		var startup=scene.instantiate()
+		startup.force_cold_start=true
+		startup.force_startup_language=true
+		root.add_child(startup)
+		check(startup.cold_waiting and not startup.display.visible,"startup picker waits for physical power")
+		check(startup._physical_power_on(),"physical power works with language picker")
+		check(startup.lifecycle.accepts_input() and startup.ui.screen=="startup_language" and not is_instance_valid(startup.ui.boot_overlay),"language is first interactive CRT screen")
+		check(not startup.ui.back_shortcut(),"ESC cannot bypass language picker")
+		startup.ui._show("menu")
+		check(startup.ui.screen=="startup_language","menu gated until continue")
+		var english:=startup.ui.page.find_child("StartupLanguageEN",true,false) as Button
+		check(is_instance_valid(english),"English choice exists")
+		if is_instance_valid(english): english.pressed.emit()
+		check(not startup.ui.is_uk and startup.ui.header_title.text=="Language","English immediately updates heading")
+		var ukrainian:=startup.ui.page.find_child("StartupLanguageUK",true,false) as Button
+		check(is_instance_valid(ukrainian),"Ukrainian choice exists")
+		if is_instance_valid(ukrainian): ukrainian.pressed.emit()
+		check(startup.ui.is_uk and startup.ui.header_title.text=="Мова","Ukrainian immediately updates heading")
+		var advance:=startup.ui.page.find_child("StartupLanguageNext",true,false) as Button
+		check(is_instance_valid(advance) and advance.text=="Далі →","continue immediately translated")
+		if is_instance_valid(advance): advance.pressed.emit()
+		check(startup.ui.screen=="menu" and not startup.ui.startup_language_pending and startup.ui.is_uk,"continue opens localized menu in headless mode")
+		startup.queue_free()
+		await process_frame
+		var warning_ui:=preload("res://scripts/ui/terminal_ui.gd").new()
+		warning_ui.require_startup_language=true
+		warning_ui.require_content_warning=true
+		warning_ui.size=Vector2(1426,962)
+		root.add_child(warning_ui)
+		warning_ui.warning_acknowledged=false
+		warning_ui.warning_pending=true
+		check(warning_ui.screen=="startup_language","first launch language precedes warning")
+		warning_ui._select_startup_language(false)
+		warning_ui._accept_startup_language()
+		check(warning_ui.screen=="warning" and warning_ui.warning_pending and not warning_ui.is_uk,"first launch warning preserved in chosen language")
+		warning_ui.queue_free()
 	print("LIFECYCLE_QA checks=",checks," failures=",failures)
 	quit(0 if failures == 0 else 1)
