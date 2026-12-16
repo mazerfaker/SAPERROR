@@ -2,6 +2,7 @@ config_version=5
 [application]
 config/name="SAPERROR"
 boot_splash/show_image=true
+boot_splash/minimum_display_time=5000
 boot_splash/image="res://assets/icon/deloverg_splash.png"
 boot_splash/bg_color=Color(0.0705882353, 0.0784313725, 0.062745098, 1)
 boot_splash/stretch_mode=1
