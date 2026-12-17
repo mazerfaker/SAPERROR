@@ -101,6 +101,9 @@ func run() -> void:
 		ui._show("menu")
 		ui._show("collection")
 		await capture(game,vp,lang+"_14_collection")
+		# Freeze room animation only for the paired color comparison.
+		var room_automatic: bool=game.live.automatic
+		game.live.automatic=false
 		for tab in ["settings","audio","accessibility"]:
 			ui._show(tab)
 			await capture(game,vp,lang+"_02_"+tab)
@@ -120,9 +123,24 @@ func run() -> void:
 				var alternate: Color=accessible.get_pixelv(sample)
 				change+=(alternate.b-alternate.r)-(original.b-original.r)
 		check(change/144.0>0.005,"visible cool CRT palette "+lang)
+		var room_green: float=0.0
+		var room_change: float=0.0
+		for row in range(24):
+			for column in range(40):
+				var point:=Vector2((float(column)+0.5)*48.0,(float(row)+0.5)*45.0)
+				if Geo.SCREEN.grow(12.0).has_point(point): continue
+				var sample:=Vector2i(point)
+				var original: Color=standard.get_pixelv(sample)
+				var alternate: Color=accessible.get_pixelv(sample)
+				var green: float=maxf(original.g-maxf(original.r,original.b),0.0)
+				if green<0.015: continue
+				room_green+=green
+				room_change+=(alternate.b-alternate.r)-(original.b-original.r)
+		check(room_green>0.05 and room_change>room_green*0.25,"visible room palette beyond CRT with decorative grade disabled "+lang)
 		colorblind_button=ui.page.find_child("ColorblindSetting",true,false) as Button
 		if is_instance_valid(colorblind_button): colorblind_button.pressed.emit()
-		check(not ui.colorblind_mode,"original palette restored "+lang)
+		check(not ui.colorblind_mode and game.live.material==null,"original display and room palette restored "+lang)
+		game.live.automatic=room_automatic
 		ui._show("modes")
 		await capture(game,vp,lang+"_03_protocol")
 		ui.campaign_selected=true

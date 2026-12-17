@@ -2,6 +2,7 @@ extends Node2D
 ## V2.5 approved source assets, exact canvas transform and draw order from runtime.js.
 const Clock = preload("res://scripts/environment/environment_clock.gd")
 const ROOT := "res://assets/live_v25/"
+const ROOM_COLORBLIND = preload("res://assets/shaders/room_colorblind.gdshader")
 const NATIVE := Vector2(1920,1080)
 const AUDIO_GAIN := 0.1
 var clock := Clock.new()
@@ -30,6 +31,18 @@ var audio_playbacks: int=0
 var minimized: bool=false
 var automatic: bool=true
 var lamp_enabled: bool=true
+var colorblind_mode: bool=false
+var colorblind_material: ShaderMaterial
+func set_colorblind_mode(enabled: bool) -> void:
+	if colorblind_mode==enabled: return
+	colorblind_mode=enabled
+	if enabled and colorblind_material==null:
+		colorblind_material=ShaderMaterial.new()
+		colorblind_material.shader=ROOM_COLORBLIND
+	# The original environment uses one Node2D with 31 draw layers. Apply
+	# once to that node, not to CRT or decorative screen-space grade.
+	material=colorblind_material if enabled else null
+	queue_redraw()
 func setup(seed_value: int=0) -> bool:
 	if ready_assets: return true
 	var raw: Variant=JSON.parse_string(FileAccess.get_file_as_string(ROOT+"config.json"))

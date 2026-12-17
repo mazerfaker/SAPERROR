@@ -1436,4 +1436,4 @@ msgid "ACC_COLORBLIND"
 msgstr "Colorblind mode"
 
 msgid "ACC_COLORBLIND_HELP"
-msgstr "Cool cyan CRT, blue flags, amber mines, and distinct P / × symbols. L marks linked cells."
+msgstr "Cool cyan CRT and room, blue flags, amber mines, and distinct P / × symbols. L marks linked cells."
