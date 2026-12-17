@@ -224,6 +224,10 @@ func _previous() -> void:
 	step-=1
 	_build()
 func _next() -> void:
+	if step==7 and not practice.pending_reward.is_empty():
+		if not practice.claim_reward(practice.pending_reward): return
+		solved=true
+		completed.emit(step)
 	if step >= 8:
 		back.emit()
 		return
@@ -235,8 +239,8 @@ func _refresh() -> void:
 	if step==8 and phase==1 and not solved: hint.text=tr(key) % phantom.value
 	if invalid_action and not solved: hint.text+="\n\n"+tr("TUT_TRY_MARKED")
 	hint.add_theme_font_size_override("font_size",Access.fit_font(hint.get_theme_font("font"),hint.text,SceneLayout.point(hint,28),text_scale,hint.size,true))
-	next_button.disabled = not solved
-	skip_button.disabled=solved
+	next_button.disabled = practice.pending_reward.is_empty() if step==7 else not solved
+	skip_button.disabled=not practice.pending_reward.is_empty() if step==7 else solved
 	if is_instance_valid(tool_button):
 		tool_button.disabled = solved or (step==5 and phase==0)
 		if step==6:
@@ -244,12 +248,13 @@ func _refresh() -> void:
 			tool_button.add_theme_font_size_override("font_size",Access.fit_font(tool_button.get_theme_font("font"),tool_button.text,SceneLayout.point(tool_button,26),text_scale,tool_button.size,false))
 		if step==8: tool_button.text = tr("VIS_JOURNAL") if phase==0 else tr("VIS_CLEANSE")
 		if step==7:
-			practice_label.text=tr("RC7_REWARD_LOCKED") if solved else tr("RC7_REWARD_CHOOSE")
+			practice_label.text=tr("RC7_REWARD_CHOOSE") if practice.pending_reward.is_empty() else tr("RC7_REWARD_SELECTED")
 			practice_label.add_theme_font_size_override("font_size",Access.fit_font(practice_label.get_theme_font("font"),practice_label.text,SceneLayout.point(practice_label,28),text_scale,practice_label.size,true))
 			for id in practice_buttons:
 				var option: Button=practice_buttons[id]
-				option.disabled=solved
-				option.text=("✓ " if practice.chosen_reward==id else "")+tr("MOD_"+id)
+				option.disabled=false
+				option.text=("✓ " if practice.pending_reward==id else "")+tr("MOD_"+id)
+				option.add_theme_font_size_override("font_size",Access.fit_font(option.get_theme_font("font"),option.text,SceneLayout.point(option,26),text_scale,option.size-Vector2(20,12),false))
 	var flag_tex: Texture2D=NewUIAssets.texture("flag") if not high_contrast and not colorblind_mode else null
 	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast and not colorblind_mode else null
 	for i in range(tiles.size()):
@@ -287,8 +292,7 @@ func _refresh() -> void:
 
 func _choose_practice(id: String) -> void:
 	if step!=7 or solved: return
-	solved=practice.claim_reward(id)
-	if solved: completed.emit(step)
+	if not practice.select_reward("" if practice.pending_reward==id else id): return
 	_refresh()
 func _lesson_tool() -> void:
 	if solved: return

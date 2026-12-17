@@ -361,7 +361,7 @@ msgid "TUT_TITLE_7"
 msgstr "Choose a boost"
 
 msgid "TUT_HINT_7_0"
-msgstr "After a sector, select one of three free boosts. Try Assistant for two extra hints, or choose another boost. The other two lock. This practice does not affect your real game."
+msgstr "After a sector, select one of three free boosts. Try Assistant for two extra hints, or choose another boost. You can change or clear your choice before pressing Next. This practice does not affect your real game."
 
 msgid "MOD_RESONANCE"
 msgstr "Resonance"
