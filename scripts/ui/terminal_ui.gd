@@ -87,7 +87,8 @@ var high_contrast: bool=false
 var colorblind_mode: bool=false
 var large_symbols: bool=false
 var clear_display: bool=false
-var text_scale: float=1.0
+const DEFAULT_TEXT_SCALE: float=0.75
+var text_scale: float=DEFAULT_TEXT_SCALE
 var requested_profile: int=1
 var requested_campaign: bool=false
 var requested_finite: bool=false
@@ -191,12 +192,14 @@ var message_key: String = "CORE_READY"
 var last_hits: int = 0
 var is_uk: bool = false
 var screen: String = "menu"
-var amount: float = 0.45
+const DEFAULT_CRT_STRENGTH: float=1.0
+var amount: float = DEFAULT_CRT_STRENGTH
 var glass: bool = true
 var reduced: bool = false
 var flicker: bool = true
 var glitches: bool = true
-var global_amount: float = 0.0
+const DEFAULT_SCENE_GRADE: float=0.25
+var global_amount: float = DEFAULT_SCENE_GRADE
 func _ready() -> void:
 	_load_session()
 	warning_pending=require_content_warning and not warning_acknowledged
@@ -744,21 +747,21 @@ func _load_session() -> void:
 		save_failed=report["source"]=="invalid"
 	var saved_resolution: Variant=cfg.get_value("settings","window_resolution",DEFAULT_WINDOW_RESOLUTION)
 	window_resolution=saved_resolution if saved_resolution is Vector2i and WINDOW_RESOLUTIONS.has(saved_resolution) else DEFAULT_WINDOW_RESOLUTION
-	window_fullscreen=bool(cfg.get_value("settings","window_fullscreen",_fullscreen_active()))
+	window_fullscreen=bool(cfg.get_value("settings","window_fullscreen",true))
 	is_uk = bool(cfg.get_value("settings","uk",false))
 	high_contrast=bool(cfg.get_value("settings","contrast",false))
 	colorblind_mode=bool(cfg.get_value("settings","colorblind_mode",false))
 	large_symbols=bool(cfg.get_value("settings","large_symbols",false))
 	clear_display=bool(cfg.get_value("settings","clear_display",false))
-	text_scale=clampf(float(cfg.get_value("settings","text_scale",1.0)),0.75,1.5)
+	text_scale=clampf(float(cfg.get_value("settings","text_scale",DEFAULT_TEXT_SCALE)),0.75,1.5)
 	lamp_animation=bool(cfg.get_value("settings","lamp_animation",true))
 	warning_acknowledged=bool(cfg.get_value("settings","warning_acknowledged",false))
-	amount = clampf(float(cfg.get_value("settings","crt",0.45)),0.0,1.0)
+	amount = clampf(float(cfg.get_value("settings","crt",DEFAULT_CRT_STRENGTH)),0.0,1.0)
 	glass = bool(cfg.get_value("settings","glass",true))
 	reduced = bool(cfg.get_value("settings","reduced",false))
 	flicker = bool(cfg.get_value("settings","flicker_v2",true))
 	glitches = bool(cfg.get_value("settings","glitches",true))
-	global_amount = clampf(float(cfg.get_value("settings","grade",0.0)),0.0,1.0)
+	global_amount = clampf(float(cfg.get_value("settings","grade",DEFAULT_SCENE_GRADE)),0.0,1.0)
 	tutorial_done = clampi(int(cfg.get_value("stats","tutorial",0)),0,9)
 	sessions = maxi(0,int(cfg.get_value("stats","sessions",0)))
 	wins = maxi(0,int(cfg.get_value("stats","wins",0)))
@@ -1046,7 +1049,7 @@ func _settings_nav(category: String) -> void:
 	var ids: Array[String]=["settings","audio","accessibility"]
 	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE"]
 	for i in range(ids.size()):
-		var tab:=_button(tr(keys[i]), Rect2(124+i*295,242,285,58), page, _show.bind(ids[i]), 26, group+"/tab")
+		var tab:=_button(tr(keys[i]), Rect2((size.x-875.0)*0.5+i*295,242,285,58), page, _show.bind(ids[i]), 26, group+"/tab")
 		tab.name="SettingsTab_"+ids[i]
 		if ids[i]==category:
 			tab.disabled=true

@@ -31,6 +31,19 @@ func run() -> void:
 	var game=Scene.instantiate()
 	root.add_child(game)
 	var ui=game.ui
+	check(is_equal_approx(ui.amount,1.0) and is_equal_approx(ui.global_amount,0.25),"new install CRT 100 percent and scene filter enabled")
+	check(is_equal_approx(ui.text_scale,0.75),"new install text size 75 percent")
+	check(ui.glass and ui.glitches and ui.flicker and ui.lamp_animation and ui.window_fullscreen,"requested default visual and fullscreen settings")
+	check(not ui.reduced and not ui.clear_display and not ui.high_contrast and not ui.large_symbols and not ui.colorblind_mode and not ui.is_uk,"requested default accessibility and English")
+	for category in ["settings","audio","accessibility"]:
+		ui._show(category)
+		var left:=ui.page.find_child("SettingsTab_settings",true,false) as Button
+		var middle:=ui.page.find_child("SettingsTab_audio",true,false) as Button
+		var right:=ui.page.find_child("SettingsTab_accessibility",true,false) as Button
+		check(is_instance_valid(left) and is_instance_valid(middle) and is_instance_valid(right),"three settings tabs "+category)
+		if is_instance_valid(left) and is_instance_valid(middle) and is_instance_valid(right):
+			check(is_equal_approx((left.position.x+right.position.x+right.size.x)*0.5,ui.size.x*0.5),"settings tabs centered "+category)
+			check(is_equal_approx(middle.position.x-left.position.x,295.0) and is_equal_approx(right.position.x-middle.position.x,295.0),"tab spacing preserved "+category)
 	ui._show("accessibility")
 	for name in ["ContrastSetting","SymbolsSetting","ClearDisplaySetting"]:
 		var button:=ui.page.find_child(name,true,false) as Button
