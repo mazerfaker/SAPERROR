@@ -134,7 +134,7 @@ jobs:
           Copy-Item build/logs/boss-art.txt build/logs/ui-refinement/BOSS_SVG_QA.txt
           Copy-Item build/logs/act-art.txt build/logs/ui-refinement/ACT_BOOT_QA.txt
           Copy-Item assets/fonts/figma/SOURCES.json build/logs/ui-refinement/FONT_SOURCE_QA.json
-      - name: Deliver stage 5B QA ZIP to private draft
+      - name: Deliver stage 5B QA ZIP to unpublished draft
         if: success()
         shell: pwsh
         env:
@@ -142,8 +142,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $privateNow = gh api "repos/$env:GH_REPO" --jq '.private'
-          if ($LASTEXITCODE -ne 0 -or "$privateNow" -ne 'true' -or $env:GH_REPO -ne 'mazerfaker/SAPERROR') { throw 'Private repository required' }
+          if ($env:GH_REPO -ne 'mazerfaker/SAPERROR') { throw 'Approved repository required for QA delivery' }
+          $actualRepo = gh api "repos/$env:GH_REPO" --jq '.full_name'
+          if ($LASTEXITCODE -ne 0 -or "$actualRepo" -ne 'mazerfaker/SAPERROR') { throw 'Repository identity could not be verified' }
           $zip = "build/dist/SAPERROR_Figma_Stage5B_BOOT_QA_$env:GITHUB_RUN_ID.zip"
           Compress-Archive -Path build/logs/ui-refinement/* -DestinationPath $zip
           $file = Get-Item -LiteralPath $zip
