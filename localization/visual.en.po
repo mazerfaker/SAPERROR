@@ -276,7 +276,7 @@ msgid "TUT_HINT_6_0"
 msgstr "CLASSIC counts all eight neighbors. Press Switch to CROSS to count only side neighbors."
 
 msgid "TUT_HINT_6_1"
-msgstr "CROSS shows 2. Press Switch to DIAGONAL to see 1. DIAGONAL is an advanced rule outside the compact campaign."
+msgstr "CROSS shows 2: only neighbors above, below, left and right are counted."
 
 msgid "VIS_SHOP"
 msgstr "Shop"
@@ -1207,7 +1207,7 @@ msgid "TUT_SWITCH_RULE"
 msgstr "Switch to %s"
 
 msgid "TUT_RULE_DONE"
-msgstr "DIAGONAL counts diagonal neighbors only. Continue to the next lesson."
+msgstr "CROSS shows 2 because it counts only the four side neighbors. Continue to the next lesson."
 
 msgid "SHOP_FULL"
 msgstr "3 modules installed. Purchases closed; repairs remain available."

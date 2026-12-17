@@ -240,7 +240,7 @@ func _refresh() -> void:
 	if is_instance_valid(tool_button):
 		tool_button.disabled = solved or (step==5 and phase==0)
 		if step==6:
-			tool_button.text=Tools.NAMES[Rules.Rule.DIAGONAL] if solved else tr("TUT_SWITCH_RULE") % Tools.NAMES[mini(board.rule+1,Rules.Rule.DIAGONAL)]
+			tool_button.text=Tools.NAMES[Rules.Rule.CROSS] if solved else tr("TUT_SWITCH_RULE") % Tools.NAMES[Rules.Rule.CROSS]
 			tool_button.add_theme_font_size_override("font_size",Access.fit_font(tool_button.get_theme_font("font"),tool_button.text,SceneLayout.point(tool_button,26),text_scale,tool_button.size,false))
 		if step==8: tool_button.text = tr("VIS_JOURNAL") if phase==0 else tr("VIS_CLEANSE")
 		if step==7:
@@ -296,9 +296,9 @@ func _lesson_tool() -> void:
 	if step==5 and phase==1:
 		solved = Tools.restore_action(board,prior) and board.hp==3 and board.cells[0]==Board.Cell.CLOSED
 	elif step==6:
-		board.rule = (board.rule+1)%3
-		phase += 1
-		if phase>=2: solved = board.clue(5,Rules.Rule.DIAGONAL)==1
+		board.rule = Rules.Rule.CROSS
+		phase = 1
+		solved = board.clue(5,Rules.Rule.CROSS)==2
 	elif step==7:
 		_choose_practice("ASSISTANT")
 		return
