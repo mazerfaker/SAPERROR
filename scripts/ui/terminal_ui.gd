@@ -2793,11 +2793,10 @@ func _accessibility() -> void:
 	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100), Rect2(124,668,575,60), page, func(): _show("text_scale"), 27, "settings_accessibility/polish_text_scale")
 	var cvd:=_button(tr("ACC_COLORBLIND")+": "+_on_off(colorblind_mode),Rect2(719,668,575,60),page,func():
 		colorblind_mode=not colorblind_mode
-		_save_session()
+		_apply()
 		_show("accessibility"),27,"settings_accessibility/colorblind_button")
 	cvd.name="ColorblindSetting"
 	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
-	_label(tr("ACC_KEYS"), Rect2(124,748,1170,104), page, 20, GREEN, "settings_accessibility/acc_keys")
 
 func _ui_preferences() -> Array:
 	return [is_uk,high_contrast,large_symbols,clear_display,text_scale,reduced,colorblind_mode]

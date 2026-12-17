@@ -129,6 +129,14 @@ func run() -> void:
 	check(is_instance_valid(cb) and not ui.colorblind_mode,"optional mode defaults off")
 	if is_instance_valid(cb): cb.pressed.emit()
 	check(ui.colorblind_mode,"mode enabled from real setting")
+	check(is_equal_approx(float(game.crt_material.get_shader_parameter("colorblind_mode")),1.0),"colorblind palette immediately reaches CRT in settings")
+	for child in ui.page.find_children("*","Label",true,false):
+		check((child as Label).text!=ui.tr("ACC_KEYS"),"keyboard instructions removed from settings")
+	ui.clear_display=true
+	ui._apply()
+	check(game.effects==0.0 and is_equal_approx(float(game.crt_material.get_shader_parameter("colorblind_mode")),1.0),"accessible colors survive clear CRT")
+	ui.clear_display=false
+	ui._apply()
 	ui.high_contrast=false
 	ui._start_profile(1)
 	ui._reveal(0)
@@ -155,6 +163,7 @@ func run() -> void:
 	if is_instance_valid(cb): cb.pressed.emit()
 	ui._resume_pause()
 	check(not ui.colorblind_mode and ui._snapshot_board()==cvd_snapshot,"turning mode off during pause preserves board")
+	check(is_equal_approx(float(game.crt_material.get_shader_parameter("colorblind_mode")),0.0),"original green CRT palette restored immediately")
 	check(ui.buttons[hit].icon!=null if hit>=0 else false,"original mine art restored")
 	ui._show("menu")
 	for lang in ["en","uk"]:

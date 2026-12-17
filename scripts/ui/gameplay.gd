@@ -252,6 +252,7 @@ func _set_effects(amount: float, glass: bool, reduced: bool, flicker: bool, glob
 	reduced_motion = reduced
 	flicker_enabled = flicker
 	glitches_enabled = glitches
+	_set_crt("colorblind_mode",1.0 if ui.colorblind_mode else 0.0)
 	if reduced_motion or not glitches_enabled or effects<=0.0:
 		immersion_pulse=0.0
 		_set_crt("immersion_pulse",0.0)

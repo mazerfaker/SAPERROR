@@ -147,22 +147,6 @@ metadata/base_rect = Rect2(719, 668, 575, 60)
 metadata/base_font = 27
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="acc_keys" type="Label" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 748
-offset_right = 1294
-offset_bottom = 852
-mouse_filter = 2
-text = "Клавіатура: Tab — наступний елемент, Enter — вибір, Esc — назад."
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
-autowrap_mode = 3
-metadata/layout_slot = "acc_keys"
-metadata/base_rect = Rect2(124, 748, 1170, 104)
-metadata/base_font = 20
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
 [node name="back" type="Button" parent="."]
 layout_mode = 0
 offset_left = 124

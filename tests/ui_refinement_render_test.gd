@@ -55,6 +55,7 @@ func run() -> void:
 	game.set_process(false)
 	var ui: UI=game.ui
 	ui.session_path="user://ui_render_%d.cfg" % OS.get_process_id()
+	ui.colorblind_mode=false
 	ui.amount=0.45
 	ui.glass=true
 	ui.clear_display=false
@@ -103,6 +104,25 @@ func run() -> void:
 		for tab in ["settings","audio","accessibility"]:
 			ui._show(tab)
 			await capture(game,vp,lang+"_02_"+tab)
+		# Compare the actual rendered CRT, not just the saved setting.
+		var standard: Image=vp.get_texture().get_image()
+		var colorblind_button:=ui.page.find_child("ColorblindSetting",true,false) as Button
+		check(is_instance_valid(colorblind_button),"colorblind toggle available "+lang)
+		if is_instance_valid(colorblind_button):
+			colorblind_button.pressed.emit()
+		await capture(game,vp,lang+"_02_accessibility_colorblind")
+		var accessible: Image=vp.get_texture().get_image()
+		var change: float=0.0
+		for row in range(12):
+			for column in range(12):
+				var sample:=Vector2i(Geo.SCREEN.position+Geo.SCREEN.size*Vector2(0.25+float(column)*0.045,0.25+float(row)*0.045))
+				var original: Color=standard.get_pixelv(sample)
+				var alternate: Color=accessible.get_pixelv(sample)
+				change+=(alternate.b-alternate.r)-(original.b-original.r)
+		check(change/144.0>0.005,"visible cool CRT palette "+lang)
+		colorblind_button=ui.page.find_child("ColorblindSetting",true,false) as Button
+		if is_instance_valid(colorblind_button): colorblind_button.pressed.emit()
+		check(not ui.colorblind_mode,"original palette restored "+lang)
 		ui._show("modes")
 		await capture(game,vp,lang+"_03_protocol")
 		ui.campaign_selected=true
@@ -222,7 +242,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		ui._reveal(0)
 		await capture(game,vp,"resolution_%dx%d_game" % [res.x,res.y])
-	check(frames==126,"all requested screenshots captured")
+	check(frames==128,"all requested screenshots captured")
 	print("UI_RENDER_QA failures=",failures," checks=",checks," screenshots=",frames)
 	game.queue_free()
 	quit(0 if failures==0 else 1)

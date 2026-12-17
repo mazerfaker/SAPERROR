@@ -2,6 +2,8 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform vec2 contour[21];
 uniform float glass = 1.0;
+// Optional alternative phosphor palette; independent of decorative CRT strength.
+uniform float colorblind_mode : hint_range(0.0,1.0) = 0.0;
 uniform float bulge = 0.04;
 uniform float signal_fault = 0.0;
 uniform float scan_wave = -1.0;
@@ -132,5 +134,13 @@ void fragment() {
 	float line_glow = exp(-abs(p.y)*90.0)*(1.0-beam)*power;
 	rgb = mix(vec3(0.012,0.025,0.017),rgb,power*beam_mask);
 	rgb += vec3(0.15,0.38,0.17)*line_glow;
+	if (colorblind_mode > 0.5) {
+		// Move green phosphor toward cool cyan and strongly red accents
+		// toward amber. Preserve neutral, blue and existing amber board colors.
+		vec3 source = clamp(rgb,0.0,1.0);
+		float green = max(source.g-max(source.r,source.b),0.0);
+		float red = max(source.r-max(source.g*1.35,source.b),0.0);
+		rgb = source + vec3(-0.20,-0.18,1.30)*green + vec3(0.0,0.80,0.0)*red;
+	}
 	COLOR = vec4(clamp(rgb,0.0,1.0),edge_mask(UV));
 }
