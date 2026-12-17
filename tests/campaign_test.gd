@@ -136,9 +136,25 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 			check(ui.next_button.visible,"continue is visible after ordinary sector victory")
 			ui.next_button.pressed.emit()
 		elif ui.screen=="campaign_route":
+			var indicator:=ui.page.find_child("CampaignMemoryIndicator",true,false) as Label
+			check(is_instance_valid(indicator) and indicator.text.begins_with("MEMORY %d/3" % ui.campaign.records.size()),"memory counter reflects active run")
 			if route==0:
-				ui.campaign.choose_route(ui.sector_number,false)
-				ui._advance_sector()
+				var before_skip: Dictionary=ui.campaign.snapshot()
+				var skip:=ui.page.find_child("MemorySkipRequest",true,false) as Button
+				check(is_instance_valid(skip),"skip request available")
+				if not is_instance_valid(skip): break
+				skip.pressed.emit()
+				check(ui.screen=="campaign_skip_confirm" and ui.campaign.snapshot()==before_skip,"skip request does not mutate campaign")
+				var cancel:=ui.page.find_child("MemorySkipCancel",true,false) as Button
+				if not is_instance_valid(cancel): break
+				cancel.pressed.emit()
+				check(ui.screen=="campaign_route" and ui.campaign.snapshot()==before_skip,"cancel skip preserves archive")
+				skip=ui.page.find_child("MemorySkipRequest",true,false) as Button
+				if not is_instance_valid(skip): break
+				skip.pressed.emit()
+				var confirm:=ui.page.find_child("MemorySkipConfirm",true,false) as Button
+				if not is_instance_valid(confirm): break
+				confirm.pressed.emit()
 			else: ui._show("campaign_archive")
 		elif ui.screen=="campaign_archive" and compact:
 			var record_button:=ui.page.find_child("KeepRecord",true,false) as Button

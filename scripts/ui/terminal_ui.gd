@@ -406,6 +406,7 @@ func _build_screen() -> void:
 	elif screen == "boss_intro": _boss_intro()
 	elif screen == "campaign_boundary": _campaign_boundary()
 	elif screen == "campaign_route": _campaign_route()
+	elif screen == "campaign_skip_confirm": _campaign_skip_confirm()
 	elif screen == "campaign_archive": _campaign_archive()
 	elif screen == "campaign_recovery": _campaign_recovery()
 	elif screen == "admin_intro": _admin_intro()
@@ -425,11 +426,13 @@ func _build_screen() -> void:
 	else:
 		_show("menu")
 		return
+	if campaign.active and screen in ["campaign_boss","rewrite_trial","shop"]:
+		_memory_indicator(page,Rect2(124,155,1170,28),20)
 	Access.quiet_buttons(page)
 	if pause_origin.is_empty(): _update_music()
 	if screen!="game" or not Access.focus_tiles(buttons): Access.focus_first(page)
-	if screen=="confirm_run":
-		var cancel:=page.find_child("ConfirmCancel",true,false) as Button
+	if screen in ["confirm_run","campaign_skip_confirm"]:
+		var cancel:=page.find_child("ConfirmCancel" if screen=="confirm_run" else "MemorySkipCancel",true,false) as Button
 		if is_instance_valid(cancel): cancel.grab_focus()
 func _build_terminal_header() -> void:
 	var title_text: String="SAPERROR"
@@ -449,7 +452,7 @@ func _build_terminal_header() -> void:
 		var act: int=campaign.act_index(sector_number)
 		title_text="ACT %d // %s" % [act+1,Campaign.ACT_IDS[act]]
 		width=float([784,893,722,706][act])
-	elif screen=="campaign_route":
+	elif screen in ["campaign_route","campaign_skip_confirm"]:
 		title_text=tr("CAM_ROUTE")
 		width=690.0
 	elif screen=="campaign_archive" and campaign.compact:
@@ -937,6 +940,7 @@ func _show_outcome(won: bool) -> void:
 	line.color=DIM
 	line.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_place(line, Rect2(80,142,1266,2), result, "round_result/line")
+	_memory_indicator(result,Rect2(124,166,1170,48),24)
 	var review:=GridContainer.new()
 	review.name="RoundReviewBoard"
 	review.columns=board.width
@@ -1152,6 +1156,7 @@ func _game() -> void:
 	# Figma 63:6871. Preserve all existing gameplay bindings and real model values.
 	var left := _panel(Rect2(42,88,405,742), "game/left")
 	left.name="GameHud"
+	_memory_indicator(page,Rect2(42,26,405,48),22)
 	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number, Rect2(30,12,345,55), left, 32, GREEN, "game/vis_sector")
 	if campaign.active:
 		_label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]], Rect2(30,72,345,30), left, 17, AMBER, "game/label")
@@ -2498,17 +2503,43 @@ func _campaign_recovery() -> void:
 	_label(tr("CAM_RETRY_HARD" if profile==3 else ("CAM_RETRY_SECTOR" if profile==0 else "CAM_RETRY_ACT")), Rect2(124,320,1170,280), page, 32, GREEN, "campaign_recovery/cam_retry_hard")
 	_button(tr("CAM_ENTER"), Rect2(124,810,570,60), page, _retry_checkpoint, 27, "campaign_recovery/cam_enter")
 	_button(tr("VIS_BACK"), Rect2(714,810,570,60), page, func(): _show("menu"), 27, "campaign_recovery/vis_back")
+func _memory_indicator(parent: Control, rect: Rect2, point: int) -> void:
+	if not campaign.active: return
+	var marks_text: PackedStringArray=[]
+	for sector in [2,5,8]:
+		var status_mark: String="-" if not campaign.routes.has(sector) else ("+" if campaign.routes[sector] else "X")
+		marks_text.append("%02d:%s" % [sector,status_mark])
+	var value: String="MEMORY %d/3  |  " % campaign.records.size()+"  ".join(marks_text)
+	var indicator:=_label(value,rect,parent,point,AMBER if campaign.records.size()<3 else GREEN)
+	indicator.name="CampaignMemoryIndicator"
+	indicator.autowrap_mode=TextServer.AUTOWRAP_OFF
+	indicator.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	indicator.add_theme_font_size_override("font_size",Access.fit_font(indicator.get_theme_font("font"),value,point,text_scale,rect.size,false))
 func _campaign_route() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
+	_memory_indicator(page,Rect2(124,190,1170,45),30)
+	_label(tr("MEMORY_STATUS_GUIDE"),Rect2(124,240,1170,56),page,22,DIM)
 	var route_dialogue:=_label(tr("NARR_ARCHIVE_%02d" % sector_number)+"\n\n"+tr("RC7_ARCHIVE_DESC" if economy.choice_mode else ("COMPACT_ROUTE_DESC" if campaign.compact else "CAM_ROUTE_DESC")), Rect2(124,310,1170,220), page, 30, GREEN, "campaign_route/route_dialogue")
 	_animate_transmission(route_dialogue)
 	_button(tr("COMPACT_READ" if campaign.compact else "CAM_ARCHIVE"), Rect2(124,575,1170,80), page, func(): _show("campaign_archive"), 27, "campaign_route/compact_read")
-	_button(tr("COMPACT_SKIP" if campaign.compact else "CAM_SKIP"), Rect2(124,680,1170,80), page, func():
-		if campaign.choose_route(sector_number,false):
-			_save_session()
-			_advance_sector()
-			if screen=="game" and _shop_available(): _show("shop"), 27, "campaign_route/compact_skip")
+	var skip:=_button(tr("COMPACT_SKIP" if campaign.compact else "CAM_SKIP"), Rect2(124,680,1170,80), page, _show.bind("campaign_skip_confirm"), 27, "campaign_route/compact_skip")
+	skip.name="MemorySkipRequest"
 	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "campaign_route/vis_back")
+func _campaign_skip_confirm() -> void:
+	if not campaign.active or not pending_sector or not campaign.archive_pending(sector_number): return
+	_memory_indicator(page,Rect2(124,190,1170,45),30)
+	_label(tr("MEMORY_SKIP_TITLE"),Rect2(124,285,1170,80),page,42,AMBER)
+	_label(tr("MEMORY_SKIP_WARNING"),Rect2(124,390,1170,210),page,32,GREEN)
+	var cancel:=_button(tr("MEMORY_SKIP_CANCEL"),Rect2(124,665,1170,80),page,_show.bind("campaign_route"),27)
+	cancel.name="MemorySkipCancel"
+	var confirm:=_button(tr("MEMORY_SKIP_CONFIRM"),Rect2(124,770,1170,80),page,_confirm_memory_skip,27)
+	confirm.name="MemorySkipConfirm"
+func _confirm_memory_skip() -> void:
+	if screen!="campaign_skip_confirm" or not pending_sector or not campaign.archive_pending(sector_number): return
+	if campaign.choose_route(sector_number,false):
+		_save_session()
+		_advance_sector()
+		if screen=="game" and _shop_available(): _show("shop")
 func _keep_compact_archive() -> void:
 	if screen!="campaign_archive" or not campaign.active or not campaign.compact or not pending_sector or not campaign.choose_route(sector_number,true): return
 	collection.recover("MEMORY_%02d" % sector_number)
@@ -2519,6 +2550,7 @@ func _keep_compact_archive() -> void:
 	if screen=="game" and _shop_available(): _show("shop")
 func _campaign_archive() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
+	_memory_indicator(page,Rect2(124,155 if not campaign.compact else 195,1170,25 if not campaign.compact else 45),20 if not campaign.compact else 30)
 	if campaign.compact:
 		var record: String="MEMORY_%02d" % sector_number
 		var text_record:=_label(tr("COL_BODY_"+record), Rect2(124,320,1170,380), page, 30, GREEN, "campaign_archive/text_record")
@@ -2729,7 +2761,7 @@ func _free_complete() -> void:
 func _update_music() -> void:
 	if not is_instance_valid(audio): return
 	var ending_id: String=gallery_preview if screen=="gallery_preview" else campaign.ending
-	audio.select_music(Atmosphere.scene_theme(screen,campaign.active,campaign.act_index(sector_number),campaign.boss_pending(sector_number),ending_id,challenge_kind))
+	audio.select_music(Atmosphere.scene_theme("campaign_route" if screen=="campaign_skip_confirm" else screen,campaign.active,campaign.act_index(sector_number),campaign.boss_pending(sector_number),ending_id,challenge_kind))
 
 func _archives() -> void:
 	_label(tr("COLLECTION_ARCHIVE_DESC"), Rect2(124,280,1170,80), page, 25, DIM, "archives/collection_archive_desc")
@@ -2872,7 +2904,7 @@ func back_shortcut() -> bool:
 		"audio":"settings","resolution":"settings","confirm_run":"profiles","performance":"menu",
 		"classic":"modes","profiles":"modes","challenge":"challenges",
 		"archive_preview":"archives","gallery_preview":"gallery","archives":"collection","gallery":"collection",
-		"campaign_archive":"campaign_route","rewrite_trial":"ending_choice"
+		"campaign_archive":"campaign_route","campaign_skip_confirm":"campaign_route","rewrite_trial":"ending_choice"
 	}.get(screen,"menu")
 	_save_session()
 	_show(parent_screen)

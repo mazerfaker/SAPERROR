@@ -1437,3 +1437,18 @@ msgstr "Режим для дальтонізму"
 
 msgid "ACC_COLORBLIND_HELP"
 msgstr "Блакитна палітра CRT і кімнати, сині прапорці, жовті міни та символи P / ×. L позначає зв’язані клітинки."
+
+msgid "MEMORY_STATUS_GUIDE"
+msgstr "+ збережено  |  - очікує  |  X пропущено. Збережи всі три записи для альтернативних кінцівок."
+
+msgid "MEMORY_SKIP_TITLE"
+msgstr "ПРОПУСТИТИ ЗАПИС ПАМ’ЯТІ?"
+
+msgid "MEMORY_SKIP_WARNING"
+msgstr "Пропуск цього запису заблокує кінцівки CONTAINMENT та REWRITE у поточній кампанії. Кінцівка SHUTDOWN залишиться доступною."
+
+msgid "MEMORY_SKIP_CANCEL"
+msgstr "ПОВЕРНУТИСЯ ДО ЗАПИСУ"
+
+msgid "MEMORY_SKIP_CONFIRM"
+msgstr "УСЕ ОДНО ПРОПУСТИТИ"

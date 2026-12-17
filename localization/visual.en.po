@@ -1437,3 +1437,18 @@ msgstr "Colorblind mode"
 
 msgid "ACC_COLORBLIND_HELP"
 msgstr "Cool cyan CRT and room, blue flags, amber mines, and distinct P / × symbols. L marks linked cells."
+
+msgid "MEMORY_STATUS_GUIDE"
+msgstr "+ saved  |  - pending  |  X skipped. Save all three records to unlock alternative endings."
+
+msgid "MEMORY_SKIP_TITLE"
+msgstr "SKIP MEMORY RECORD?"
+
+msgid "MEMORY_SKIP_WARNING"
+msgstr "Skipping this record will lock the CONTAINMENT and REWRITE endings for the current campaign. You can still complete SHUTDOWN."
+
+msgid "MEMORY_SKIP_CANCEL"
+msgstr "GO BACK AND READ"
+
+msgid "MEMORY_SKIP_CONFIRM"
+msgstr "SKIP RECORD ANYWAY"
