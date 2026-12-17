@@ -78,7 +78,7 @@ jobs:
           $count = [BitConverter]::ToUInt16($b,4)
           if ([BitConverter]::ToUInt16($b,2) -ne 1 -or $count -ne 7) { throw 'ICO header mismatch' }
           $sizes = @(for ($i=0; $i -lt $count; $i++) { $n = [int]$b[6+16*$i]; if ($n -eq 0) {256} else {$n} })
-          if (($sizes | Sort-Object) -join ',' -ne '16,24,32,48,64,126,256') { throw 'ICO sizes mismatch' }
+          if (($sizes | Sort-Object) -join ',' -ne '16,24,32,48,64,128,256') { throw 'ICO sizes mismatch' }
           'SAPERROR_ICON_READY=true' | Add-Content $env:GITHUB_ENV
           'ICON_QA approved PNG and 7 ICO sizes verified' | Set-Content build/logs/icon-qa.txt
       - name: Verify approved Live Environment V2.5 assets
