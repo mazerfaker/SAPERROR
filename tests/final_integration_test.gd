@@ -66,7 +66,7 @@ func run() -> void:
 	check(not ui.save_failed and ui.profile==3 and ui.sector_number==8,"reload profile and sector")
 	check(ui._snapshot_board()==expected and ui.anomaly_plan==7,"combined board and anomaly state roundtrip")
 	check(ui.economy.snapshot()==economy and ui.hints_left==hints and ui.rewinds_left==rewinds,"economy and tools roundtrip")
-	check(ui.is_uk and ui.high_contrast and ui.large_symbols and ui.clear_display and ui.reduced,"accessibility and language roundtrip")
+	check(ui.is_uk and not ui.high_contrast and not ui.large_symbols and not ui.clear_display and not ui.reduced and is_equal_approx(ui.text_scale,0.75),"retired settings reset to fixed defaults while language persists")
 	check(is_equal_approx(ui.audio.master_level,0.65) and is_equal_approx(ui.audio.sfx_level,0.4) and is_equal_approx(ui.audio.hum_level,0.2) and is_equal_approx(ui.audio.music_level,0.35),"mixer roundtrip")
 	check(ui.collection.archives.has("MEMORY_02") and ui.collection.trials.has("LOOP"),"collection roundtrip")
 	ui._continue_run()

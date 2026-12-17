@@ -40,11 +40,8 @@ func run() -> void:
 	ui=open_ui()
 	check(not ui.warning_pending and ui.screen=="menu" and ui.warning_acknowledged,"acknowledgement persists")
 	check(not ui.lamp_animation and ui.clear_display and not ui.audio.enabled,"quiet preferences persist")
-	ui._show("accessibility")
-	var lamp:=ui.page.find_child("LampSetting",true,false) as Button
-	check(is_instance_valid(lamp),"independent lamp switch")
-	if is_instance_valid(lamp): lamp.pressed.emit()
-	check(ui.lamp_animation and ui.clear_display,"lamp independent of CRT")
+	ui._show("settings")
+	check(not is_instance_valid(ui.page.find_child("LampSetting",true,false)) and not ui.lamp_animation and ui.clear_display,"safety preset preserved without retired lamp control")
 	ui.queue_free()
 	await process_frame
 	clean()

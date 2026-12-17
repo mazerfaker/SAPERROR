@@ -7,7 +7,7 @@ qa=root/"build/logs/ui-refinement"
 out=qa/"reference-comparison"
 out.mkdir(parents=True,exist_ok=True)
 mapping={
-"menu":"uk_01_menu","lab":"uk_13_lab","settings_video":"uk_02_settings","settings_audio":"uk_02_audio","settings_access":"uk_02_accessibility","protocol":"uk_03_protocol","difficulty":"uk_07_profiles","confirm":"uk_08_confirm","act_boot":"uk_09_act_intro","game":"uk_10_game_hud","pause":"uk_09_pause","reward":"uk_12_reward","collection":"uk_14_collection","tutorial":"uk_16_tutorial_1","classic_setup":"uk_04_classic_setup_0","classic_play":"uk_06_classic_play_0","act_admin":"uk_18_act_10","ending_choice_locked":"uk_21_final_locked","ending_choice":"uk_21_final_trial","ending_choice_ready":"uk_21_final_ready","ending_gallery":"uk_23_gallery","archives":"uk_24_archives",
+"menu":"uk_01_menu","lab":"uk_13_lab","settings_video":"uk_02_settings","settings_audio":"uk_02_audio","protocol":"uk_03_protocol","difficulty":"uk_07_profiles","confirm":"uk_08_confirm","act_boot":"uk_09_act_intro","game":"uk_10_game_hud","pause":"uk_09_pause","reward":"uk_12_reward","collection":"uk_14_collection","tutorial":"uk_16_tutorial_1","classic_setup":"uk_04_classic_setup_0","classic_play":"uk_06_classic_play_0","act_admin":"uk_18_act_10","ending_choice_locked":"uk_21_final_locked","ending_choice":"uk_21_final_trial","ending_choice_ready":"uk_21_final_ready","ending_gallery":"uk_23_gallery","archives":"uk_24_archives",
 **{f"boss_{x}_lab":f"uk_15_lab_{x}" for x in ("loop","double","watcher","liar","mimic","null","instability","magnet")},
 **{f"archive_route_{i:02}":f"uk_19_route_{i}" for i in (2,5,8)},
 **{f"archive_{i:02}":f"uk_20_record_{i}" for i in (2,5,8)},

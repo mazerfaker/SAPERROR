@@ -33,45 +33,31 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="tab_1" type="Button" parent="."]
 layout_mode = 0
-offset_left = 275.5
+offset_left = 423
 offset_top = 242
-offset_right = 560.5
+offset_right = 708
 offset_bottom = 300
 mouse_filter = 2
 text = "Відео"
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "tab"
-metadata/base_rect = Rect2(275.5, 242, 285, 58)
+metadata/base_rect = Rect2(423, 242, 285, 58)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="tab_2" type="Button" parent="."]
 layout_mode = 0
-offset_left = 570.5
+offset_left = 718
 offset_top = 242
-offset_right = 855.5
+offset_right = 1003
 offset_bottom = 300
 mouse_filter = 2
 text = "Звук"
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "tab"
-metadata/base_rect = Rect2(570.5, 242, 285, 58)
+metadata/base_rect = Rect2(718, 242, 285, 58)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="tab_3" type="Button" parent="."]
-layout_mode = 0
-offset_left = 865.5
-offset_top = 242
-offset_right = 1150.5
-offset_bottom = 300
-mouse_filter = 2
-text = "Доступність"
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-metadata/layout_slot = "tab"
-metadata/base_rect = Rect2(865.5, 242, 285, 58)
-metadata/base_font = 26
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

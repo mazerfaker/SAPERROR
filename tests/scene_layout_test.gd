@@ -33,15 +33,15 @@ func run() -> void:
 		check(ui.grid.get_rect().is_equal_approx(Rect2(525,90,760,760)),"actual minefield uses edited scene geometry")
 		check(ui.buttons.size()>0 and ui.buttons[0].custom_minimum_size.x<94.0,"actual tile dimensions adapt")
 		entry["actual"]=base
-		var lang_base:=Rect2(720,506,574,62)
+		var lang_base:=Rect2(124,356,1170,62)
 		var lang: Dictionary=Layout._entry("settings_video/language_button",lang_base)
 		if not lang.is_empty():
-			lang["actual"]=Rect2(710,510,580,62)
+			lang["actual"]=Rect2(130,360,1160,62)
 			var options: Dictionary=lang["options"]
 			options["color/font_color"]=Color("aabbcc")
 			ui._show("settings")
 			var button:=ui.page.find_child("LanguageSetting",true,false) as Button
-			check(is_instance_valid(button) and button.get_rect().is_equal_approx(Rect2(710,510,580,62)),"actual settings button follows authored rect")
+			check(is_instance_valid(button) and button.get_rect().is_equal_approx(Rect2(130,360,1160,62)),"actual settings button follows authored rect")
 			check(is_instance_valid(button) and button.get_theme_color("font_color").is_equal_approx(Color("aabbcc")),"actual settings button inherits designer ink")
 			lang["actual"]=lang_base
 			options.erase("color/font_color")

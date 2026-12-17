@@ -51,7 +51,7 @@ func run() -> void:
 		for scale in [0.75,1.0,1.25,1.5]:
 			ui.text_scale=scale
 			ui.theme=ui._terminal_theme()
-			for screen in ["menu","settings","accessibility","text_scale","profiles","confirm_run"]:
+			for screen in ["menu","settings","audio","resolution","profiles","confirm_run"]:
 				ui._show(screen)
 				check(ui.page.size==Vector2(1426,962),"fixed CRT page "+screen)
 	ui._start_profile(0,true)

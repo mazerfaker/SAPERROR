@@ -78,7 +78,7 @@ jobs:
           $count = [BitConverter]::ToUInt16($b,4)
           if ([BitConverter]::ToUInt16($b,2) -ne 1 -or $count -ne 7) { throw 'ICO header mismatch' }
           $sizes = @(for ($i=0; $i -lt $count; $i++) { $n = [int]$b[6+16*$i]; if ($n -eq 0) {256} else {$n} })
-          if (($sizes | Sort-Object) -join ',' -ne '16,24,32,48,64,128,256') { throw 'ICO sizes mismatch' }
+          if (($sizes | Sort-Object) -join ',' -ne '16,24,32,48,64,126,256') { throw 'ICO sizes mismatch' }
           'SAPERROR_ICON_READY=true' | Add-Content $env:GITHUB_ENV
           'ICON_QA approved PNG and 7 ICO sizes verified' | Set-Content build/logs/icon-qa.txt
       - name: Verify approved Live Environment V2.5 assets
@@ -200,12 +200,12 @@ jobs:
           $args = @('--path','.', '--windowed','--resolution','1280x720','--script','res://tests/ui_refinement_render_test.gd','--log-file', $log)
           $proc = Start-Process -FilePath $env:GODOT_EXE -ArgumentList $args -PassThru
           if (!$proc.WaitForExit(505000)) { $proc.Kill(); throw 'UI screenshot QA timeout' }
-          if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'UI_RENDER_QA failures=0.*screenshots=128' -Quiet)) {
+          if ($proc.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -Pattern 'UI_RENDER_QA failures=0.*screenshots=126' -Quiet)) {
             if (Test-Path $log) { Get-Content $log }
             throw 'UI screenshot and native input QA failed'
           }
           $images = @(Get-ChildItem build/logs/ui-refinement -File -Filter '*.png')
-          if ($images.Count -ne 128 -or @($images | Where-Object Length -le 0).Count -gt 0) { throw 'Missing control screenshots' }
+          if ($images.Count -ne 126 -or @($images | Where-Object Length -le 0).Count -gt 0) { throw 'Missing control screenshots' }
           Get-Content $log
           python tools/compare_ui_reference.py
           if ($LASTEXITCODE -ne 0) { throw "Reference comparison failed" }

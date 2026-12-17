@@ -35,25 +35,36 @@ func run() -> void:
 	check(is_equal_approx(ui.text_scale,0.75),"new install text size 75 percent")
 	check(ui.glass and ui.glitches and ui.flicker and ui.lamp_animation and ui.window_fullscreen,"requested default visual and fullscreen settings")
 	check(not ui.reduced and not ui.clear_display and not ui.high_contrast and not ui.large_symbols and not ui.colorblind_mode and not ui.is_uk,"requested default accessibility and English")
-	for category in ["settings","audio","accessibility"]:
+	for category in ["settings","audio"]:
 		ui._show(category)
 		var left:=ui.page.find_child("SettingsTab_settings",true,false) as Button
-		var middle:=ui.page.find_child("SettingsTab_audio",true,false) as Button
-		var right:=ui.page.find_child("SettingsTab_accessibility",true,false) as Button
-		check(is_instance_valid(left) and is_instance_valid(middle) and is_instance_valid(right),"three settings tabs "+category)
-		if is_instance_valid(left) and is_instance_valid(middle) and is_instance_valid(right):
+		var right:=ui.page.find_child("SettingsTab_audio",true,false) as Button
+		check(is_instance_valid(left) and is_instance_valid(right) and not is_instance_valid(ui.page.find_child("SettingsTab_accessibility",true,false)),"only two settings tabs "+category)
+		if is_instance_valid(left) and is_instance_valid(right):
 			check(is_equal_approx((left.position.x+right.position.x+right.size.x)*0.5,ui.size.x*0.5),"settings tabs centered "+category)
-			check(is_equal_approx(middle.position.x-left.position.x,295.0) and is_equal_approx(right.position.x-middle.position.x,295.0),"tab spacing preserved "+category)
+			check(is_equal_approx(right.position.x-left.position.x,295.0),"tab spacing preserved "+category)
 	ui._show("accessibility")
-	for name in ["ContrastSetting","SymbolsSetting","ClearDisplaySetting"]:
-		var button:=ui.page.find_child(name,true,false) as Button
-		check(is_instance_valid(button),"actual toggle "+name)
-		if is_instance_valid(button):
-			var focus_style:=button.get_theme_stylebox("focus") as StyleBoxFlat
-			check(focus_style!=null and focus_style.border_width_left==0 and focus_style.bg_color.a==0.0,"no focus frame "+name)
-			check(button.get_theme_stylebox("hover")!=button.get_theme_stylebox("normal"),"mouse hover highlights "+name)
-			button.pressed.emit()
-	check(ui.high_contrast and ui.large_symbols and ui.clear_display,"all three settings active")
+	check(ui.screen=="settings","retired accessibility route redirects to video")
+	ui._show("text_scale")
+	check(ui.screen=="settings","retired text size route redirects to video")
+	check(ui.page.find_children("*","HSlider",true,false).is_empty(),"CRT slider removed")
+	for id in ["VIS_GLASS","VIS_GLITCHES","VIS_MOTION","VIS_FLICKER","VIS_GRADE","ACC_CONTRAST","ACC_SYMBOLS","ACC_CLEAR","RC_LAMP","POLISH_TEXT_SCALE"]:
+		for child in ui.page.find_children("*","Button",true,false):
+			check(not (child as Button).text.begins_with(ui.tr(id)),"retired control absent "+id)
+	var button:=ui.page.find_child("ColorblindSetting",true,false) as Button
+	check(is_instance_valid(button),"colorblind toggle moved to video")
+	if is_instance_valid(button):
+		var focus_style:=button.get_theme_stylebox("focus") as StyleBoxFlat
+		check(focus_style!=null and focus_style.border_width_left==0 and focus_style.bg_color.a==0.0,"no focus frame")
+		check(button.get_theme_stylebox("hover")!=button.get_theme_stylebox("normal"),"mouse hover highlights")
+	ui._show("audio")
+	for child in ui.page.find_children("*","Button",true,false):
+		check((child as Button).text!=ui.tr("VIS_AUDIO_TEST"),"audio test control removed")
+	# Internal rendering regression coverage remains, despite retired user controls.
+	ui.high_contrast=true
+	ui.large_symbols=true
+	ui.clear_display=true
+	ui._apply()
 	check(game.effects==0.0 and not game.grade_layer.visible,"clear mode bypasses CRT grade")
 	check(game.display.position==Geometry.SCREEN.position and game.raster.size==Geometry.RASTER,"unchanged approved CRT geometry")
 	ui._start_profile(1)
@@ -119,12 +130,12 @@ func run() -> void:
 	focus_sink.queue_free()
 	ui._exit_paused_level()
 	check(ui.screen=="menu" and ui.sector_number==before,"safe exit preserves run")
-	ui._show("accessibility")
-	var clear:=ui.page.find_child("ClearDisplaySetting",true,false) as Button
-	clear.pressed.emit()
+	ui._show("settings")
+	ui.clear_display=false
+	ui._apply()
 	check(not ui.clear_display and is_equal_approx(game.effects,ui.amount),"CRT preference restored")
 	check(ui.back_shortcut() and ui.screen=="menu","accessibility back")
-	ui._show("accessibility")
+	ui._show("settings")
 	var cb:=ui.page.find_child("ColorblindSetting",true,false) as Button
 	check(is_instance_valid(cb) and not ui.colorblind_mode,"optional mode defaults off")
 	if is_instance_valid(cb): cb.pressed.emit()
@@ -160,7 +171,7 @@ func run() -> void:
 		check((ui.buttons[hit].get_theme_stylebox("normal") as StyleBoxFlat).bg_color==Access.CVD_FILL[Board.Cell.NEUTRALIZED],"amber mine fill")
 	var cvd_snapshot: Dictionary=ui._snapshot_board()
 	check(ui._open_pause(),"pause with accessible field")
-	ui._show("accessibility")
+	ui._show("settings")
 	cb=ui.page.find_child("ColorblindSetting",true,false) as Button
 	if is_instance_valid(cb): cb.pressed.emit()
 	ui._resume_pause()

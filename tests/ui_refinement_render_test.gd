@@ -104,7 +104,7 @@ func run() -> void:
 		# Freeze room animation only for the paired color comparison.
 		var room_automatic: bool=game.live.automatic
 		game.live.automatic=false
-		for tab in ["settings","audio","accessibility"]:
+		for tab in ["audio","settings"]:
 			ui._show(tab)
 			await capture(game,vp,lang+"_02_"+tab)
 		# Compare the actual rendered CRT, not just the saved setting.
@@ -113,7 +113,7 @@ func run() -> void:
 		check(is_instance_valid(colorblind_button),"colorblind toggle available "+lang)
 		if is_instance_valid(colorblind_button):
 			colorblind_button.pressed.emit()
-		await capture(game,vp,lang+"_02_accessibility_colorblind")
+		await capture(game,vp,lang+"_02_settings_colorblind")
 		var accessible: Image=vp.get_texture().get_image()
 		var change: float=0.0
 		for row in range(12):
@@ -260,7 +260,7 @@ func run() -> void:
 		ui._start_profile(1,false,false,true)
 		ui._reveal(0)
 		await capture(game,vp,"resolution_%dx%d_game" % [res.x,res.y])
-	check(frames==128,"all requested screenshots captured")
+	check(frames==126,"all requested screenshots captured")
 	print("UI_RENDER_QA failures=",failures," checks=",checks," screenshots=",frames)
 	game.queue_free()
 	quit(0 if failures==0 else 1)

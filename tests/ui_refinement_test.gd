@@ -50,7 +50,7 @@ func run() -> void:
 			check(is_instance_valid(ui.header_title) and ui.tutorial_done==4,"menu branding and tutorial preserved")
 			await layout(ui,"menu "+lang)
 			ui._show("settings")
-			for tab in ["audio","accessibility","settings"]:
+			for tab in ["audio","settings"]:
 				press(ui,"SettingsTab_"+tab)
 				check(ui.screen==tab,"category "+tab)
 				check(ui.header_title.text==ui.tr("VIS_SETTINGS"),"Figma settings title")

@@ -47,7 +47,7 @@ var frozen_settings: Array=[]
 var suspended_trial: Challenge
 var suspended_trial_key: String=""
 const PAUSABLE := ["game","classic_play","campaign_intro","shop","campaign_boss","challenge","campaign_archive","rewrite_trial"]
-const SETTINGS_PAGES := ["settings","audio","accessibility","resolution","text_scale"]
+const SETTINGS_PAGES := ["settings","audio","resolution"]
 var profile_detail: Label
 var profile_hearts: Hearts
 var health_hearts: Hearts
@@ -327,6 +327,7 @@ func _panel(rect: Rect2, slot: String="") -> Panel:
 	_place(p,rect,page,slot)
 	return p
 func _show(next: String) -> void:
+	if next in ["accessibility","text_scale"]: next="settings"
 	if not pause_origin.is_empty():
 		if next in SETTINGS_PAGES: _pause_settings_page(next)
 		elif next=="pause": _pause_overlay()
@@ -395,10 +396,8 @@ func _build_screen() -> void:
 	elif screen == "help": _help()
 	elif screen == "performance": _performance()
 	elif screen == "audio": _audio_settings()
-	elif screen == "accessibility": _accessibility()
 	elif screen == "profiles": _profiles()
 	elif screen == "confirm_run": _confirm_run()
-	elif screen == "text_scale": _text_scale_page()
 	elif screen == "modes": _modes()
 	elif screen in ["classic","classic_play"]: _classic()
 	elif screen == "free_complete": _free_complete()
@@ -749,19 +748,24 @@ func _load_session() -> void:
 	window_resolution=saved_resolution if saved_resolution is Vector2i and WINDOW_RESOLUTIONS.has(saved_resolution) else DEFAULT_WINDOW_RESOLUTION
 	window_fullscreen=bool(cfg.get_value("settings","window_fullscreen",true))
 	is_uk = bool(cfg.get_value("settings","uk",false))
-	high_contrast=bool(cfg.get_value("settings","contrast",false))
-	colorblind_mode=bool(cfg.get_value("settings","colorblind_mode",false))
-	large_symbols=bool(cfg.get_value("settings","large_symbols",false))
-	clear_display=bool(cfg.get_value("settings","clear_display",false))
-	text_scale=clampf(float(cfg.get_value("settings","text_scale",DEFAULT_TEXT_SCALE)),0.75,1.5)
-	lamp_animation=bool(cfg.get_value("settings","lamp_animation",true))
+	# Retired menu settings use the approved fixed defaults, even for old saves.
+	# Preserve the explicitly chosen first-launch safety preset (including legacy saves).
 	warning_acknowledged=bool(cfg.get_value("settings","warning_acknowledged",false))
-	amount = clampf(float(cfg.get_value("settings","crt",DEFAULT_CRT_STRENGTH)),0.0,1.0)
-	glass = bool(cfg.get_value("settings","glass",true))
-	reduced = bool(cfg.get_value("settings","reduced",false))
-	flicker = bool(cfg.get_value("settings","flicker_v2",true))
-	glitches = bool(cfg.get_value("settings","glitches",true))
-	global_amount = clampf(float(cfg.get_value("settings","grade",DEFAULT_SCENE_GRADE)),0.0,1.0)
+	var legacy_safe: bool=warning_acknowledged and bool(cfg.get_value("settings","clear_display",false)) and bool(cfg.get_value("settings","reduced",false)) and not bool(cfg.get_value("settings","lamp_animation",true))
+	var safe_preset: bool=bool(cfg.get_value("settings","warning_safe_preset",legacy_safe))
+	cfg.set_value("settings","warning_safe_preset",safe_preset)
+	high_contrast=false
+	colorblind_mode=bool(cfg.get_value("settings","colorblind_mode",false))
+	large_symbols=false
+	clear_display=safe_preset
+	text_scale=DEFAULT_TEXT_SCALE
+	lamp_animation=not safe_preset
+	amount=DEFAULT_CRT_STRENGTH
+	glass=true
+	reduced=safe_preset
+	flicker=true
+	glitches=true
+	global_amount=DEFAULT_SCENE_GRADE
 	tutorial_done = clampi(int(cfg.get_value("stats","tutorial",0)),0,9)
 	sessions = maxi(0,int(cfg.get_value("stats","sessions",0)))
 	wins = maxi(0,int(cfg.get_value("stats","wins",0)))
@@ -1043,13 +1047,13 @@ func _help() -> void:
 func _settings_back() -> void:
 	_show("pause" if not pause_origin.is_empty() else settings_return)
 func _settings_nav(category: String) -> void:
-	var group: String="settings_video" if category=="settings" else ("settings_audio" if category=="audio" else "settings_accessibility")
+	var group: String="settings_video" if category=="settings" else "settings_audio"
 	var back:=_figma_nav(tr("VIS_BACK"), Rect2(124,835,250,57), _settings_back, group+"/back")
 	back.name="SettingsBack"
-	var ids: Array[String]=["settings","audio","accessibility"]
-	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO","ACC_TITLE"]
+	var ids: Array[String]=["settings","audio"]
+	var keys: Array[String]=["REF_VIDEO","VIS_AUDIO"]
 	for i in range(ids.size()):
-		var tab:=_button(tr(keys[i]), Rect2((size.x-875.0)*0.5+i*295,242,285,58), page, _show.bind(ids[i]), 26, group+"/tab")
+		var tab:=_button(tr(keys[i]), Rect2((size.x-580.0)*0.5+i*295,242,285,58), page, _show.bind(ids[i]), 26, group+"/tab")
 		tab.name="SettingsTab_"+ids[i]
 		if ids[i]==category:
 			tab.disabled=true
@@ -1057,28 +1061,17 @@ func _settings_nav(category: String) -> void:
 			tab.add_theme_stylebox_override("disabled",_style(Color("1d2c1c"),AMBER,3))
 func _settings() -> void:
 	_settings_nav("settings")
-	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"), Rect2(720,506,574,62), page, _language, 22, "settings_video/language_button")
+	var language_button := _button(tr("VIS_LANGUAGE")+": "+("Українська" if is_uk else "English"), Rect2(124,356,1170,62), page, _language, 27, "settings_video/language_button")
 	language_button.name = "LanguageSetting"
-	_button(tr("FIGMA_FULLSCREEN")+": "+_on_off(window_fullscreen), Rect2(719,586,575,62), page, func(): fullscreen_requested.emit(); _show("settings"), 22, "settings_video/figma_fullscreen")
-	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)), Rect2(719,666,575,62), page, func(): _show("resolution"), 22, "settings_video/resolution_button")
+	_button(tr("FIGMA_FULLSCREEN")+": "+_on_off(window_fullscreen), Rect2(124,446,1170,62), page, func(): fullscreen_requested.emit(); _show("settings"), 27, "settings_video/figma_fullscreen")
+	var resolution_button:=_button(tr("VIS_RESOLUTION")+": "+(tr("VIS_DESKTOP_NATIVE") if window_fullscreen else resolution_name(window_resolution)), Rect2(124,536,1170,62), page, func(): _show("resolution"), 27, "settings_video/resolution_button")
 	resolution_button.name="ResolutionSetting"
-	var crt_readout := _label(tr("VIS_CRT")+": "+str(roundi(amount*100))+"%", Rect2(124,332,1170,35), page, 28, GREEN, "settings_video/crt_readout")
-	var crt_slider := HSlider.new()
-	crt_slider.min_value = 0.0
-	crt_slider.max_value = 1.0
-	crt_slider.step = 0.05
-	crt_slider.value = amount
-	_figma_slider(crt_slider,true)
-	_place(crt_slider, Rect2(124,375,1170,30), page, "settings_video/crt_slider")
-	crt_slider.value_changed.connect(func(v: float):
-		amount = v
-		crt_readout.text = tr("VIS_CRT")+": "+str(roundi(v*100))+"%"
-		_apply())
-	_button(tr("VIS_GLASS")+": "+_on_off(glass), Rect2(124,426,575,62), page, func(): glass = not glass; _apply(); _show("settings"), 27, "settings_video/vis_glass")
-	_button(tr("VIS_GLITCHES")+": "+_on_off(glitches), Rect2(719,426,575,62), page, func(): glitches = not glitches; _apply(); _show("settings"), 27, "settings_video/vis_glitches")
-	_button(tr("VIS_MOTION")+": "+_on_off(reduced), Rect2(124,506,575,62), page, func(): reduced = not reduced; _apply(); _show("settings"), 27, "settings_video/vis_motion")
-	_button(tr("VIS_FLICKER")+": "+_on_off(flicker), Rect2(124,586,575,62), page, func(): flicker = not flicker; _apply(); _show("settings"), 27, "settings_video/vis_flicker")
-	_button(tr("VIS_GRADE")+": "+_on_off(global_amount>0.0), Rect2(124,666,575,62), page, func(): global_amount = 0.25 if global_amount == 0.0 else 0.0; _apply(); _show("settings"), 27, "settings_video/vis_grade")
+	var cvd:=_button(tr("ACC_COLORBLIND")+": "+_on_off(colorblind_mode),Rect2(124,626,1170,62),page,func():
+		colorblind_mode=not colorblind_mode
+		_apply()
+		_show("settings"),27,"settings_video/colorblind_button")
+	cvd.name="ColorblindSetting"
+	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
 
 static func resolution_name(value: Vector2i) -> String:
 	return "%d × %d" % [value.x,value.y]
@@ -1129,7 +1122,6 @@ func _audio_settings() -> void:
 	_audio_slider(tr("VIS_SFX"),audio.sfx_level,465,"sfx")
 	_audio_slider(tr("VIS_HUM"),audio.hum_level,552,"hum")
 	_audio_slider(tr("VIS_MUSIC"),audio.music_level,639,"music")
-	_button(tr("VIS_AUDIO_TEST"), Rect2(124,740,1040,55), page, func(): audio.play_event("reveal"), 27, "settings_audio/vis_audio_test")
 func _audio_slider(caption: String, value: float, y: float, channel: String) -> void:
 	var readout := _label(caption+": "+str(roundi(value*100))+"%", Rect2(124,y,1040,42), page, 28, GREEN, "settings_audio/readout")
 	var slider := HSlider.new()
@@ -2763,41 +2755,6 @@ func _performance() -> void:
 	_place(panel, Rect2(124,310,1170,450), page, "performance/panel")
 	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "performance/vis_back")
 
-func _accessibility() -> void:
-	_settings_nav("accessibility")
-	var contrast_button:=_button(tr("ACC_CONTRAST")+": "+_on_off(high_contrast), Rect2(124,318,1170,60), page, func():
-		high_contrast=not high_contrast
-		theme=_terminal_theme()
-		_save_session()
-		_show("accessibility"), 27, "settings_accessibility/contrast_button")
-	contrast_button.name="ContrastSetting"
-	var symbols_button:=_button(tr("ACC_SYMBOLS")+": "+_on_off(large_symbols), Rect2(124,388,1170,60), page, func():
-		large_symbols=not large_symbols
-		_save_session()
-		_show("accessibility"), 27, "settings_accessibility/symbols_button")
-	symbols_button.name="SymbolsSetting"
-	var clear_button:=_button(tr("ACC_CLEAR")+": "+_on_off(clear_display), Rect2(124,458,1170,60), page, func():
-		clear_display=not clear_display
-		_apply()
-		_show("accessibility"), 27, "settings_accessibility/clear_button")
-	clear_button.name="ClearDisplaySetting"
-	_button(tr("VIS_MOTION")+": "+_on_off(reduced), Rect2(124,528,1170,60), page, func():
-		reduced=not reduced
-		_apply()
-		_show("accessibility"), 27, "settings_accessibility/vis_motion")
-	var lamp:=_button(tr("RC_LAMP")+": "+_on_off(lamp_animation), Rect2(124,598,1170,60), page, func():
-		lamp_animation=not lamp_animation
-		_save_session()
-		_show("accessibility"), 27, "settings_accessibility/lamp")
-	lamp.name="LampSetting"
-	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100), Rect2(124,668,575,60), page, func(): _show("text_scale"), 27, "settings_accessibility/polish_text_scale")
-	var cvd:=_button(tr("ACC_COLORBLIND")+": "+_on_off(colorblind_mode),Rect2(719,668,575,60),page,func():
-		colorblind_mode=not colorblind_mode
-		_apply()
-		_show("accessibility"),27,"settings_accessibility/colorblind_button")
-	cvd.name="ColorblindSetting"
-	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
-
 func _ui_preferences() -> Array:
 	return [is_uk,high_contrast,large_symbols,clear_display,text_scale,reduced,colorblind_mode]
 func _open_pause() -> bool:
@@ -2896,7 +2853,6 @@ func back_shortcut() -> bool:
 	if not pause_origin.is_empty():
 		if screen=="pause": _resume_pause()
 		elif screen=="resolution": _show("settings")
-		elif screen=="text_scale": _show("accessibility")
 		else: _pause_overlay()
 		return true
 	if screen=="boss_intro":
@@ -2908,7 +2864,7 @@ func back_shortcut() -> bool:
 		_settings_back()
 		return true
 	var parent_screen: String={
-		"audio":"settings","resolution":"settings","accessibility":"settings","text_scale":"accessibility","confirm_run":"profiles","performance":"menu",
+		"audio":"settings","resolution":"settings","confirm_run":"profiles","performance":"menu",
 		"classic":"modes","profiles":"modes","challenge":"challenges",
 		"archive_preview":"archives","gallery_preview":"gallery","archives":"collection","gallery":"collection",
 		"campaign_archive":"campaign_route","rewrite_trial":"ending_choice"
@@ -2962,6 +2918,7 @@ func _accept_warning(safe: bool) -> void:
 	if not warning_pending: return
 	warning_pending=false
 	warning_acknowledged=true
+	cfg.set_value("settings","warning_safe_preset",safe)
 	if safe:
 		clear_display=true
 		reduced=true
@@ -2994,16 +2951,3 @@ func _power_off() -> void:
 	if screen!="menu" or warning_pending or protocol_active: return
 	_save_session()
 	shutdown_requested.emit()
-
-func _text_scale_page() -> void:
-	_button(tr("VIS_BACK"), Rect2(124,164,260,52), page, func(): _show("accessibility"), 24, "settings_text_scale/vis_back")
-	_label(tr("POLISH_TEXT_SCALE"), Rect2(414,162,880,72), page, 37, GREEN, "settings_text_scale/polish_text_scale")
-	_label(tr("POLISH_SCALE_DESC"), Rect2(124,300,1170,145), page, 30, GREEN, "settings_text_scale/polish_scale_desc")
-	for i in range(4):
-		var value: float=[0.75,1.0,1.25,1.5][i]
-		var b:=_button("%d%% %s" % [roundi(value*100),"●" if is_equal_approx(value,text_scale) else ""], Rect2(124+float(i%2)*590,490+float(i/2)*110,570,88), page, func():
-			text_scale=value
-			theme=_terminal_theme()
-			_save_session()
-			_show("text_scale"), 32, "settings_text_scale/b")
-		b.name="TextScale"+str(roundi(value*100))

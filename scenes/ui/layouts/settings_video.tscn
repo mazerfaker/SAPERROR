@@ -44,151 +44,61 @@ color = Color(0.0313725, 0.0901961, 0.0627451, 1)
 
 [node name="language_button" type="Button" parent="."]
 layout_mode = 0
-offset_left = 720
-offset_top = 506
+offset_left = 124
+offset_top = 356
 offset_right = 1294
-offset_bottom = 568
+offset_bottom = 418
 mouse_filter = 2
 text = "Мова: Українська"
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "language_button"
-metadata/base_rect = Rect2(720, 506, 574, 62)
+metadata/base_rect = Rect2(124, 356, 1170, 62)
 metadata/base_font = 22
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="figma_fullscreen" type="Button" parent="."]
 layout_mode = 0
-offset_left = 719
-offset_top = 586
+offset_left = 124
+offset_top = 446
 offset_right = 1294
-offset_bottom = 648
+offset_bottom = 508
 mouse_filter = 2
 text = "Повноекранний: УВІМК."
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "figma_fullscreen"
-metadata/base_rect = Rect2(719, 586, 575, 62)
+metadata/base_rect = Rect2(124, 446, 1170, 62)
 metadata/base_font = 22
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="resolution_button" type="Button" parent="."]
 layout_mode = 0
-offset_left = 719
-offset_top = 666
+offset_left = 124
+offset_top = 536
 offset_right = 1294
-offset_bottom = 728
+offset_bottom = 598
 mouse_filter = 2
 text = "Роздільна здатність: Монітор"
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "resolution_button"
-metadata/base_rect = Rect2(719, 666, 575, 62)
+metadata/base_rect = Rect2(124, 536, 1170, 62)
 metadata/base_font = 22
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="crt_readout" type="Label" parent="."]
+[node name="colorblind_button" type="Button" parent="."]
 layout_mode = 0
 offset_left = 124
-offset_top = 332
+offset_top = 626
 offset_right = 1294
-offset_bottom = 367
+offset_bottom = 688
 mouse_filter = 2
-text = "Інтенсивність CRT: 65%"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
-autowrap_mode = 3
-metadata/layout_slot = "crt_readout"
-metadata/base_rect = Rect2(124, 332, 1170, 35)
-metadata/base_font = 28
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="crt_slider" type="HSlider" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 375
-offset_right = 1294
-offset_bottom = 405
-mouse_filter = 2
-max_value = 1.0
-value = 0.65
-metadata/layout_slot = "crt_slider"
-metadata/base_rect = Rect2(124, 375, 1170, 30)
-metadata/base_font = 0
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="vis_glass" type="Button" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 426
-offset_right = 699
-offset_bottom = 488
-mouse_filter = 2
-text = "Ефект скла: УВІМК."
-theme_override_font_sizes/font_size = 22
+text = "Режим для дальтонізму: ВИМК."
+theme_override_font_sizes/font_size = 27
 text_overrun_behavior = 3
-metadata/layout_slot = "vis_glass"
-metadata/base_rect = Rect2(124, 426, 575, 62)
-metadata/base_font = 27
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="vis_glitches" type="Button" parent="."]
-layout_mode = 0
-offset_left = 719
-offset_top = 426
-offset_right = 1294
-offset_bottom = 488
-mouse_filter = 2
-text = "Відеозбої: УВІМК."
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-metadata/layout_slot = "vis_glitches"
-metadata/base_rect = Rect2(719, 426, 575, 62)
-metadata/base_font = 27
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="vis_motion" type="Button" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 506
-offset_right = 699
-offset_bottom = 568
-mouse_filter = 2
-text = "Зменшення руху: ВИМК."
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-metadata/layout_slot = "vis_motion"
-metadata/base_rect = Rect2(124, 506, 575, 62)
-metadata/base_font = 27
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="vis_flicker" type="Button" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 586
-offset_right = 699
-offset_bottom = 648
-mouse_filter = 2
-text = "Мерехтіння: УВІМК."
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-metadata/layout_slot = "vis_flicker"
-metadata/base_rect = Rect2(124, 586, 575, 62)
-metadata/base_font = 27
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="vis_grade" type="Button" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 666
-offset_right = 699
-offset_bottom = 728
-mouse_filter = 2
-text = "Фільтр сцени: ВИМК."
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-metadata/layout_slot = "vis_grade"
-metadata/base_rect = Rect2(124, 666, 575, 62)
+metadata/layout_slot = "colorblind_button"
+metadata/base_rect = Rect2(124, 626, 1170, 62)
 metadata/base_font = 27
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
@@ -210,16 +120,16 @@ theme_override_styles/normal = SubResource("Nav")
 
 [node name="tab_1" type="Button" parent="."]
 layout_mode = 0
-offset_left = 275.5
+offset_left = 423
 offset_top = 242
-offset_right = 560.5
+offset_right = 708
 offset_bottom = 300
 mouse_filter = 2
 text = "Відео"
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "tab"
-metadata/base_rect = Rect2(275.5, 242, 285, 58)
+metadata/base_rect = Rect2(423, 242, 285, 58)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 disabled = true
@@ -228,31 +138,16 @@ theme_override_colors/font_disabled_color = Color(0.9411765, 0.7647059, 0.482352
 
 [node name="tab_2" type="Button" parent="."]
 layout_mode = 0
-offset_left = 570.5
+offset_left = 718
 offset_top = 242
-offset_right = 855.5
+offset_right = 1003
 offset_bottom = 300
 mouse_filter = 2
 text = "Звук"
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "tab"
-metadata/base_rect = Rect2(570.5, 242, 285, 58)
-metadata/base_font = 26
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="tab_3" type="Button" parent="."]
-layout_mode = 0
-offset_left = 865.5
-offset_top = 242
-offset_right = 1150.5
-offset_bottom = 300
-mouse_filter = 2
-text = "Доступність"
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-metadata/layout_slot = "tab"
-metadata/base_rect = Rect2(865.5, 242, 285, 58)
+metadata/base_rect = Rect2(718, 242, 285, 58)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
