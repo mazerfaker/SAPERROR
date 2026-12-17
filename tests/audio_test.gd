@@ -59,24 +59,32 @@ func run() -> void:
 	else: check(false,"approved ADMIN intro asset required")
 	# The original deterministic generators stay covered as fallback. Verify
 	# every production replacement, including the actual hum loop configuration.
+	var catalogue_ids: Array[String]=["boot","fault","flag","k30","key","loss","menu_click","module","repair","reveal","shutdown","unflag","win"]
+	var catalogue_present: bool=FileAccess.file_exists("res://assets/audio/replacements/SAPERROR_SFX_catalogue_13.zip")
 	var replacement_count: int=0
 	var replacement_ids: Array=Audio.EVENTS.duplicate()
 	replacement_ids.append("menu_click")
 	for kind in replacement_ids:
 		var replacement:=Audio.replacement_stream(kind)
+		if catalogue_present and kind in catalogue_ids: check(replacement!=null,"catalogue replacement present "+kind)
 		if replacement==null: continue
 		replacement_count+=1
 		check(Audio.event_stream(kind)==replacement,"replacement selected "+kind)
 		check(replacement.format==AudioStreamWAV.FORMAT_16_BITS and not replacement.stereo,"replacement PCM "+kind)
 		check(replacement.mix_rate==(Audio.HUM_RATE if kind=="hum" else Audio.RATE),"replacement sample rate "+kind)
-		check(replacement.get_length()>0.02 and replacement.get_length()<(25.0 if kind=="hum" else 2.0),"replacement duration "+kind)
+		var limit: float=25.0 if kind=="hum" else (4.0 if catalogue_present and kind=="boot" else (9.0 if catalogue_present and kind=="shutdown" else 2.0))
+		check(replacement.get_length()>0.02 and replacement.get_length()<limit,"replacement duration "+kind)
+		if catalogue_present and kind=="boot": check(absf(replacement.get_length()-3.2882)<0.02,"full catalogue BIOS sound")
+		if catalogue_present and kind=="shutdown": check(absf(replacement.get_length()-8.0)<0.02,"full catalogue shutdown sound")
 		check(replacement.loop_mode==(AudioStreamWAV.LOOP_FORWARD if kind=="hum" else AudioStreamWAV.LOOP_DISABLED),"replacement loop "+kind)
 		if kind=="hum":
 			check(replacement.loop_begin==0 and replacement.loop_end==roundi(replacement.get_length()*replacement.mix_rate),"replacement loop bounds")
 	if FileAccess.file_exists("res://assets/audio/replacements/SAPERROR_SFX_replacements.zip"):
 		check(replacement_count==replacement_ids.size(),"complete replacement archive")
+	elif catalogue_present:
+		check(replacement_count==catalogue_ids.size(),"exact catalogue-only replacement inventory")
 	else:
-		check(replacement_count==0 or replacement_count==replacement_ids.size(),"no partial replacement set")
+		check(replacement_count==0 or replacement_count==replacement_ids.size(),"no unexpected partial replacement set")
 	check(Audio.event_stream("admin_intro")==Audio.admin_intro_stream(),"original ADMIN introduction unchanged")
 	print("SFX_REPLACEMENTS_QA imported=",replacement_count," expected=",replacement_ids.size())
 	var player := Audio.new()

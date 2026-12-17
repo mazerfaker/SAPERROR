@@ -8,3 +8,6 @@ Local developers can run the same command. The generated WAV files are ignored b
 No archive: the previous audio is used. Invalid/partial archive: fail the build rather than silently mixing new and old sounds.
 The source archive is excluded from the exported game; imported WAVs are included normally.
 Private audition only until the original licenses are checked.
+
+## Catalogue update (17 December 2026)
+`SAPERROR_SFX_catalogue_13.zip` overlays exactly 13 user-selected events on the existing pack. All other events retain their current sounds. The importer validates both archive and per-WAV hashes; boot and shutdown preserve their full supplied duration. The physical power button keeps its separate `bios_power_on.ogg` recording. SHA-256: `6b0854d5a859ff34426e8e3fbbc5984ddf5f3a935ce374e3b1e59ff3b11ac340`.

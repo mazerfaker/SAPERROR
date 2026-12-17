@@ -299,6 +299,7 @@ func _finish_boot() -> void:
 	lifecycle.skip_boot()
 	live.clock.set_mode("MAIN_MENU")
 	power_first_frame=false
+	ui.audio.stop_event("boot")
 	ui.end_boot()
 	_apply_lifecycle()
 func _shutdown() -> void:
@@ -331,6 +332,7 @@ func _process(delta: float) -> void:
 	else:
 		lifecycle.advance(delta)
 	if lifecycle.phase == Lifecycle.Phase.BOOT:
+		if lifecycle.bios_started() and not ui.boot_log.visible: ui.audio.play_event("boot")
 		ui.update_boot(lifecycle.bios_progress(),lifecycle.bios_started())
 	elif previous == Lifecycle.Phase.BOOT:
 		ui.end_boot()
@@ -342,7 +344,9 @@ func _process(delta: float) -> void:
 		live.clock.finish_power_off()
 		# Present at least two black frames before destroying the window.
 		power_dark_frames+=1
-		if power_dark_frames>=3:
+		ui.audio.fade_hum(0.0)
+		ui.audio.fade_music(0.0)
+		if power_dark_frames>=3 and not ui.audio.is_event_playing("shutdown"):
 			_release_mouse_cursor()
 			get_tree().quit()
 	if lifecycle.accepts_input() and not ui.warning_pending:

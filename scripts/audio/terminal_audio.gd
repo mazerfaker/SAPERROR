@@ -302,6 +302,17 @@ func play_event(kind: String) -> void:
 	voice.stream=sounds[kind]
 	voice.play()
 
+func is_event_playing(kind: String) -> bool:
+	if effective_sfx()<=0.0 or not sounds.has(kind): return false
+	for voice in voices:
+		if voice.playing and voice.stream==sounds[kind]: return true
+	return false
+
+func stop_event(kind: String) -> void:
+	if not sounds.has(kind): return
+	for voice in voices:
+		if voice.playing and voice.stream==sounds[kind]: voice.stop()
+
 func fade_hum(factor: float) -> void:
 	if is_instance_valid(ambience) and enabled:
 		ambience.volume_db = gain_db(hum_level*clampf(factor,0.0,1.0),master_level,enabled)
