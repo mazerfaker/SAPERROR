@@ -90,6 +90,7 @@ func rebuild() -> void:
 	else:
 		_build_setup()
 	refresh()
+	Access.quiet_buttons(body)
 	if playing: Access.focus_tiles(tiles)
 	else: Access.focus_first(body)
 func _build_setup() -> void:
@@ -263,4 +264,5 @@ func refresh() -> void:
 		for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,Access.readable(ink,high_contrast))
 		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(edge,high_contrast),int(visual.get("width",2)),false)
 		if tile.get_theme_stylebox("normal")!=style: tile.add_theme_stylebox_override("normal",style)
+		if tile.get_theme_stylebox("hover")!=style: tile.add_theme_stylebox_override("hover",style)
 		if tile.get_theme_stylebox("disabled")!=style: tile.add_theme_stylebox_override("disabled",style)

@@ -160,6 +160,7 @@ func _build() -> void:
 		nav.add_theme_stylebox_override("normal",style)
 	menu.name="LessonMenu"
 	_refresh()
+	Access.quiet_buttons(body)
 	if step in [7,8] and is_instance_valid(tool_button): tool_button.grab_focus()
 	elif not Access.focus_tiles(tiles): Access.focus_first(body)
 func _cell_input(event: InputEvent, i: int) -> void:
@@ -273,6 +274,7 @@ func _refresh() -> void:
 			style.set_border_width_all(4 if marked else int(palette["width"]))
 			for theme_key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
 				b.add_theme_color_override(theme_key,palette["ink"])
+		Access.quiet_button(b)
 		b.tooltip_text = "%s %d" % [tr("CORE_CELL"),i+1]
 
 func _choose_practice(id: String) -> void:

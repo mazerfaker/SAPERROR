@@ -221,6 +221,7 @@ func restart(reset_model: bool=true) -> void:
 		if figma_sidebar: _layout_figma_boss()
 		elif figma_compact_lab: _layout_figma_compact_lab()
 		refresh()
+	Access.quiet_buttons(body)
 	if not Access.focus_tiles(tiles): Access.focus_first(body)
 # Native positions in the CRT raster, relative to the existing (80,180) trial host.
 func _fit_label(l: Label, rect: Rect2, font: int, slot: String="") -> void:
@@ -408,6 +409,7 @@ func refresh() -> void:
 			tag.add_theme_color_override("font_color",Access.readable(edge,high_contrast))
 		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(edge,high_contrast),3 if marked else int(visual.get("width",2)),false)
 		if tile.get_theme_stylebox("normal")!=style: tile.add_theme_stylebox_override("normal",style)
+		if tile.get_theme_stylebox("hover")!=style: tile.add_theme_stylebox_override("hover",style)
 		if tile.get_theme_stylebox("disabled")!=style: tile.add_theme_stylebox_override("disabled",style)
 		var desc: String=model.cell_description(i)
 		tile.tooltip_text=desc if not desc.is_empty() else tr("CORE_CELL")+" "+str(i+1)

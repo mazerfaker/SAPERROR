@@ -1,12 +1,25 @@
 extends RefCounted
 static func physical(event: InputEventKey) -> int:
 	return event.physical_keycode if event.physical_keycode!=0 else event.keycode
-static func focus_style(contrast: bool) -> StyleBoxFlat:
+# Keep keyboard and mouse focus functional without drawing a selection frame.
+static func focus_style(_contrast: bool) -> StyleBoxFlat:
 	var style:=StyleBoxFlat.new()
 	style.bg_color=Color(0,0,0,0)
-	style.border_color=Color.WHITE if contrast else Color("f0c37b")
-	style.set_border_width_all(4)
+	style.border_color=Color(0,0,0,0)
+	style.set_border_width_all(0)
 	return style
+static func quiet_button(button: Button) -> void:
+	button.add_theme_stylebox_override("focus",focus_style(false))
+	button.add_theme_stylebox_override("hover",button.get_theme_stylebox("normal"))
+	button.add_theme_color_override("font_focus_color",button.get_theme_color("font_color"))
+	button.add_theme_color_override("font_hover_color",button.get_theme_color("font_color"))
+	button.add_theme_color_override("icon_focus_color",button.get_theme_color("icon_normal_color"))
+	button.add_theme_color_override("icon_hover_color",button.get_theme_color("icon_normal_color"))
+static func quiet_buttons(node: Node) -> void:
+	if node is Button:
+		quiet_button(node as Button)
+	for child in node.get_children():
+		quiet_buttons(child)
 static func readable(color: Color, contrast: bool) -> Color:
 	return color.lightened(0.55) if contrast else color
 static func focus_first(node: Node) -> bool:

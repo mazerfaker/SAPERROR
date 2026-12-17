@@ -27,7 +27,7 @@ func run() -> void:
 	check(Access.physical(key(KEY_F,0x410))==KEY_F,"layout-independent F")
 	check(Access.physical(key(0,KEY_F))==KEY_F,"logical fallback")
 	var outline:=Access.focus_style(true)
-	check(outline.bg_color.a==0.0 and outline.border_color==Color.WHITE and outline.border_width_left==4,"visible non-obscuring focus")
+	check(outline.bg_color.a==0.0 and outline.border_color.a==0.0 and outline.border_width_left==0,"no visible focus frame even in high contrast")
 	var game=Scene.instantiate()
 	root.add_child(game)
 	var ui=game.ui
@@ -35,7 +35,11 @@ func run() -> void:
 	for name in ["ContrastSetting","SymbolsSetting","ClearDisplaySetting"]:
 		var button:=ui.page.find_child(name,true,false) as Button
 		check(is_instance_valid(button),"actual toggle "+name)
-		if is_instance_valid(button): button.pressed.emit()
+		if is_instance_valid(button):
+			var focus_style:=button.get_theme_stylebox("focus") as StyleBoxFlat
+			check(focus_style!=null and focus_style.border_width_left==0 and focus_style.bg_color.a==0.0,"no focus frame "+name)
+			check(button.get_theme_stylebox("hover")==button.get_theme_stylebox("normal"),"hover does not highlight "+name)
+			button.pressed.emit()
 	check(ui.high_contrast and ui.large_symbols and ui.clear_display,"all three settings active")
 	check(game.effects==0.0 and not game.grade_layer.visible,"clear mode bypasses CRT grade")
 	check(game.display.position==Geometry.SCREEN.position and game.raster.size==Geometry.RASTER,"unchanged approved CRT geometry")
@@ -56,6 +60,9 @@ func run() -> void:
 	ui.buttons[0].grab_focus()
 	ui._cell_input(key(KEY_RIGHT,KEY_RIGHT),0)
 	check(ui.buttons[1].has_focus(),"arrow navigation before first reveal")
+	var tile_focus:=ui.buttons[1].get_theme_stylebox("focus") as StyleBoxFlat
+	check(tile_focus!=null and tile_focus.border_width_left==0 and tile_focus.bg_color.a==0.0,"keyboard navigation has no selection frame")
+	check(ui.buttons[1].get_theme_stylebox("hover")==ui.buttons[1].get_theme_stylebox("normal"),"no hover highlight on tiles")
 	ui._cell_input(key(KEY_DOWN,KEY_DOWN),1)
 	check(ui.buttons[9].has_focus(),"next row focus")
 	ui._cell_input(key(KEY_LEFT,KEY_LEFT),9)

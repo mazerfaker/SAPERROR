@@ -249,7 +249,7 @@ func _terminal_theme() -> Theme:
 		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
 			t.set_color(state,"Button",Access.readable(t.get_color(state,"Button"),true))
 	t.set_stylebox("normal","LineEdit",_style(Color("07170e"),DIM))
-	t.set_stylebox("focus","LineEdit",_style(Color("0a1a12"),AMBER))
+	t.set_stylebox("focus","LineEdit",Access.focus_style(false))
 	t.set_color("font_color","LineEdit",GREEN)
 	t.set_color("caret_color","LineEdit",GREEN)
 	return t
@@ -423,6 +423,7 @@ func _build_screen() -> void:
 	else:
 		_show("menu")
 		return
+	Access.quiet_buttons(page)
 	if pause_origin.is_empty(): _update_music()
 	if screen!="game" or not Access.focus_tiles(buttons): Access.focus_first(page)
 	if screen=="confirm_run":
@@ -1003,6 +1004,8 @@ func _show_outcome(won: bool) -> void:
 		preview.hide()
 		var toggle:=_button(tr("FIGMA_ROUND_PREVIEW"), Rect2(740,835,550,60), result, func(): preview.visible=not preview.visible, 24, "round_result/toggle")
 		toggle.name="RoundPreview"
+	Access.quiet_buttons(result)
+	Access.quiet_button(next_button)
 	next_button.grab_focus()
 var result_font: SystemFont
 func _result_heading(value: String,rect: Rect2,parent: Control,tint: Color, slot: String="") -> void:
@@ -1239,8 +1242,6 @@ func _game() -> void:
 		marks.append(mark)
 		btn.mouse_entered.connect(_inspect_cell.bind(i))
 		btn.mouse_exited.connect(_leave_cell.bind(i))
-		btn.focus_entered.connect(_inspect_cell.bind(i))
-		btn.focus_exited.connect(_leave_cell.bind(i))
 		last_states.append(-1)
 		last_visual_styles.append([])
 	var seed_caption:=_label(tr("CORE_SEED"), Rect2(80,898,100,36), page, 28, GREEN, "game/seed_caption")
@@ -1530,7 +1531,7 @@ func _refresh() -> void:
 		if last_visual_styles[i]!=signature:
 			b.add_theme_stylebox_override("normal",style_bank.get_style(fill,edge,width))
 			b.add_theme_stylebox_override("disabled",style_bank.get_style(fill,edge,width if colorblind_mode else int(visual.get("width",2))))
-			b.add_theme_stylebox_override("hover",style_bank.get_style(fill.lightened(0.13),color,2))
+			b.add_theme_stylebox_override("hover",style_bank.get_style(fill,edge,width))
 			b.add_theme_stylebox_override("pressed",style_bank.get_style(fill.lightened(0.25),color,3))
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
 				b.add_theme_color_override(key,color)
@@ -2839,6 +2840,7 @@ func _pause_overlay() -> void:
 	settings.name="PauseSettings"
 	var exit:=_button(tr("REF_EXIT_LEVEL"), Rect2(42,322,550,82), panel, _exit_paused_level, 32, "pause/exit")
 	exit.name="PauseExitLevel"
+	Access.quiet_buttons(page)
 	resume.grab_focus()
 func _pause_settings_page(next: String) -> void:
 	screen=next
@@ -2990,8 +2992,6 @@ func _confirm_run() -> void:
 	_label(tr("POLISH_REPLACE_BODY"), Rect2(124,365,1170,200), page, 32, GREEN, "confirm_run/polish_replace_body")
 	var cancel:=_button(tr("POLISH_CANCEL"), Rect2(719,730,575,72), page, func(): _show("profiles"), 27, "confirm_run/cancel")
 	cancel.name="ConfirmCancel"
-	cancel.add_theme_color_override("font_focus_color",AMBER)
-	cancel.add_theme_stylebox_override("focus",_style(Color("1d2c1c"),AMBER,3))
 	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"), Rect2(124,730,575,72), page, func(): _start_profile(requested_profile,requested_campaign,requested_finite,true), 27, "confirm_run/confirm")
 	confirm.name="ConfirmAction"
 func _power_off() -> void:
