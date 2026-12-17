@@ -426,8 +426,6 @@ func _build_screen() -> void:
 	else:
 		_show("menu")
 		return
-	if campaign.active and screen in ["campaign_boss","rewrite_trial","shop"]:
-		_memory_indicator(page,Rect2(124,155,1170,28),20)
 	Access.quiet_buttons(page)
 	if pause_origin.is_empty(): _update_music()
 	if screen!="game" or not Access.focus_tiles(buttons): Access.focus_first(page)
@@ -940,7 +938,6 @@ func _show_outcome(won: bool) -> void:
 	line.color=DIM
 	line.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_place(line, Rect2(80,142,1266,2), result, "round_result/line")
-	_memory_indicator(result,Rect2(124,166,1170,48),24)
 	var review:=GridContainer.new()
 	review.name="RoundReviewBoard"
 	review.columns=board.width
@@ -1156,7 +1153,6 @@ func _game() -> void:
 	# Figma 63:6871. Preserve all existing gameplay bindings and real model values.
 	var left := _panel(Rect2(42,88,405,742), "game/left")
 	left.name="GameHud"
-	_memory_indicator(page,Rect2(42,26,405,48),22)
 	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number, Rect2(30,12,345,55), left, 32, GREEN, "game/vis_sector")
 	if campaign.active:
 		_label("ACT %d // %s" % [campaign.act_index(sector_number)+1,Campaign.ACT_IDS[campaign.act_index(sector_number)]], Rect2(30,72,345,30), left, 17, AMBER, "game/label")
@@ -2503,21 +2499,8 @@ func _campaign_recovery() -> void:
 	_label(tr("CAM_RETRY_HARD" if profile==3 else ("CAM_RETRY_SECTOR" if profile==0 else "CAM_RETRY_ACT")), Rect2(124,320,1170,280), page, 32, GREEN, "campaign_recovery/cam_retry_hard")
 	_button(tr("CAM_ENTER"), Rect2(124,810,570,60), page, _retry_checkpoint, 27, "campaign_recovery/cam_enter")
 	_button(tr("VIS_BACK"), Rect2(714,810,570,60), page, func(): _show("menu"), 27, "campaign_recovery/vis_back")
-func _memory_indicator(parent: Control, rect: Rect2, point: int) -> void:
-	if not campaign.active: return
-	var marks_text: PackedStringArray=[]
-	for sector in [2,5,8]:
-		var status_mark: String="-" if not campaign.routes.has(sector) else ("+" if campaign.routes[sector] else "X")
-		marks_text.append("%02d:%s" % [sector,status_mark])
-	var value: String="MEMORY %d/3  |  " % campaign.records.size()+"  ".join(marks_text)
-	var indicator:=_label(value,rect,parent,point,AMBER if campaign.records.size()<3 else GREEN)
-	indicator.name="CampaignMemoryIndicator"
-	indicator.autowrap_mode=TextServer.AUTOWRAP_OFF
-	indicator.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-	indicator.add_theme_font_size_override("font_size",Access.fit_font(indicator.get_theme_font("font"),value,point,text_scale,rect.size,false))
 func _campaign_route() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
-	_memory_indicator(page,Rect2(124,190,1170,45),30)
 	_label(tr("MEMORY_STATUS_GUIDE"),Rect2(124,240,1170,56),page,22,DIM)
 	var route_dialogue:=_label(tr("NARR_ARCHIVE_%02d" % sector_number)+"\n\n"+tr("RC7_ARCHIVE_DESC" if economy.choice_mode else ("COMPACT_ROUTE_DESC" if campaign.compact else "CAM_ROUTE_DESC")), Rect2(124,310,1170,220), page, 30, GREEN, "campaign_route/route_dialogue")
 	_animate_transmission(route_dialogue)
@@ -2527,7 +2510,6 @@ func _campaign_route() -> void:
 	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "campaign_route/vis_back")
 func _campaign_skip_confirm() -> void:
 	if not campaign.active or not pending_sector or not campaign.archive_pending(sector_number): return
-	_memory_indicator(page,Rect2(124,190,1170,45),30)
 	_label(tr("MEMORY_SKIP_TITLE"),Rect2(124,285,1170,80),page,42,AMBER)
 	_label(tr("MEMORY_SKIP_WARNING"),Rect2(124,390,1170,210),page,32,GREEN)
 	var cancel:=_button(tr("MEMORY_SKIP_CANCEL"),Rect2(124,665,1170,80),page,_show.bind("campaign_route"),27)
@@ -2550,7 +2532,6 @@ func _keep_compact_archive() -> void:
 	if screen=="game" and _shop_available(): _show("shop")
 func _campaign_archive() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
-	_memory_indicator(page,Rect2(124,155 if not campaign.compact else 195,1170,25 if not campaign.compact else 45),20 if not campaign.compact else 30)
 	if campaign.compact:
 		var record: String="MEMORY_%02d" % sector_number
 		var text_record:=_label(tr("COL_BODY_"+record), Rect2(124,320,1170,380), page, 30, GREEN, "campaign_archive/text_record")

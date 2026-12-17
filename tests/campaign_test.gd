@@ -111,6 +111,7 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 	var entered: int=0
 	var completed: int=0
 	for transition in range(100):
+		check(ui.page.find_child("CampaignMemoryIndicator",true,false)==null,"persistent memory indicator absent on "+ui.screen)
 		if ui.screen=="campaign_intro":
 			ui.campaign.acknowledge(ui.sector_number)
 			ui._show("game")
@@ -133,11 +134,10 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 				check(ui.board.won(),"sector %d solved on route %d" % [ui.sector_number,route])
 				if not ui.board.won(): break
 				completed+=1
+			check(ui.page.find_child("CampaignMemoryIndicator",true,false)==null,"memory indicator absent on round result")
 			check(ui.next_button.visible,"continue is visible after ordinary sector victory")
 			ui.next_button.pressed.emit()
 		elif ui.screen=="campaign_route":
-			var indicator:=ui.page.find_child("CampaignMemoryIndicator",true,false) as Label
-			check(is_instance_valid(indicator) and indicator.text.begins_with("MEMORY %d/3" % ui.campaign.records.size()),"memory counter reflects active run")
 			if route==0:
 				var before_skip: Dictionary=ui.campaign.snapshot()
 				var skip:=ui.page.find_child("MemorySkipRequest",true,false) as Button
@@ -145,6 +145,7 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 				if not is_instance_valid(skip): break
 				skip.pressed.emit()
 				check(ui.screen=="campaign_skip_confirm" and ui.campaign.snapshot()==before_skip,"skip request does not mutate campaign")
+				check(ui.page.find_child("CampaignMemoryIndicator",true,false)==null,"memory indicator absent on skip confirmation")
 				var cancel:=ui.page.find_child("MemorySkipCancel",true,false) as Button
 				if not is_instance_valid(cancel): break
 				cancel.pressed.emit()

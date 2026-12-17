@@ -1439,7 +1439,7 @@ msgid "ACC_COLORBLIND_HELP"
 msgstr "Cool cyan CRT and room, blue flags, amber mines, and distinct P / × symbols. L marks linked cells."
 
 msgid "MEMORY_STATUS_GUIDE"
-msgstr "+ saved  |  - pending  |  X skipped. Save all three records to unlock alternative endings."
+msgstr "Save all three records to unlock alternative endings."
 
 msgid "MEMORY_SKIP_TITLE"
 msgstr "SKIP MEMORY RECORD?"
