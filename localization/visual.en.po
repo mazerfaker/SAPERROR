@@ -210,7 +210,7 @@ msgid "TUT_HINT_3_0"
 msgstr "Cell 2 shows 1. All its neighbors except 1 are open and safe. Flag 1 with right-click: it must be the mine."
 
 msgid "TUT_HINT_4_0"
-msgstr "Mine 1 is flagged. Middle-click or press Space on open cell 5: when the number of flags matches the clue, the other neighbors open."
+msgstr "Mine 1 is flagged. Middle-click on open cell 5: when the number of flags matches the clue, the other neighbors open."
 
 msgid "TUT_HINT_4_1"
 msgstr "Left-click cell 9 to check safe expansion."
