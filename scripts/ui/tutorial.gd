@@ -271,8 +271,8 @@ func _refresh() -> void:
 			style.bg_color=palette["fill"]
 			style.border_color=Color.WHITE if marked else palette["edge"]
 			style.set_border_width_all(4 if marked else int(palette["width"]))
-			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
-				b.add_theme_color_override(key,palette["ink"])
+			for theme_key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
+				b.add_theme_color_override(theme_key,palette["ink"])
 		b.tooltip_text = "%s %d" % [tr("CORE_CELL"),i+1]
 
 func _choose_practice(id: String) -> void:
