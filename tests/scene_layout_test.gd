@@ -32,6 +32,9 @@ func run() -> void:
 		await process_frame
 		check(ui.grid.get_rect().is_equal_approx(Rect2(525,90,760,760)),"actual minefield uses edited scene geometry")
 		check(ui.buttons.size()>0 and ui.buttons[0].custom_minimum_size.x<94.0,"actual tile dimensions adapt")
+		if not ui.buttons.is_empty():
+			var tile: Button=ui.buttons[0]
+			check(tile.get_theme_font_size("font_size")==maxi(14,int(minf(tile.custom_minimum_size.x,tile.custom_minimum_size.y)*0.62)),"campaign tile font matches Classic proportion")
 		entry["actual"]=base
 		var lang_base:=Rect2(124,356,1170,62)
 		var lang: Dictionary=Layout._entry("settings_video/language_button",lang_base)

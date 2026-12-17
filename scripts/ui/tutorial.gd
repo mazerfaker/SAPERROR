@@ -138,7 +138,7 @@ func _build() -> void:
 	for i in range(0 if step==7 else 16):
 		var b := Button.new()
 		b.custom_minimum_size = Vector2.ONE*cell_extent
-		b.add_theme_font_size_override("font_size",50 if large_symbols else 38)
+		b.add_theme_font_size_override("font_size",maxi(14,int(cell_extent*(0.76 if large_symbols else 0.62))))
 		b.add_theme_stylebox_override("focus",focus)
 		b.pressed.connect(_action.bind(i,"reveal"))
 		b.gui_input.connect(_cell_input.bind(i))

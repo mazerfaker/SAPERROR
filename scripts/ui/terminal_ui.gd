@@ -983,7 +983,7 @@ func _show_outcome(won: bool) -> void:
 		if state==Board.Cell.NEUTRALIZED and not high_contrast and not colorblind_mode:
 			NewUIAssets.review_mine(tile,cell)
 		else:
-			var glyph:=_label(value,Rect2(Vector2.ZERO,cell),tile,maxi(14,roundi(cell.x*0.42)),ink)
+			var glyph:=_label(value,Rect2(Vector2.ZERO,cell),tile,maxi(14,int(minf(cell.x,cell.y)*(0.76 if large_symbols else 0.62))),ink)
 			glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 			glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 			glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1221,7 +1221,7 @@ func _game() -> void:
 		btn.custom_minimum_size = cell
 		btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		btn.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override("font_size",maxi(14,roundi(cell.x*(0.60 if large_symbols else 22.0/94.0))))
+		btn.add_theme_font_size_override("font_size",maxi(14,int(minf(cell.x,cell.y)*(0.76 if large_symbols else 0.62))))
 		for style_name in ["normal","hover","pressed","disabled"]:
 			btn.add_theme_stylebox_override(style_name,style_bank.get_style(Color("183b27"),DIM,2))
 		btn.add_theme_stylebox_override("focus",grid_focus)
@@ -1535,6 +1535,11 @@ func _refresh() -> void:
 		var show_flag: bool=flag_tex!=null and cell_text=="P"
 		var show_mine: bool=mine_tex!=null and state==Board.Cell.NEUTRALIZED and cell_text=="×"
 		if show_flag or show_mine: cell_text=""
+		# Match Classic clue sizing; keep compound mechanic markers inside the tile.
+		var cell_extent: float=minf(b.custom_minimum_size.x,b.custom_minimum_size.y)
+		var clue_point: int=maxi(14,int(cell_extent*(0.76 if large_symbols else 0.62)))
+		var point: int=Access.fit_font(b.get_theme_font("font"),cell_text,clue_point,1.0,b.custom_minimum_size-Vector2(8,8),false) if cell_text.length()>1 else clue_point
+		if b.get_theme_font_size("font_size")!=point: b.add_theme_font_size_override("font_size",point)
 		if b.text!=cell_text: b.text=cell_text
 		NewUIAssets.cell_icon(b,flag_tex,mine_tex,show_flag,show_mine)
 		if b.disabled!=cell_disabled: b.disabled=cell_disabled

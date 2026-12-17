@@ -175,7 +175,7 @@ func restart(reset_model: bool=true) -> void:
 			if figma_sidebar:
 				tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 				tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
-			tile.add_theme_font_size_override("font_size",maxi(12,floori(cell*(0.72 if large_symbols else 0.50))) if reworked_encounter else (42 if large_symbols else 34))
+			tile.add_theme_font_size_override("font_size",maxi(14,int(cell*(0.76 if large_symbols else 0.62))))
 			tile.add_theme_stylebox_override("focus",focus)
 			tile.pressed.connect(_move.bind(i,false,false))
 			tile.gui_input.connect(_tile_input.bind(i))
@@ -380,6 +380,10 @@ func refresh() -> void:
 		if state==Board.Cell.FLAG: tile.text="P"
 		if state==Board.Cell.OPEN and model.hidden(i): tile.text="?"
 		if state==Board.Cell.CLOSED and model.marker(i)=="MIMIC": tile.text="~"
+		var extent: Vector2=tile.custom_minimum_size
+		var clue_point: int=maxi(14,int(minf(extent.x,extent.y)*(0.76 if large_symbols else 0.62)))
+		var point: int=Access.fit_font(tile.get_theme_font("font"),tile.text,clue_point,1.0,extent-Vector2(8,8),false) if tile.text.length()>1 else clue_point
+		if tile.get_theme_font_size("font_size")!=point: tile.add_theme_font_size_override("font_size",point)
 		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="P",state==Board.Cell.NEUTRALIZED and tile.text=="×")
 		tile.disabled=model.done() or b.finished() or (kind=="MAGNET" and not model.magnet_committed)
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
