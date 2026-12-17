@@ -212,7 +212,7 @@ func _physical_power_on() -> bool:
 	display.show()
 	grade_layer.visible=scene_effects>0.0
 	if DisplayServer.get_name()!="headless": display.grab_focus()
-	if not ui.warning_pending: ui.audio.play_event("boot")
+	ui.audio.play_event("power_on")
 	_start_power_on()
 	live.refresh()
 	return true
@@ -235,7 +235,6 @@ func _start_power_on() -> void:
 	_apply_lifecycle()
 func _after_warning() -> void:
 	if not _power_animation_allowed(): return
-	ui.audio.play_event("boot")
 	_start_power_on()
 func _set_effects(amount: float, glass: bool, reduced: bool, flicker: bool, global_amount: float, glitches: bool = true) -> void:
 	effects = amount

@@ -9,6 +9,7 @@ const ADMIN_INTRO_PATH := "res://assets/audio/dragon-studio-glitch-effect-1-3979
 const ADMIN_INTRO_SHA := "760b72bdaad71f83350e2ef3a9d037daf58f44855a05a6cce25d990f1ffb888a"
 const MENU_CLICK_PATH := "res://assets/audio/finntastico-old-computer-click-152513.mp3"
 const MENU_CLICK_SHA := "7ebe2a698a203d0682cfdf0d13c2a352bae46c69d989259698d9a87787a2d034"
+const POWER_ON_PATH := "res://assets/audio/bios_power_on.ogg"
 const REPLACEMENT_ROOT := "res://assets/audio/replacements/generated/"
 const EXTRA := {
 	"purchase":[0.18,430.0,820.0,0.16,0.03,2],
@@ -169,7 +170,7 @@ static func synth_extra(kind: String) -> AudioStreamWAV:
 static func priority(kind: String) -> int:
 	if kind in ["imm_echo","imm_voice_admin"]: return 1
 	if kind.begins_with("imm_"): return 2
-	if kind in ["admin_intro","shutdown","win","loss","k30","archive","phase"]: return 3
+	if kind in ["admin_intro","shutdown","win","loss","k30","archive","phase","power_on"]: return 3
 	if kind in ["fault","anomaly","shield","cleanse","rewind","boot"]: return 2
 	if kind in ["menu_click","key","flag","unflag","invalid"]: return 0
 	return 1
@@ -219,6 +220,10 @@ static func replacement_stream(kind: String) -> AudioStreamWAV:
 	return source
 
 static func event_stream(kind: String) -> AudioStream:
+	if kind=="power_on":
+		var source:=load(POWER_ON_PATH) as AudioStreamOggVorbis
+		if source!=null: source.loop=false
+		return source
 	var replacement:=replacement_stream(kind)
 	if replacement!=null: return replacement
 	if kind=="menu_click":
@@ -235,6 +240,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless": return
 	for kind in EVENTS:
 		sounds[kind] = event_stream(kind)
+	sounds["power_on"] = event_stream("power_on")
 	sounds["menu_click"] = event_stream("menu_click")
 	ui_click_player=AudioStreamPlayer.new()
 	ui_click_player.name="UIClickPlayer"
@@ -251,7 +257,6 @@ func _ready() -> void:
 		voices.append(player)
 		voice_priorities.append(-1)
 	_apply_levels()
-	play_event("boot")
 
 func set_levels(sfx: float, hum: float, active: bool) -> void:
 	sfx_level = clampf(sfx,0.0,1.0)
@@ -275,7 +280,7 @@ func _apply_levels() -> void:
 		ambience.play()
 
 func play_event(kind: String) -> void:
-	if kind not in EVENTS and kind not in ["menu_click","admin_intro"]: return
+	if kind not in EVENTS and kind not in ["menu_click","admin_intro","power_on"]: return
 	last_event=kind
 	if kind=="menu_click":
 		ui_click_requests+=1

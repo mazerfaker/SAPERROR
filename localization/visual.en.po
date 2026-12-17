@@ -195,25 +195,25 @@ msgid "TUT_TITLE_4"
 msgstr "Open neighbors"
 
 msgid "TUT_HINT_0_0"
-msgstr "Left-click the marked cell #2."
+msgstr "Left-click the marked cell 2."
 
 msgid "TUT_HINT_1_0"
-msgstr "Click open cell #2. Its clue 1 means one mine among the marked neighbors."
+msgstr "Click open cell 2. Its clue 1 means one mine among the marked neighbors."
 
 msgid "TUT_HINT_2_0"
-msgstr "Right-click or F to flag cell #1."
+msgstr "Right-click to flag cell 1."
 
 msgid "TUT_HINT_2_1"
 msgstr "Remove the same flag."
 
 msgid "TUT_HINT_3_0"
-msgstr "Cell #2 shows 1. All its neighbors except #1 are open and safe. Flag #1 with right-click or F: it must be the mine."
+msgstr "Cell 2 shows 1. All its neighbors except 1 are open and safe. Flag 1 with right-click: it must be the mine."
 
 msgid "TUT_HINT_4_0"
-msgstr "Mine #1 is flagged. Middle-click or press Space on open cell #5: when the number of flags matches the clue, the other neighbors open."
+msgstr "Mine 1 is flagged. Middle-click or press Space on open cell 5: when the number of flags matches the clue, the other neighbors open."
 
 msgid "TUT_HINT_4_1"
-msgstr "Left-click cell #9 to check safe expansion."
+msgstr "Left-click cell 9 to check safe expansion."
 
 msgid "VIS_GLASS"
 msgstr "Glass effect"
@@ -430,7 +430,7 @@ msgid "TUT_HINT_8_0"
 msgstr "The highlighted clue is hidden. Open Journal: the system has retained the actual value."
 
 msgid "TUT_HINT_8_1"
-msgstr "Journal: cell #2, CLASSIC = %d. Press Cleanse to restore the clue."
+msgstr "Journal: cell 2, CLASSIC = %d. Press Cleanse to restore the clue."
 
 msgid "VIS_LANGUAGE"
 msgstr "Language"
