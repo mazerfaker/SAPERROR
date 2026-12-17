@@ -109,9 +109,9 @@ void fragment() {
 			graded += vec3(0.025,0.09,0.035)*band;
 		}
 		if (scan_wave >= 0.0) {
-			float field = step(0.272,q.x)*step(q.x,0.728)*step(0.187,q.y)*step(q.y,0.82);
-			float line = exp(-abs(q.y-(0.187+0.633*scan_wave))*85.0);
-			graded += vec3(0.06,0.25,0.10)*line*field;
+			// Sweep the entire physical screen; the final contour mask clips the bezel.
+			float line = exp(-abs(UV.y-clamp(scan_wave,0.0,1.0))*85.0);
+			graded += vec3(0.06,0.25,0.10)*line;
 		}
 		// Single smooth, low-amplitude pulse; no UV displacement, flashing or board occlusion.
 		if (immersion_pulse > 0.0 && motion > 0.0) {
