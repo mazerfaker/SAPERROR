@@ -111,12 +111,22 @@ func run() -> void:
 		root.add_child(startup)
 		check(startup.cold_waiting and not startup.display.visible,"startup picker waits for physical power")
 		check(startup._physical_power_on(),"physical power works with language picker")
-		check(startup.lifecycle.accepts_input() and startup.ui.screen=="startup_language" and not is_instance_valid(startup.ui.boot_overlay),"language is first interactive CRT screen")
+		check(not startup.lifecycle.accepts_input() and is_instance_valid(startup.ui.boot_overlay) and not startup.ui.page.visible,"BIOS precedes language picker")
+		for tick in range(120):
+			if startup.lifecycle.accepts_input(): break
+			startup._process(0.05)
+		check(startup.lifecycle.accepts_input() and startup.ui.screen=="startup_language" and not is_instance_valid(startup.ui.boot_overlay) and startup.ui.page.visible,"language visible after natural BIOS completion")
 		check(not startup.ui.back_shortcut(),"ESC cannot bypass language picker")
 		startup.ui._show("menu")
 		check(startup.ui.screen=="startup_language","menu gated until continue")
 		var english:=startup.ui.page.find_child("StartupLanguageEN",true,false) as Button
 		check(is_instance_valid(english),"English choice exists")
+		var initial_uk:=startup.ui.page.find_child("StartupLanguageUK",true,false) as Button
+		if is_instance_valid(english) and is_instance_valid(initial_uk):
+			check(english.get_theme_stylebox("normal")==initial_uk.get_theme_stylebox("normal"),"both languages neutral on entry")
+			check(english.get_theme_stylebox("hover")!=english.get_theme_stylebox("normal"),"language mouse hover restored")
+			check(english.get_theme_color("font_color")==initial_uk.get_theme_color("font_color"),"no preselected language text tint")
+		else: check(false,"both language buttons present")
 		if is_instance_valid(english): english.pressed.emit()
 		check(not startup.ui.is_uk and startup.ui.header_title.text=="Language","English immediately updates heading")
 		var ukrainian:=startup.ui.page.find_child("StartupLanguageUK",true,false) as Button
@@ -126,7 +136,7 @@ func run() -> void:
 		var advance:=startup.ui.page.find_child("StartupLanguageNext",true,false) as Button
 		check(is_instance_valid(advance) and advance.text=="Далі →","continue immediately translated")
 		if is_instance_valid(advance): advance.pressed.emit()
-		check(startup.ui.screen=="menu" and not startup.ui.startup_language_pending and startup.ui.is_uk,"continue opens localized menu in headless mode")
+		check(startup.ui.screen=="menu" and not startup.ui.startup_language_pending and startup.ui.is_uk and startup.lifecycle.accepts_input() and not is_instance_valid(startup.ui.boot_overlay),"continue opens localized menu without replaying BIOS")
 		startup.queue_free()
 		await process_frame
 		var warning_ui:=preload("res://scripts/ui/terminal_ui.gd").new()
@@ -136,10 +146,12 @@ func run() -> void:
 		root.add_child(warning_ui)
 		warning_ui.warning_acknowledged=false
 		warning_ui.warning_pending=true
-		check(warning_ui.screen=="startup_language","first launch language precedes warning")
+		check(warning_ui.screen=="warning","first launch safety notice precedes animated BIOS")
+		warning_ui._accept_warning(true)
+		check(warning_ui.screen=="startup_language" and not warning_ui.warning_pending and warning_ui.clear_display,"safety notice preserves startup language and safe display")
 		warning_ui._select_startup_language(false)
 		warning_ui._accept_startup_language()
-		check(warning_ui.screen=="warning" and warning_ui.warning_pending and not warning_ui.is_uk,"first launch warning preserved in chosen language")
+		check(warning_ui.screen=="menu" and not warning_ui.is_uk,"first launch continues in selected language")
 		warning_ui.queue_free()
 	print("LIFECYCLE_QA checks=",checks," failures=",failures)
 	quit(0 if failures == 0 else 1)

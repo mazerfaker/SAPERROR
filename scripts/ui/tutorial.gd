@@ -274,6 +274,10 @@ func _refresh() -> void:
 			style.set_border_width_all(4 if marked else int(palette["width"]))
 			for theme_key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
 				b.add_theme_color_override(theme_key,palette["ink"])
+		var hover_style:=style.duplicate() as StyleBoxFlat
+		hover_style.bg_color=style.bg_color.lightened(0.13)
+		hover_style.border_color=style.border_color.lightened(0.15)
+		b.add_theme_stylebox_override("hover",hover_style)
 		Access.quiet_button(b)
 		b.tooltip_text = "%s %d" % [tr("CORE_CELL"),i+1]
 

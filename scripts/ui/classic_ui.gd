@@ -264,5 +264,6 @@ func refresh() -> void:
 		for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,Access.readable(ink,high_contrast))
 		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(edge,high_contrast),int(visual.get("width",2)),false)
 		if tile.get_theme_stylebox("normal")!=style: tile.add_theme_stylebox_override("normal",style)
-		if tile.get_theme_stylebox("hover")!=style: tile.add_theme_stylebox_override("hover",style)
+		var hover_style: StyleBoxFlat=style_bank.get_style(style.bg_color.lightened(0.13),Access.readable(edge,high_contrast).lightened(0.15),style.border_width_left,false)
+		if tile.get_theme_stylebox("hover")!=hover_style: tile.add_theme_stylebox_override("hover",hover_style)
 		if tile.get_theme_stylebox("disabled")!=style: tile.add_theme_stylebox_override("disabled",style)

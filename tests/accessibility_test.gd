@@ -51,7 +51,7 @@ func run() -> void:
 		if is_instance_valid(button):
 			var focus_style:=button.get_theme_stylebox("focus") as StyleBoxFlat
 			check(focus_style!=null and focus_style.border_width_left==0 and focus_style.bg_color.a==0.0,"no focus frame "+name)
-			check(button.get_theme_stylebox("hover")==button.get_theme_stylebox("normal"),"hover does not highlight "+name)
+			check(button.get_theme_stylebox("hover")!=button.get_theme_stylebox("normal"),"mouse hover highlights "+name)
 			button.pressed.emit()
 	check(ui.high_contrast and ui.large_symbols and ui.clear_display,"all three settings active")
 	check(game.effects==0.0 and not game.grade_layer.visible,"clear mode bypasses CRT grade")
@@ -75,7 +75,7 @@ func run() -> void:
 	check(ui.buttons[1].has_focus(),"arrow navigation before first reveal")
 	var tile_focus:=ui.buttons[1].get_theme_stylebox("focus") as StyleBoxFlat
 	check(tile_focus!=null and tile_focus.border_width_left==0 and tile_focus.bg_color.a==0.0,"keyboard navigation has no selection frame")
-	check(ui.buttons[1].get_theme_stylebox("hover")==ui.buttons[1].get_theme_stylebox("normal"),"no hover highlight on tiles")
+	check(ui.buttons[1].get_theme_stylebox("hover")!=ui.buttons[1].get_theme_stylebox("normal"),"mouse hover highlights tiles")
 	ui._cell_input(key(KEY_DOWN,KEY_DOWN),1)
 	check(ui.buttons[9].has_focus(),"next row focus")
 	ui._cell_input(key(KEY_LEFT,KEY_LEFT),9)

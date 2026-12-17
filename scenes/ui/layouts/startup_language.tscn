@@ -1,15 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Theme" path="res://scenes/ui/main_menu_theme.tres" id="1_theme"]
 [ext_resource type="FontFile" path="res://assets/fonts/figma/DotGothic16-Regular.ttf" id="2_title"]
-
-[sub_resource type="StyleBoxFlat" id="Selected"]
-bg_color = Color(0.1137255, 0.172549, 0.1098039, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
 
 [node name="StartupLanguage" type="Control"]
 layout_mode = 0
@@ -119,13 +111,3 @@ metadata/layout_slot = "next"
 metadata/base_rect = Rect2(438, 676, 550, 80)
 metadata/base_font = 27
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="PreviewSelectedBorder" type="Panel" parent="StartupLanguageUK"]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-show_behind_parent = true
-theme_override_styles/panel = SubResource("Selected")

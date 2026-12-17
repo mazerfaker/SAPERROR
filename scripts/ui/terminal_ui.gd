@@ -217,7 +217,7 @@ func _ready() -> void:
 	bg.size = size
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	_show("startup_language" if startup_language_pending else ("warning" if warning_pending else "menu"))
+	_show("warning" if warning_pending else ("startup_language" if startup_language_pending else "menu"))
 func _style(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
@@ -331,7 +331,7 @@ func _show(next: String) -> void:
 		if next in SETTINGS_PAGES: _pause_settings_page(next)
 		elif next=="pause": _pause_overlay()
 		return
-	if protocol_active or (startup_language_pending and next!="startup_language") or (warning_pending and next not in ["warning","startup_language"]): return
+	if protocol_active or (startup_language_pending and next not in ["startup_language","warning"]) or (warning_pending and next not in ["warning","startup_language"]): return
 	if next=="menu" and screen in ["campaign_boss","campaign_archive","rewrite_trial"] and is_instance_valid(active_trial) and active_trial.model.valid:
 		suspended_trial=active_trial.model
 		suspended_trial_key=_trial_key(screen,active_trial.kind)
@@ -1534,7 +1534,7 @@ func _refresh() -> void:
 		if last_visual_styles[i]!=signature:
 			b.add_theme_stylebox_override("normal",style_bank.get_style(fill,edge,width))
 			b.add_theme_stylebox_override("disabled",style_bank.get_style(fill,edge,width if colorblind_mode else int(visual.get("width",2))))
-			b.add_theme_stylebox_override("hover",style_bank.get_style(fill,edge,width))
+			b.add_theme_stylebox_override("hover",style_bank.get_style(fill.lightened(0.13),color,width))
 			b.add_theme_stylebox_override("pressed",style_bank.get_style(fill.lightened(0.25),color,3))
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
 				b.add_theme_color_override(key,color)
@@ -2925,12 +2925,6 @@ func _startup_language() -> void:
 		var uk: bool=i==1
 		var b:=_button("Українська" if uk else "English",Rect2(124+i*595,365,575,104),page,_select_startup_language.bind(uk),27,"startup_language/uk" if uk else "startup_language/en")
 		b.name="StartupLanguageUK" if uk else "StartupLanguageEN"
-		if is_uk==uk:
-			b.add_theme_stylebox_override("normal",_style(Color("1d2c1c"),AMBER,3))
-			b.add_theme_stylebox_override("hover",_style(Color("244a30"),AMBER,3))
-			b.add_theme_color_override("font_color",Access.readable(AMBER,high_contrast))
-			b.add_theme_color_override("font_hover_color",Access.readable(AMBER,high_contrast))
-			b.add_theme_color_override("font_focus_color",Access.readable(AMBER,high_contrast))
 	var note:=_label(tr("START_LANGUAGE_NOTE"),Rect2(124,520,1170,62),page,22,DIM,"startup_language/note")
 	note.name="StartupLanguageNote"
 	note.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -2976,7 +2970,7 @@ func _accept_warning(safe: bool) -> void:
 	else:
 		audio.set_levels(audio.sfx_level,audio.hum_level,warning_sound)
 	_apply()
-	_show("menu")
+	_show("startup_language" if startup_language_pending else "menu")
 	warning_accepted.emit()
 
 func _has_run() -> bool:
