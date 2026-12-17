@@ -4,6 +4,7 @@ const CellPalette=preload("res://scripts/ui/cell_palette.gd")
 const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
+var colorblind_mode: bool=false
 var large_symbols: bool=false
 var text_scale: float=1.0
 const Challenge = preload("res://scripts/board/anomaly_challenge.gd")
@@ -368,8 +369,8 @@ func refresh() -> void:
 	if is_instance_valid(proceed_button): proceed_button.disabled=not model.won()
 	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button,reward_hint_button.get_rect())
 	for sensor in sensor_buttons: sensor.disabled=model.liar_solved or model.lost()
-	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
-	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
+	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast and not colorblind_mode else null
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast and not colorblind_mode else null
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
 		var state: int=b.cells[i]
@@ -393,6 +394,14 @@ func refresh() -> void:
 			var ink: Color=Access.readable(Color("edc27b") if model.corruption.has(i) else visual.get("ink",Color("729b79") if figma_sidebar and state==Board.Cell.CLOSED else Color("b6edb1")),high_contrast)
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,ink)
 		if kind=="DOUBLE" and marked: edge=Color("7ac5d0") if marker=="A" else Color("edc27b")
+		if colorblind_mode:
+			var palette: Dictionary=Access.cvd_cell(state)
+			fill=palette["fill"]
+			edge=Color.WHITE if marked else palette["edge"]
+			visual=visual.duplicate()
+			visual["width"]=palette["width"]
+			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
+				tile.add_theme_color_override(key,Access.readable(Color("fff0b0") if model.corruption.has(i) else palette["ink"],high_contrast))
 		if is_instance_valid(tag):
 			tag.text=marker
 			tag.visible=marked

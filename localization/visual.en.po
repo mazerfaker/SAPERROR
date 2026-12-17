@@ -1431,3 +1431,9 @@ msgstr "You can change the language in Settings."
 
 msgid "START_LANGUAGE_NEXT"
 msgstr "Continue"
+
+msgid "ACC_COLORBLIND"
+msgstr "Colorblind mode"
+
+msgid "ACC_COLORBLIND_HELP"
+msgstr "Blue flags, amber mines, distinct brightness and P / × symbols. L marks linked cells."

@@ -49,3 +49,12 @@ static func fit_font(font: Font,value: String,base: int,scale: float,extent: Vec
 		var measured: Vector2=font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,width,point) if wrapped else font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,point)
 		if measured.x<=width+1.0 and measured.y<=height+1.0: return point
 	return 12
+
+# Alternative palette for color vision deficiencies. State glyphs and luminance
+# carry the meaning as well as color. Never inspect hidden mine locations.
+const CVD_FILL = [Color("354553"),Color("101b25"),Color("163d60"),Color("594215")]
+const CVD_INK = [Color("e1e9ed"),Color("eaf5ff"),Color("b8e4ff"),Color("fff0b0")]
+const CVD_EDGE = [Color("a3b6c4"),Color("657e90"),Color("76c9ff"),Color("ffd76a")]
+static func cvd_cell(state: int,contrast: bool=false) -> Dictionary:
+	var index: int=clampi(state,0,3)
+	return {"fill":CVD_FILL[index].darkened(0.32) if contrast else CVD_FILL[index],"ink":readable(CVD_INK[index],contrast),"edge":readable(CVD_EDGE[index],contrast),"width":3 if index>=2 else 2}

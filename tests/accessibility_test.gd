@@ -104,9 +104,42 @@ func run() -> void:
 	clear.pressed.emit()
 	check(not ui.clear_display and is_equal_approx(game.effects,ui.amount),"CRT preference restored")
 	check(ui.back_shortcut() and ui.screen=="menu","accessibility back")
+	ui._show("accessibility")
+	var cb:=ui.page.find_child("ColorblindSetting",true,false) as Button
+	check(is_instance_valid(cb) and not ui.colorblind_mode,"optional mode defaults off")
+	if is_instance_valid(cb): cb.pressed.emit()
+	check(ui.colorblind_mode,"mode enabled from real setting")
+	ui.high_contrast=false
+	ui._start_profile(1)
+	ui._reveal(0)
+	var closed: int=ui.board.cells.find(Board.Cell.CLOSED)
+	check(closed>=0,"closed cell available")
+	if closed>=0:
+		check(ui.buttons[closed].text=="·" and ui.buttons[closed].icon==null,"hidden cell remains hidden")
+		ui.board.flag(closed)
+		ui._refresh()
+		check(ui.buttons[closed].text=="P" and ui.buttons[closed].icon==null,"explicit flag glyph")
+		check(ui.buttons[closed].get_theme_stylebox("normal").bg_color==Access.CVD_FILL[Board.Cell.FLAG],"blue flag fill")
+		ui.board.flag(closed)
+	var hit: int=ui.board._mask.find(1)
+	check(hit>=0,"mine available")
+	if hit>=0:
+		ui.board.reveal(hit)
+		ui._refresh()
+		check(ui.buttons[hit].text=="×" and ui.buttons[hit].icon==null,"explicit mine glyph")
+		check(ui.buttons[hit].get_theme_stylebox("normal").bg_color==Access.CVD_FILL[Board.Cell.NEUTRALIZED],"amber mine fill")
+	var cvd_snapshot: Dictionary=ui._snapshot_board()
+	check(ui._open_pause(),"pause with accessible field")
+	ui._show("accessibility")
+	cb=ui.page.find_child("ColorblindSetting",true,false) as Button
+	if is_instance_valid(cb): cb.pressed.emit()
+	ui._resume_pause()
+	check(not ui.colorblind_mode and ui._snapshot_board()==cvd_snapshot,"turning mode off during pause preserves board")
+	check(ui.buttons[hit].icon!=null if hit>=0 else false,"original mine art restored")
+	ui._show("menu")
 	for lang in ["en","uk"]:
 		TranslationServer.set_locale(lang)
-		for id in ["ACC_TITLE","ACC_CONTRAST","ACC_SYMBOLS","ACC_CLEAR","ACC_KEYS","ACC_WARNING"]:
+		for id in ["ACC_TITLE","ACC_CONTRAST","ACC_SYMBOLS","ACC_CLEAR","ACC_KEYS","ACC_WARNING","ACC_COLORBLIND","ACC_COLORBLIND_HELP"]:
 			check(TranslationServer.translate(id)!=id,"localized accessibility "+lang+" "+id)
 	for window in [Vector2(1280,720),Vector2(1920,1080),Vector2(2560,1440),Vector2(3840,2160),Vector2(2560,1080),Vector2(1024,768)]:
 		var rect: Rect2=Geometry.fit(window)

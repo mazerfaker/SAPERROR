@@ -121,14 +121,29 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 layout_mode = 0
 offset_left = 124
 offset_top = 668
-offset_right = 1294
+offset_right = 699
 offset_bottom = 728
 mouse_filter = 2
 text = "Розмір тексту 100%"
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
 metadata/layout_slot = "polish_text_scale"
-metadata/base_rect = Rect2(124, 668, 1170, 60)
+metadata/base_rect = Rect2(124, 668, 575, 60)
+metadata/base_font = 27
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
+[node name="colorblind_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 719
+offset_top = 668
+offset_right = 1294
+offset_bottom = 728
+mouse_filter = 2
+text = "Режим для дальтонізму: ВИМК."
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3
+metadata/layout_slot = "colorblind_button"
+metadata/base_rect = Rect2(719, 668, 575, 60)
 metadata/base_font = 27
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 

@@ -4,6 +4,7 @@ const CellPalette=preload("res://scripts/ui/cell_palette.gd")
 const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
+var colorblind_mode: bool=false
 var large_symbols: bool=false
 var text_scale: float=1.0
 var previous_button: Button
@@ -248,7 +249,7 @@ func _refresh() -> void:
 				var option: Button=practice_buttons[id]
 				option.disabled=solved
 				option.text=("✓ " if practice.chosen_reward==id else "")+tr("MOD_"+id)
-	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast and not colorblind_mode else null
 	for i in range(tiles.size()):
 		var state: int = board.cells[i]
 		var b: Button = tiles[i]
@@ -265,6 +266,13 @@ func _refresh() -> void:
 		style.set_border_width_all(4 if marked else int(visual.get("width",2)))
 		b.add_theme_stylebox_override("normal",style)
 		b.add_theme_color_override("font_color",Access.readable(visual.get("ink",Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")),high_contrast))
+		if colorblind_mode:
+			var palette: Dictionary=Access.cvd_cell(state,high_contrast)
+			style.bg_color=palette["fill"]
+			style.border_color=Color.WHITE if marked else palette["edge"]
+			style.set_border_width_all(4 if marked else int(palette["width"]))
+			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
+				b.add_theme_color_override(key,palette["ink"])
 		b.tooltip_text = "%s %d" % [tr("CORE_CELL"),i+1]
 
 func _choose_practice(id: String) -> void:

@@ -4,6 +4,7 @@ const CellPalette=preload("res://scripts/ui/cell_palette.gd")
 const NewUIAssets=preload("res://scripts/ui/new_ui_assets.gd")
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
+var colorblind_mode: bool=false
 var large_symbols: bool=false
 const Classic = preload("res://scripts/board/classic_game.gd")
 const Board = preload("res://scripts/board/state.gd")
@@ -230,8 +231,8 @@ func refresh() -> void:
 	var b: Board=model.board if playing else null
 	if is_instance_valid(timer_button): timer_button.text=tr("CLASSIC_ON" if selected_timer else "CLASSIC_OFF")
 	_update_readout()
-	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
-	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
+	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast and not colorblind_mode else null
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast and not colorblind_mode else null
 	for i in range(tiles.size()):
 		var tile: Button=tiles[i]
 		var state: int=Board.Cell.CLOSED if b==null else b.cells[i]
@@ -252,6 +253,13 @@ func refresh() -> void:
 		ink=visual.get("ink",ink)
 		fill=visual.get("fill",fill)
 		var edge: Color=visual.get("edge",Color("53775d"))
+		if colorblind_mode:
+			var palette: Dictionary=Access.cvd_cell(Board.Cell.NEUTRALIZED if shown_mine else state)
+			fill=palette["fill"]
+			ink=palette["ink"]
+			edge=palette["edge"]
+			visual=visual.duplicate()
+			visual["width"]=palette["width"]
 		for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,Access.readable(ink,high_contrast))
 		var style: StyleBoxFlat=style_bank.get_style(fill.darkened(0.32) if high_contrast else fill,Access.readable(edge,high_contrast),int(visual.get("width",2)),false)
 		if tile.get_theme_stylebox("normal")!=style: tile.add_theme_stylebox_override("normal",style)

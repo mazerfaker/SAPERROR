@@ -1431,3 +1431,9 @@ msgstr "Ви можете змінити мову в налаштуваннях.
 
 msgid "START_LANGUAGE_NEXT"
 msgstr "Далі"
+
+msgid "ACC_COLORBLIND"
+msgstr "Режим для дальтонізму"
+
+msgid "ACC_COLORBLIND_HELP"
+msgstr "Сині прапорці, жовті міни, різна яскравість та символи P / ×. L позначає зв’язані клітинки."

@@ -84,6 +84,7 @@ const Immersion=preload("res://scripts/ui/immersion.gd")
 var immersion_cooldown: float=0.0
 const Access=preload("res://scripts/ui/accessibility.gd")
 var high_contrast: bool=false
+var colorblind_mode: bool=false
 var large_symbols: bool=false
 var clear_display: bool=false
 var text_scale: float=1.0
@@ -720,6 +721,7 @@ func _tutorial() -> void:
 	tutorial.size=view_rect.size
 	tutorial.theme = theme
 	tutorial.high_contrast=high_contrast
+	tutorial.colorblind_mode=colorblind_mode
 	tutorial.large_symbols=large_symbols
 	tutorial.start_at = 0
 	tutorial.text_scale = text_scale
@@ -744,6 +746,7 @@ func _load_session() -> void:
 	window_fullscreen=bool(cfg.get_value("settings","window_fullscreen",_fullscreen_active()))
 	is_uk = bool(cfg.get_value("settings","uk",false))
 	high_contrast=bool(cfg.get_value("settings","contrast",false))
+	colorblind_mode=bool(cfg.get_value("settings","colorblind_mode",false))
 	large_symbols=bool(cfg.get_value("settings","large_symbols",false))
 	clear_display=bool(cfg.get_value("settings","clear_display",false))
 	text_scale=clampf(float(cfg.get_value("settings","text_scale",1.0)),0.75,1.5)
@@ -832,6 +835,7 @@ func _save_session() -> void:
 	cfg.set_value("settings","window_fullscreen",window_fullscreen)
 	cfg.set_value("settings","uk",is_uk)
 	cfg.set_value("settings","contrast",high_contrast)
+	cfg.set_value("settings","colorblind_mode",colorblind_mode)
 	cfg.set_value("settings","large_symbols",large_symbols)
 	cfg.set_value("settings","clear_display",clear_display)
 	cfg.set_value("settings","text_scale",text_scale)
@@ -958,9 +962,17 @@ func _show_outcome(won: bool) -> void:
 		tile.custom_minimum_size=cell
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel",_style(fill,Access.readable(DIM,high_contrast),1))
+		var review_edge: Color=Access.readable(DIM,high_contrast)
+		var review_width: int=1
+		if colorblind_mode:
+			var palette: Dictionary=Access.cvd_cell(state,high_contrast)
+			fill=palette["fill"]
+			ink=palette["ink"]
+			review_edge=palette["edge"]
+			review_width=palette["width"]
+		tile.add_theme_stylebox_override("panel",_style(fill,review_edge,review_width))
 		review.add_child(tile)
-		if state==Board.Cell.NEUTRALIZED and not high_contrast:
+		if state==Board.Cell.NEUTRALIZED and not high_contrast and not colorblind_mode:
 			NewUIAssets.review_mine(tile,cell)
 		else:
 			var glyph:=_label(value,Rect2(Vector2.ZERO,cell),tile,maxi(14,roundi(cell.x*0.42)),ink)
@@ -1444,8 +1456,8 @@ func _refresh() -> void:
 	status.tooltip_text=status.text
 	status.visible=message_key!="CORE_READY" and not (is_instance_valid(guide_label) and guide_label.visible)
 	status.add_theme_color_override("font_color",Access.readable(RED if message_key == "CORE_LOSS" else (AMBER if message_key in ["CORE_HIT","CORE_FAIL","CORE_SEED_BAD"] else GREEN),high_contrast))
-	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast else null
-	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast else null
+	var flag_tex:=NewUIAssets.texture("flag") if not high_contrast and not colorblind_mode else null
+	var mine_tex: Texture2D=NewUIAssets.mine_texture() if not high_contrast and not colorblind_mode else null
 	for i in range(buttons.size()):
 		var b: Button = buttons[i]
 		var state: int = Board.Cell.CLOSED if board == null else board.cells[i]
@@ -1500,10 +1512,24 @@ func _refresh() -> void:
 			color=Access.readable(color,true)
 			edge=Access.readable(edge,true)
 			fill=fill.darkened(0.32)
+		if colorblind_mode:
+			var palette: Dictionary=Access.cvd_cell(state,high_contrast)
+			fill=palette["fill"]
+			color=palette["ink"]
+			edge=palette["edge"]
+			width=palette["width"]
+			if cell_text=="?" or cell_text.begins_with("!") or cell_text.begins_with("⚑") or cell_text=="X":
+				color=Color("fff0b0")
+				edge=Color.WHITE
+				width=3
+			if board!=null and board.has_portal() and i in [board.portal_pair.x,board.portal_pair.y] and not protocol_active:
+				edge=Color.WHITE
+				width=4
+				cell_text="L"+cell_text
 		var signature: Array=[fill,edge,color,width]
 		if last_visual_styles[i]!=signature:
 			b.add_theme_stylebox_override("normal",style_bank.get_style(fill,edge,width))
-			b.add_theme_stylebox_override("disabled",style_bank.get_style(fill,edge,int(visual.get("width",2))))
+			b.add_theme_stylebox_override("disabled",style_bank.get_style(fill,edge,width if colorblind_mode else int(visual.get("width",2))))
 			b.add_theme_stylebox_override("hover",style_bank.get_style(fill.lightened(0.13),color,2))
 			b.add_theme_stylebox_override("pressed",style_bank.get_style(fill.lightened(0.25),color,3))
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]:
@@ -2257,6 +2283,7 @@ func _challenge() -> void:
 	challenge.size=view_rect.size
 	challenge.theme=theme
 	challenge.high_contrast=high_contrast
+	challenge.colorblind_mode=colorblind_mode
 	challenge.large_symbols=large_symbols
 	challenge.text_scale=text_scale
 	challenge.back.connect(func(): _show("challenges"))
@@ -2399,6 +2426,7 @@ func _campaign_boss() -> void:
 	trial.size=view_rect.size
 	trial.theme=theme
 	trial.high_contrast=high_contrast
+	trial.colorblind_mode=colorblind_mode
 	trial.large_symbols=large_symbols
 	trial.text_scale=text_scale
 	trial.back.connect(func(): _show("menu"))
@@ -2510,6 +2538,7 @@ func _campaign_archive() -> void:
 	trial.size=view_rect.size
 	trial.theme=theme
 	trial.high_contrast=high_contrast
+	trial.colorblind_mode=colorblind_mode
 	trial.large_symbols=large_symbols
 	trial.text_scale=text_scale
 	trial.back.connect(func(): _show("campaign_route"))
@@ -2576,6 +2605,7 @@ func _rewrite_trial() -> void:
 	trial.size=view_rect.size
 	trial.theme=theme
 	trial.high_contrast=high_contrast
+	trial.colorblind_mode=colorblind_mode
 	trial.large_symbols=large_symbols
 	trial.text_scale=text_scale
 	trial.back.connect(func(): _show("ending_choice"))
@@ -2683,6 +2713,7 @@ func _classic() -> void:
 	view.size=view_rect.size
 	view.theme=theme
 	view.high_contrast=high_contrast
+	view.colorblind_mode=colorblind_mode
 	view.large_symbols=large_symbols
 	view.back.connect(func(): _show("modes"))
 	view.start_requested.connect(func(): _show("classic_play"))
@@ -2755,11 +2786,17 @@ func _accessibility() -> void:
 		_save_session()
 		_show("accessibility"), 27, "settings_accessibility/lamp")
 	lamp.name="LampSetting"
-	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100), Rect2(124,668,1170,60), page, func(): _show("text_scale"), 27, "settings_accessibility/polish_text_scale")
+	_button(tr("POLISH_TEXT_SCALE")+" %d%%" % roundi(text_scale*100), Rect2(124,668,575,60), page, func(): _show("text_scale"), 27, "settings_accessibility/polish_text_scale")
+	var cvd:=_button(tr("ACC_COLORBLIND")+": "+_on_off(colorblind_mode),Rect2(719,668,575,60),page,func():
+		colorblind_mode=not colorblind_mode
+		_save_session()
+		_show("accessibility"),27,"settings_accessibility/colorblind_button")
+	cvd.name="ColorblindSetting"
+	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
 	_label(tr("ACC_KEYS"), Rect2(124,748,1170,104), page, 20, GREEN, "settings_accessibility/acc_keys")
 
 func _ui_preferences() -> Array:
-	return [is_uk,high_contrast,large_symbols,clear_display,text_scale,reduced]
+	return [is_uk,high_contrast,large_symbols,clear_display,text_scale,reduced,colorblind_mode]
 func _open_pause() -> bool:
 	if not pause_origin.is_empty() or screen not in PAUSABLE or protocol_active or warning_pending: return false
 	pause_origin=screen
@@ -2832,6 +2869,7 @@ func _resume_pause() -> void:
 		if previous in ["game","classic_play","campaign_intro","shop"]: _show(previous)
 		elif is_instance_valid(active_trial):
 			active_trial.high_contrast=high_contrast
+			active_trial.colorblind_mode=colorblind_mode
 			active_trial.large_symbols=large_symbols
 			active_trial.text_scale=text_scale
 			active_trial.reduced_motion=reduced
