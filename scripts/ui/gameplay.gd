@@ -340,13 +340,16 @@ func _process(delta: float) -> void:
 	if lifecycle.phase == Lifecycle.Phase.SHUTDOWN:
 		ui.audio.fade_hum(1.0-lifecycle.progress())
 		ui.audio.fade_music(1.0-lifecycle.progress())
+		# Fade only the tail of the physical shutdown; never extend its animation for SFX.
+		ui.audio.fade_event("shutdown",clampf((Lifecycle.SHUTDOWN_TIME-lifecycle.elapsed)/0.15,0.0,1.0))
 	elif lifecycle.phase == Lifecycle.Phase.OFF:
 		live.clock.finish_power_off()
 		# Present at least two black frames before destroying the window.
 		power_dark_frames+=1
 		ui.audio.fade_hum(0.0)
 		ui.audio.fade_music(0.0)
-		if power_dark_frames>=3 and not ui.audio.is_event_playing("shutdown"):
+		ui.audio.stop_event("shutdown")
+		if power_dark_frames>=3:
 			_release_mouse_cursor()
 			get_tree().quit()
 	if lifecycle.accepts_input() and not ui.warning_pending:

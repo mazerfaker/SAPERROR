@@ -300,6 +300,7 @@ func play_event(kind: String) -> void:
 	voice_priorities[selected]=priority(kind)
 	if voice.playing: voice.stop()
 	voice.stream=sounds[kind]
+	voice.volume_db=gain_db(sfx_level,master_level,enabled)
 	voice.play()
 
 func is_event_playing(kind: String) -> bool:
@@ -307,6 +308,12 @@ func is_event_playing(kind: String) -> bool:
 	for voice in voices:
 		if voice.playing and voice.stream==sounds[kind]: return true
 	return false
+
+func fade_event(kind: String,factor: float) -> void:
+	if not sounds.has(kind): return
+	for voice in voices:
+		if voice.playing and voice.stream==sounds[kind]:
+			voice.volume_db=gain_db(sfx_level*clampf(factor,0.0,1.0),master_level,enabled)
 
 func stop_event(kind: String) -> void:
 	if not sounds.has(kind): return
