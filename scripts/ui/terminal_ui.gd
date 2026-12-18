@@ -1200,8 +1200,10 @@ func _game() -> void:
 	analyzer_button = _button("", Rect2(206,507,180,26), left, _select_inspection.bind("analyzer"), 18, "game/analyzer_button")
 	third_button = _button("", Rect2(16,714,180,26), left, _select_inspection.bind("third"), 18, "game/third_button")
 	if _guided_early():
-		guide_label=_label("", Rect2(22,264,362,46), left, 20, AMBER, "game/guide_label")
+		guide_label=_label("", Rect2(22,264,362,68), left, 20, AMBER, "game/guide_label")
 		guide_label.name="FieldGuide"
+		guide_label.add_theme_constant_override("line_spacing",-2)
+		guide_label.clip_text=true
 	grid = GridContainer.new()
 	grid.name="GameBoard"
 	var w: int = Profiles.SIZES[profile] if board == null else board.width
@@ -1829,6 +1831,21 @@ func _refresh_simple_hud() -> void:
 	if is_instance_valid(health_hearts): health_hearts.set_health(run_hp if board==null else board.hp,_max_hp(),high_contrast)
 	next_button.visible=pending_sector or campaign_failed or (not campaign.compact and board==null) or _shop_available()
 	if pending_sector: next_button.text=tr("GUIDE_NEXT")
+func _set_field_guide_text(value: String) -> void:
+	if guide_label.text==value: return
+	var extent:=SceneLayout.rect("game/guide_label",Rect2(22,264,362,68)).size
+	guide_label.text=value
+	var point:=Access.fit_font(guide_label.get_theme_font("font"),value,SceneLayout.point(guide_label,20),text_scale,extent,true)
+	# Use the rendered label height so wrapped lines and font fallback stay above progress.
+	while point>=11:
+		guide_label.add_theme_font_size_override("font_size",point)
+		guide_label.size=extent
+		var height:=0
+		for line in guide_label.get_line_count():
+			height+=guide_label.get_line_height(line)
+			if line>0: height+=guide_label.get_theme_constant("line_spacing")
+		if height<=extent.y: break
+		point-=1
 func _refresh_field_guide() -> void:
 	if not _guided_early() or not is_instance_valid(guide_label): return
 	var advanced_rule: bool=board!=null and board.rule!=Rules.Rule.CLASSIC
@@ -1846,8 +1863,7 @@ func _refresh_field_guide() -> void:
 		elif sector_number==1: key="GUIDE_NUMBERS"
 		elif sector_number==2: key="GUIDE_ECHO"
 		else: key="GUIDE_WATCHER"
-	guide_label.text=tr(key)
-	guide_label.add_theme_font_size_override("font_size",Access.fit_font(guide_label.get_theme_font("font"),guide_label.text,SceneLayout.point(guide_label,20),text_scale,guide_label.size,true))
+	_set_field_guide_text(tr(key))
 	guide_label.tooltip_text=guide_label.text
 	if guide_label.visible: status.hide()
 	hint_button.visible=true

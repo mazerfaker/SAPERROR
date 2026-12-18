@@ -208,6 +208,13 @@ func run() -> void:
 	ui._reveal(0)
 	await layout(ui,"guided HUD after first move")
 	check(ui.guide_label.get_rect().end.y+16<=ui.recovered.position.y,"updated guide clears progress caption")
+	for locale in ["uk","en"]:
+		TranslationServer.set_locale(locale)
+		for key in ["GUIDE_FIRST","GUIDE_NUMBERS","GUIDE_HIT","GUIDE_HINT","GUIDE_PHANTOM","GUIDE_ECHO","GUIDE_WATCHER","GUIDE_WIN","GUIDE_LOSS"]:
+			ui._set_field_guide_text(ui.tr(key))
+			await process_frame
+			check(ui.guide_label.get_rect().end.y+16<=ui.recovered.position.y,"guide clearance "+locale+" "+key)
+			check(ui.guide_label.get_visible_line_count()==ui.guide_label.get_line_count(),"complete guide "+locale+" "+key)
 	ui.queue_free()
 	print("UI_REFINEMENT_QA checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)
