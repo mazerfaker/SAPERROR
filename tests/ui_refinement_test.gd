@@ -27,6 +27,8 @@ func layout(ui: UI,name: String) -> void:
 	var safe:=Rect2(45,28,1336,908)
 	for i in range(controls.size()):
 		var rect: Rect2=controls[i].get_global_rect()
+		if ui.screen=="game" and is_instance_valid(ui.progress_fill):
+			check(not rect.intersects(ui.recovered.get_global_rect()) and not rect.intersects(ui.progress_fill.get_parent().get_global_rect()),"controls clear progress "+name)
 		check(safe.encloses(rect),"safe CRT bounds "+name+" "+str(controls[i].name))
 		for j in range(i):
 			check(not rect.intersects(controls[j].get_global_rect()),"no control overlap "+name)
@@ -98,7 +100,7 @@ func run() -> void:
 	ui._show("game")
 	check(not is_instance_valid(ui.header_title) and ui.status.get_parent().name=="GameHud","system message retained inside Figma sidebar")
 	check(ui.grid.get_rect()==Rect2(515,88,786,786),"Figma 786px field geometry")
-	check(ui.hint_button.get_global_rect()==Rect2(58,527,370,62) and ui.rewind_button.get_global_rect()==Rect2(58,611,370,62),"Figma sidebar action geometry")
+	check(ui.hint_button.get_global_rect()==Rect2(96,527,370,62) and ui.rewind_button.get_global_rect()==Rect2(96,627,370,46),"Figma sidebar action geometry")
 	check(ui.health_hearts.current==ui.board.hp and ui.health_hearts.maximum==ui._max_hp(),"real HP hearts")
 	check(absf(ui.progress_target-362.0*float(ui.board.opened)/float(ui.board.cells.size()-ui.board.mine_total))<0.01,"real progress target")
 	await layout(ui,"game")
@@ -198,8 +200,14 @@ func run() -> void:
 	ui._show("game")
 	check(is_instance_valid(ui.guide_label) and ui.guide_label.visible,"guided HUD layout available")
 	await layout(ui,"guided HUD before first move")
+	var hud:=ui.status.get_parent() as Control
+	var track:=ui.progress_fill.get_parent() as Control
+	check(hud.get_rect()==Rect2(80,88,405,742) and hud.get_rect().end.x+30<=ui.grid.position.x,"HUD inset and field gutter")
+	check(ui.guide_label.get_rect().end.y+16<=ui.recovered.position.y,"guide clears progress caption")
+	check(ui.recovered.get_rect().end.y<=track.position.y and track.position.y==386,"caption above lowered progress bar")
 	ui._reveal(0)
 	await layout(ui,"guided HUD after first move")
+	check(ui.guide_label.get_rect().end.y+16<=ui.recovered.position.y,"updated guide clears progress caption")
 	ui.queue_free()
 	print("UI_REFINEMENT_QA checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)

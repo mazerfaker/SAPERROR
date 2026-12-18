@@ -1151,7 +1151,7 @@ func _apply() -> void:
 	_save_session()
 func _game() -> void:
 	# Figma 63:6871. Preserve all existing gameplay bindings and real model values.
-	var left := _panel(Rect2(42,88,405,742), "game/left")
+	var left := _panel(Rect2(80,88,405,742), "game/left")
 	left.name="GameHud"
 	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number, Rect2(30,12,345,55), left, 32, GREEN, "game/vis_sector")
 	if campaign.active:
@@ -1165,7 +1165,7 @@ func _game() -> void:
 	track.name="GameProgressTrack"
 	track.add_theme_stylebox_override("panel",_style(Color("09170f"),DIM,1))
 	track.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var progress_y: float=354.0
+	var progress_y: float=386.0
 	_place(track, Rect2(23,progress_y,362,18), left, "game/track")
 	recovered=_label(tr("SIMPLE_PROGRESS"), Rect2(23,progress_y-38,362,36), left, 22, DIM, "game/recovered")
 	recovered.name="ProgressCaption"
@@ -1188,16 +1188,16 @@ func _game() -> void:
 	journal_button = _button(tr("VIS_JOURNAL"), Rect2(16,306,180,30), left, _open_journal, 18, "game/journal_button")
 	cleanse_button = _button(tr("VIS_CLEANSE"), Rect2(206,306,180,30), left, _cleanse, 18, "game/cleanse_button")
 	guide_rule_title=_label(tr("VIS_RULE"), Rect2(16,306,370,26), left, 18, DIM, "game/guide_rule_title")
-	rule_button = _button("CLASSIC", Rect2(16,378,180,30), left, _cycle_rule, 18, "game/rule_button")
-	guide_rule_help=_label(tr("VIS_RULE_HOVER"), Rect2(16,378,370,30), left, 18, DIM, "game/guide_rule_help")
-	portal_button = _button("PORTAL", Rect2(206,378,180,30), left, _toggle_portal, 18, "game/portal_button")
+	rule_button = _button("CLASSIC", Rect2(16,410,180,26), left, _cycle_rule, 18, "game/rule_button")
+	guide_rule_help=_label(tr("VIS_RULE_HOVER"), Rect2(16,410,370,26), left, 18, DIM, "game/guide_rule_help")
+	portal_button = _button("PORTAL", Rect2(206,410,180,26), left, _toggle_portal, 18, "game/portal_button")
 	portal_button.hide()
 	hint_button = _button("", Rect2(16,439,370,62), left, _request_hint, 25, "game/hint_button")
 	hint_button.name="GameHint"
-	rewind_button = _button("", Rect2(16,523,370,62), left, _rewind, 23, "game/rewind_button")
+	rewind_button = _button("", Rect2(16,539,370,46), left, _rewind, 23, "game/rewind_button")
 	rewind_button.name="GameUndo"
-	shield_button = _button("", Rect2(16,410,180,26), left, _arm_shield, 18, "game/shield_button")
-	analyzer_button = _button("", Rect2(206,410,180,26), left, _select_inspection.bind("analyzer"), 18, "game/analyzer_button")
+	shield_button = _button("", Rect2(16,507,180,26), left, _arm_shield, 18, "game/shield_button")
+	analyzer_button = _button("", Rect2(206,507,180,26), left, _select_inspection.bind("analyzer"), 18, "game/analyzer_button")
 	third_button = _button("", Rect2(16,714,180,26), left, _select_inspection.bind("third"), 18, "game/third_button")
 	if _guided_early():
 		guide_label=_label("", Rect2(22,264,362,46), left, 20, AMBER, "game/guide_label")
@@ -1863,7 +1863,7 @@ func _refresh_field_guide() -> void:
 # advanced controls into the spare rows, retaining full labels as tooltips.
 func _layout_game_tools() -> void:
 	var guided: bool=is_instance_valid(guide_label) and guide_label.visible
-	var rows:=PackedFloat32Array([378.0,410.0,714.0] if guided else [306.0,378.0,410.0,714.0])
+	var rows:=PackedFloat32Array([410.0,507.0,714.0] if guided else [306.0,410.0,507.0,714.0])
 	var extras: Array[Button]=[rule_button,portal_button,journal_button,cleanse_button,shield_button,analyzer_button,third_button]
 	var count: int=0
 	for b in extras:
