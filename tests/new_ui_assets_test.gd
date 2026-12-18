@@ -28,6 +28,12 @@ func run() -> void:
 	check(ui.gallery_index==posmod(old_index+1,Campaign.ENDINGS.size()),"carousel advances")
 	var locked:=ui.page.find_child("EndingCard_REWRITE",true,false) as Button
 	check(is_instance_valid(locked) and locked.disabled,"locked ending not playable")
+	var shutdown:=Assets.frames("ENDING_SHUTDOWN")
+	check(shutdown.size()==6,"SHUTDOWN works independently of the optional UI archives")
+	if shutdown.size()==6:
+		for i in range(6):
+			check(Assets.frame_at(shutdown,(i+0.5)*Assets.FRAME_SECONDS)==shutdown[i],"SHUTDOWN frame "+str(i))
+		check(Assets.frame_at(shutdown,0.85)==shutdown[0],"SHUTDOWN wraps")
 	if Assets.has_animation("WATCHER"):
 		for id in IDS:
 			var frames: Array[Texture2D]=Assets.frames(id)
@@ -69,9 +75,12 @@ func run() -> void:
 	for lang in ["uk","en"]:
 		TranslationServer.set_locale(lang)
 		for id in UI.BossEmblem.ART:
-			ui.intro_boss_id=id
 			ui.reduced=false
-			ui._show("boss_intro")
+			ui._launch_boss_intro(id,"campaign_boss")
+			check(ui.screen=="boss_intro" and ui.intro_button.tooltip_text.is_empty(),"no dialogue spoilers "+id)
+			for variant in range(3):
+				var key: String="BOSS_LINE_%s_%d" % [id,variant]
+				check(ui.tr(key)!=key and not ui.tr(key).is_empty(),"translated "+key)
 			var phrase:=ui.intro_sentence
 			check(not phrase.begins_with("BOSS_LINE_") and ui.intro_button.text.length()==1,"localized intro "+id)
 			ui._process(3.0)

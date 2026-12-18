@@ -126,6 +126,8 @@ jobs:
           Invoke-Godot 'scene-layout.txt' @('--headless','--path','.','--script','res://tests/scene_layout_test.gd')
           Invoke-Godot 'tests.txt' @('--headless','--path','.','--script','res://tests/core_test.gd')
           if (-not (Select-String -Path build/logs/tests.txt -Pattern 'CORE_QA.*failures=0.*seeds=1000' -Quiet)) { throw 'Missing QA success marker' }
+          Invoke-Godot 'figma-stage3.txt' @('--headless','--path','.','--script','res://tests/figma_stage3_test.gd')
+          if (-not (Select-String -Path build/logs/figma-stage3.txt -Pattern 'FIGMA_STAGE3_QA.*failures=0' -Quiet)) { throw 'Boss, lab or tutorial layout regression' }
           Invoke-Godot 'ui-refinement-tests.txt' @('--headless','--path','.','--script','res://tests/ui_refinement_test.gd')
           if (-not (Select-String -Path build/logs/ui-refinement-tests.txt -Pattern 'UI_REFINEMENT_QA.*failures=0' -Quiet)) { throw 'UI refinement regression failed' }
           Invoke-Godot 'visual-tests.txt' @('--headless','--path','.','--script','res://tests/visual_test.gd')

@@ -204,6 +204,7 @@ var glitches: bool = true
 const DEFAULT_SCENE_GRADE: float=0.25
 var global_amount: float = DEFAULT_SCENE_GRADE
 func _ready() -> void:
+	intro_rng.randomize()
 	_load_session()
 	warning_pending=require_content_warning and not warning_acknowledged
 	startup_language_pending=require_startup_language
@@ -346,7 +347,7 @@ func _show(next: String) -> void:
 		pending_sector=true
 		next="admin_intro" if sector_number==10 and not campaign.admin_intro_seen else "campaign_boss"
 		var id: String=campaign.boss_pending(sector_number)
-		if next=="campaign_boss" and NewUIAssets.has_animation(id):
+		if next=="campaign_boss" and BossEmblem.ART.has(id):
 			intro_boss_id=id
 			intro_target="campaign_boss"
 			next="boss_intro"
@@ -2276,16 +2277,16 @@ func _challenges() -> void:
 		var item:=_button(id+("  ✓" if completed else ""), Rect2(124+float(i%2)*570,335+float(floori(float(i)/2.0))*97,540,76), page, _launch_boss_intro.bind(id,"challenge"), 30, "anomaly_lab/item")
 		item.name="LabCard_"+id
 	_figma_nav(tr("VIS_BACK"), Rect2(124,810,250,60), func(): _show("menu"), "anomaly_lab/vis_back")
-func _title_face(item: Label,point: int) -> void:
+func _title_face(item: Label,point: int,extra_px: int=0) -> void:
 	var face: Font=item.get_theme_font("font") if item.has_theme_font_override("font") else _boot_font(true)
 	item.add_theme_font_override("font",face)
-	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,SceneLayout.point(item,point),text_scale,item.size,false))
+	item.add_theme_font_size_override("font_size",Access.fit_font(face,item.text,roundi(SceneLayout.point(item,point)*text_scale)+extra_px,1.0,item.size,false))
 func _launch_boss_intro(id: String,target: String) -> void:
 	if target=="challenge":
 		if not Challenge.KINDS.has(id): return
 		challenge_kind=id
 	var identity: String=BossEmblem.resolve(id)
-	if identity.is_empty() or not NewUIAssets.has_animation(identity):
+	if identity.is_empty():
 		_show(target)
 		return
 	intro_boss_id=identity
@@ -2306,6 +2307,8 @@ func _boss_intro() -> void:
 	var caption:=tr("BOSS_LINE_%s_%d" % [intro_boss_id,variant])
 	var start:=_button(caption, Rect2(173,790,1080,72), page, func(): _show(intro_target), 30, "boss_intro/start")
 	start.name="BossIntroContinue"
+	# The default button tooltip would reveal the line before it is typed.
+	start.tooltip_text=""
 	intro_button=start
 	intro_elapsed=0.0
 	intro_sentence=caption
@@ -2856,7 +2859,7 @@ func _pause_overlay() -> void:
 	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	caption.name="PauseCaption"
 	caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-	_title_face(caption,44)
+	_title_face(caption,40,4)
 	var resume:=_button(tr("REF_PAUSE_CONTINUE"), Rect2(42,122,550,82), panel, _resume_pause, 32, "pause/resume")
 	resume.name="PauseContinue"
 	var settings:=_button(tr("VIS_SETTINGS"), Rect2(42,222,550,82), panel, func(): _show("settings"), 32, "pause/settings")

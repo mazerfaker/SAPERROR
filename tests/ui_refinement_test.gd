@@ -227,6 +227,23 @@ func run() -> void:
 			await process_frame
 			check(ui.guide_label.get_rect().end.y+16<=ui.recovered.position.y,"guide clearance "+locale+" "+key)
 			check(ui.guide_label.get_visible_line_count()==ui.guide_label.get_line_count(),"complete guide "+locale+" "+key)
+	ui.text_scale=UI.DEFAULT_TEXT_SCALE
+	ui._start_profile(1,false,false,true)
+	var base_hints: int=ui._hint_limit()
+	ui.economy.owned.assign(["ASSISTANT"])
+	ui._refresh()
+	check(not ui.credit_label.visible and ui._hint_limit()==base_hints+2,"assistant hidden but active")
+	ui._reveal(0)
+	var field_before: Dictionary=ui._snapshot_board()
+	ui._open_pause()
+	var default_caption:=ui.page.find_child("PauseCaption",true,false) as Label
+	check(default_caption.get_theme_font_size("font_size")==roundi(40*ui.text_scale)+4,"four extra pixels at default scale")
+	press(ui,"PauseSettings")
+	press(ui,"NeighborRuleSetting")
+	press(ui,"SettingsBack")
+	press(ui,"PauseContinue")
+	check(ui.screen=="game" and ui.board.rule==UI.Rules.Rule.CROSS,"rule applied on resume")
+	check(ui.board.cells==field_before["cells"] and ui.board.hp==field_before["hp"],"rule preserves field and health")
 	ui.queue_free()
 	print("UI_REFINEMENT_QA checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)
