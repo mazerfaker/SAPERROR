@@ -43,7 +43,9 @@ func run() -> void:
 				var trial=ui.active_trial
 				check(trial.model.valid and trial.tiles.size()==25,"real authored trial "+kind)
 				check(ui.header_emblem_slot.position==Vector2(1236,44),"header slot "+kind)
+				check(not trial.info.visible and trial.back_button.position.x==18 and trial.retry_button.position.y>=trial.readout.get_rect().end.y,"authored navigation "+kind)
 				await layout(ui,lang+" lab "+kind)
+				check(trial.readout.get_visible_line_count()==trial.readout.get_line_count(),"full trial text "+kind)
 				trial.restart()
 				check(trial.model.actions==0 and trial.tiles.size()==25,"repeat "+kind)
 			ui._start_profile(1,true,false,true)
@@ -55,7 +57,7 @@ func run() -> void:
 				check(is_instance_valid(trial) and trial.model.valid,"real campaign trial")
 				if not is_instance_valid(trial) or not trial.model.valid: continue
 				check(trial.figma_sidebar and trial.tiles.size()==(144 if sector==10 else 64),"real boss field size")
-				check(trial.sidebar.size==Vector2(320,743),"sidebar dimensions")
+				check(trial.sidebar.size==Vector2(405,743),"sidebar dimensions")
 				var expected_slot: Rect2=preload("res://scripts/ui/boss_emblem.gd").CAMPAIGN_SLOTS[trial.boss_identity]
 				check(ui.header_emblem_slot.get_rect().is_equal_approx(expected_slot),"approved campaign emblem slot")
 				check(trial.emblem.size.is_equal_approx(expected_slot.size),"emblem fits native host")

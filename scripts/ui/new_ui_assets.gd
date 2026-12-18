@@ -13,6 +13,7 @@ static func face(name: String) -> Font:
 	return load(path) as Font if ResourceLoader.exists(path) else null
 
 static func frame_path(id: String,index: int) -> String:
+	if id=="ENDING_SHUTDOWN": return "res://assets/narrative/shutdown_ascii/%02d.png" % index
 	return ROOT+"frames/"+id+"/%02d.png" % index
 
 static func has_animation(id: String) -> bool:

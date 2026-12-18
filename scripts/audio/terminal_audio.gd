@@ -59,6 +59,22 @@ var enabled: bool = true
 var music_level: float=Atmosphere.DEFAULT_LEVEL
 var music: Atmosphere
 
+# Short square-wave chirp with a soft attack and release. 8-bit signed PCM.
+static func boss_blip() -> AudioStreamWAV:
+	var sample:=AudioStreamWAV.new()
+	sample.format=AudioStreamWAV.FORMAT_8_BITS
+	sample.mix_rate=22050
+	var pcm:=PackedByteArray()
+	pcm.resize(816)
+	var phase:=0.0
+	for i in pcm.size():
+		var t:=float(i)/pcm.size()
+		phase=fposmod(phase+(540.0 if t<0.55 else 675.0)/sample.mix_rate,1.0)
+		var envelope:=minf(1.0,t*12.0)*(1.0-t)
+		pcm[i]=roundi((31.0 if phase<0.42 else -23.0)*envelope)&255
+	sample.data=pcm
+	return sample
+
 static func synth(kind: String) -> AudioStreamWAV:
 	if EXTRA.has(kind): return synth_extra(kind)
 	var duration: float = 0.10
@@ -240,6 +256,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless": return
 	for kind in EVENTS:
 		sounds[kind] = event_stream(kind)
+	sounds["boss_blip"]=boss_blip()
 	sounds["power_on"] = event_stream("power_on")
 	sounds["menu_click"] = event_stream("menu_click")
 	ui_click_player=AudioStreamPlayer.new()
@@ -280,7 +297,7 @@ func _apply_levels() -> void:
 		ambience.play()
 
 func play_event(kind: String) -> void:
-	if kind not in EVENTS and kind not in ["menu_click","admin_intro","power_on"]: return
+	if kind not in EVENTS and kind not in ["menu_click","admin_intro","power_on","boss_blip"]: return
 	last_event=kind
 	if kind=="menu_click":
 		ui_click_requests+=1

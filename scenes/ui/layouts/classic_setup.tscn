@@ -103,9 +103,9 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="classic_timer" type="Label" parent="Group_view"]
 layout_mode = 0
-offset_left = 922
+offset_left = 550
 offset_top = 70
-offset_right = 1086
+offset_right = 714
 offset_bottom = 112
 mouse_filter = 2
 text = "Timer"
@@ -113,52 +113,52 @@ theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
 metadata/layout_slot = "classic_timer"
-metadata/base_rect = Rect2(922, 70, 164, 42)
+metadata/base_rect = Rect2(550, 70, 164, 42)
 metadata/base_font = 36
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="timer_button" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 1086
+offset_left = 714
 offset_top = 61
-offset_right = 1266
+offset_right = 894
 offset_bottom = 121
 mouse_filter = 2
 text = "timer button"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "timer_button"
-metadata/base_rect = Rect2(1086, 61, 180, 60)
+metadata/base_rect = Rect2(714, 61, 180, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="start_button" type="Button" parent="Group_view"]
 layout_mode = 0
 offset_left = 936
-offset_top = 544
+offset_top = 630
 offset_right = 1266
-offset_bottom = 609
+offset_bottom = 690
 mouse_filter = 2
 text = "Start"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "start_button"
-metadata/base_rect = Rect2(936, 544, 330, 65)
+metadata/base_rect = Rect2(936, 630, 330, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="vis_back" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 546
-offset_top = 544
-offset_right = 876
-offset_bottom = 609
+offset_left = 18
+offset_top = 630
+offset_right = 268
+offset_bottom = 690
 mouse_filter = 2
 text = "← Back"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "vis_back"
-metadata/base_rect = Rect2(546, 544, 330, 65)
+metadata/base_rect = Rect2(18, 630, 250, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 

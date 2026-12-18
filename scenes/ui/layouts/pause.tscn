@@ -42,17 +42,19 @@ text = "panel"
 [node name="caption" type="Label" parent="panel"]
 layout_mode = 0
 offset_left = 32
-offset_top = 26
+offset_top = 0
 offset_right = 602
-offset_bottom = 96
+offset_bottom = 122
 mouse_filter = 2
 text = "PAUSED"
-theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 44
 theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
 autowrap_mode = 3
 metadata/layout_slot = "caption"
-metadata/base_rect = Rect2(32, 26, 570, 70)
-metadata/base_font = 40
+metadata/base_rect = Rect2(32, 0, 570, 122)
+metadata/base_font = 44
 metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
 
 [node name="resume" type="Button" parent="panel"]

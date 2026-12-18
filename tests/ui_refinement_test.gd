@@ -39,6 +39,14 @@ func run() -> void:
 	ui.sessions=1
 	ui.tutorial_done=4
 	var stable_font: Font=ui.theme.default_font
+	check(ui.page.has_node("MenuVersion"),"main menu version")
+	ui._show("settings")
+	check(not ui.page.has_node("MenuVersion"),"version hidden in settings")
+	press(ui,"NeighborRuleSetting")
+	check(ui.preferred_rule==1,"neighbor setting cycles")
+	for i in range(5): press(ui,"NeighborRuleSetting")
+	check(ui.preferred_rule==0,"neighbor setting wraps")
+	ui._show("menu")
 	for lang in ["en","uk"]:
 		ui.is_uk=lang=="uk"
 		TranslationServer.set_locale(lang)
@@ -120,6 +128,8 @@ func run() -> void:
 	ui._reveal(1)
 	check(ui._snapshot_board()==before,"no move during pause")
 	await layout(ui,"pause")
+	var caption:=ui.page.find_child("PauseCaption",true,false) as Label
+	check(caption.get_rect().get_center()==Vector2(317,61) and caption.vertical_alignment==VERTICAL_ALIGNMENT_CENTER,"centered pause caption")
 	press(ui,"PauseSettings")
 	check(ui.screen=="settings" and ui.pause_origin=="game","settings opened from pause")
 	press(ui,"LanguageSetting")
@@ -138,7 +148,7 @@ func run() -> void:
 		view._size(i)
 		check(not view.seed_edit.visible and view.seed_edit.focus_mode==Control.FOCUS_NONE and not view.body.find_child("ClassicSeedCaption",true,false).visible,"Classic seed hidden")
 		check(view.selected_seed.is_valid_int() and view.selected_seed.to_int()!=ui.classic.seed_value,"new Classic setup uses fresh seed")
-		check(view.timer_button.get_global_rect()==Rect2(1166,241,180,60),"Figma Classic timer rect")
+		check(view.timer_button.get_global_rect()==Rect2(794,241,180,60),"Figma Classic timer rect")
 		check(view.tiles.size()==Profiles.SIZES[i]*Profiles.SIZES[i],"preview dimensions")
 		for tile in view.tiles: check(tile.disabled,"preview tile inactive")
 		var prior: Board=ui.classic.board
@@ -148,6 +158,8 @@ func run() -> void:
 		view.seed_edit.text_changed.emit("4321")
 		view.selected_timer=i!=1
 		view.refresh()
+		var back:=view.body.find_child("ClassicBack",true,false) as Button
+		check(back.position.y==view.start_button.position.y and back.position.x<view.start_button.position.x,"classic bottom navigation")
 		await layout(ui,"classic setup "+str(i))
 		view._start()
 		check(ui.screen=="classic_play" and ui.classic.profile==i and ui.classic.seed_value==4321,"explicit Classic start")

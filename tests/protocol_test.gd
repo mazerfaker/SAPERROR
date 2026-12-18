@@ -105,6 +105,7 @@ func run() -> void:
 			ui.protocol.reset_input()
 			send_window_code(true)
 			check(ui.protocol_active,"window activation with alternate focus and Ukrainian logical keys")
+			check(not ui.page.get_node("GameHud").visible and ui.protocol_panel.visible,"K-30 replaces entire HUD")
 			alternate.queue_free()
 			var old_hp: int = ui.board.hp
 			ui._reveal(1)

@@ -270,7 +270,7 @@ msgid "TUT_HINT_5_0"
 msgstr "Відкрий позначену міну. Це навчальне поле: ти втратиш 1 HP."
 
 msgid "TUT_HINT_5_1"
-msgstr "Натисни Відкат, щоб повернути стан до пошкодження."
+msgstr "Натисни на позначену міну ще раз, щоб скасувати хід і повернути здоров’я."
 
 msgid "TUT_HINT_6_0"
 msgstr "CLASSIC рахує всіх вісьмох сусідів. Натисни «Перейти до CROSS», щоб рахувати лише сусідів по сторонах."
@@ -1452,3 +1452,102 @@ msgstr "ПОВЕРНУТИСЯ ДО ЗАПИСУ"
 
 msgid "MEMORY_SKIP_CONFIRM"
 msgstr "УСЕ ОДНО ПРОПУСТИТИ"
+
+msgid "NEIGHBOR_SETTING"
+msgstr "Правило сусідства"
+
+msgid "NEIGHBOR_HELP"
+msgstr "Натисни, щоб змінити правило. У кампанії діють обмеження."
+
+msgid "NEIGHBOR_LOCKED"
+msgstr "Інші правила доступні з сектора 04."
+
+msgid "BOSS_LINE_WATCHER_0"
+msgstr "Я бачив, де ти вагався."
+
+msgid "BOSS_LINE_WATCHER_1"
+msgstr "Твій курсор тремтить."
+
+msgid "BOSS_LINE_WATCHER_2"
+msgstr "Не відводь погляду."
+
+msgid "BOSS_LINE_LIAR_0"
+msgstr "Я б довірився цій цифрі."
+
+msgid "BOSS_LINE_LIAR_1"
+msgstr "Лише один із нас бреше."
+
+msgid "BOSS_LINE_LIAR_2"
+msgstr "Я вже перевірив. Чесно."
+
+msgid "BOSS_LINE_LOOP_0"
+msgstr "Знову ти. Знову я."
+
+msgid "BOSS_LINE_LOOP_1"
+msgstr "Цей хід я вже бачив."
+
+msgid "BOSS_LINE_LOOP_2"
+msgstr "Почнемо з кінця?"
+
+msgid "BOSS_LINE_ADMIN_0"
+msgstr "Хто надав тобі доступ?"
+
+msgid "BOSS_LINE_ADMIN_1"
+msgstr "Твій сеанс завершено."
+
+msgid "BOSS_LINE_ADMIN_2"
+msgstr "Я відкликаю твої права."
+
+msgid "BOSS_LINE_DOUBLE_0"
+msgstr "А що обрав твій двійник?"
+
+msgid "BOSS_LINE_DOUBLE_1"
+msgstr "Два поля. Один вибір."
+
+msgid "BOSS_LINE_DOUBLE_2"
+msgstr "Інший ти вже зробив хід."
+
+msgid "BOSS_LINE_MIMIC_0"
+msgstr "Я вивчив твій почерк."
+
+msgid "BOSS_LINE_MIMIC_1"
+msgstr "Я теж умію бути тобою."
+
+msgid "BOSS_LINE_MIMIC_2"
+msgstr "Упізнаєш власний голос?"
+
+msgid "BOSS_LINE_NULL_0"
+msgstr "Тут навіть нуля немає."
+
+msgid "BOSS_LINE_NULL_1"
+msgstr "Я стер твою підказку."
+
+msgid "BOSS_LINE_NULL_2"
+msgstr "Тиша теж має значення."
+
+msgid "BOSS_LINE_INSTABILITY_0"
+msgstr "Не звикай до цих чисел."
+
+msgid "BOSS_LINE_INSTABILITY_1"
+msgstr "Ще мить — і все зміниться."
+
+msgid "BOSS_LINE_INSTABILITY_2"
+msgstr "Поле знову тремтить."
+
+msgid "BOSS_LINE_MAGNET_0"
+msgstr "Відчуваєш тяжіння?"
+
+msgid "BOSS_LINE_MAGNET_1"
+msgstr "Ближче. Ще ближче."
+
+msgid "BOSS_LINE_MAGNET_2"
+msgstr "Спробуй змінити полюс."
+
+msgid "BOSS_LINE_REWRITE_0"
+msgstr "Я вже змінив твій фінал."
+
+msgid "BOSS_LINE_REWRITE_1"
+msgstr "Кого ми зітремо першим?"
+
+msgid "BOSS_LINE_REWRITE_2"
+msgstr "Твоя пам’ять доступна для запису."

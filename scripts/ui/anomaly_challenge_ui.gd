@@ -116,14 +116,14 @@ func restart(reset_model: bool=true) -> void:
 	if figma_sidebar:
 		sidebar=Panel.new()
 		sidebar.name="BossSidebar"
-		var sidebar_rect: Rect2=SceneLayout.rect("trial_campaign/BossSidebar",Rect2(8 if identity=="ADMIN" else 0,5,320,743))
+		var sidebar_rect: Rect2=SceneLayout.rect("trial_campaign/BossSidebar",Rect2(8 if identity=="ADMIN" else 0,5,405,743))
 		sidebar.position=sidebar_rect.position
 		sidebar.size=sidebar_rect.size
 		sidebar.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		var panel_style:=StyleBoxFlat.new()
 		panel_style.bg_color=Color("081a10")
 		panel_style.border_color=Access.readable(Color("729b79"),high_contrast)
-		panel_style.set_border_width_all(2)
+		panel_style.set_border_width_all(1)
 		sidebar.add_theme_stylebox_override("panel",panel_style)
 		body.add_child(sidebar)
 	var text_width: float=1060.0 if not identity.is_empty() and not is_instance_valid(emblem_host) else 1266.0
@@ -219,18 +219,27 @@ func restart(reset_model: bool=true) -> void:
 		proceed_button=button(tr("CAM_ENTER"), Vector2(350,630), Vector2(550,60), _proceed, "trial_standard/proceed_button")
 	if model.valid:
 		if figma_sidebar: _layout_figma_boss()
-		elif figma_compact_lab: _layout_figma_compact_lab()
+		elif not campaign_encounter: _layout_authored_trial()
 		refresh()
 	Access.quiet_buttons(body)
 	if not Access.focus_tiles(tiles): Access.focus_first(body)
 # Native positions in the CRT raster, relative to the existing (80,180) trial host.
+func _fit_wrapped(l: Label, extent: Vector2, point: int) -> void:
+	l.clip_text=true
+	l.size=extent
+	l.add_theme_constant_override("line_spacing",0)
+	for px in range(roundi(point*text_scale),10,-1):
+		l.add_theme_font_size_override("font_size",px)
+		if l.get_visible_line_count()>=l.get_line_count(): break
+
 func _fit_label(l: Label, rect: Rect2, font: int, slot: String="") -> void:
 	font=SceneLayout.font_size(slot,rect,font)
 	SceneLayout.decorate(l,slot,rect)
 	rect=SceneLayout.rect(slot,rect)
 	l.position=rect.position
 	l.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),l.text,font,text_scale,rect.size,true))
-	l.size=rect.size
+	l.set_meta("wrap_extent",rect.size)
+	_fit_wrapped(l,rect.size,font)
 	l.tooltip_text=l.text
 func _fit_button(b: Button, rect: Rect2, slot: String="") -> void:
 	if not is_instance_valid(b): return
@@ -244,36 +253,34 @@ func _fit_button(b: Button, rect: Rect2, slot: String="") -> void:
 func _layout_figma_boss() -> void:
 	var x: float=sidebar.position.x
 	# All values remain live. The 13th row in the two ADMIN mockups is not a game rule.
-	_fit_label(intro_label, Rect2(x+20,23,282,150), 23, "trial_campaign/intro_label")
+	_fit_label(intro_label, Rect2(x+20,23,365,150), 23, "trial_campaign/intro_label")
 	intro_label.add_theme_color_override("font_color",Access.readable(Color("edc27b"),high_contrast))
-	_fit_label(info, Rect2(x+23,190,256,101), 26, "trial_campaign/info")
+	_fit_label(info, Rect2(x+23,190,359,101), 26, "trial_campaign/info")
 	var details_y: float=330.0 if kind in ["WATCHER","LIAR"] else 304.0
-	_fit_label(readout, Rect2(x+20,details_y,282,175 if details_y==304.0 else 150), 22, "trial_campaign/readout")
+	_fit_label(readout, Rect2(x+20,details_y,365,175 if details_y==304.0 else 150), 22, "trial_campaign/readout")
 	if is_instance_valid(coach):
 		intro_label.hide()
-		_fit_label(coach, Rect2(x+20,23,282,150), 23, "trial_campaign/coach")
+		_fit_label(coach, Rect2(x+20,23,365,150), 23, "trial_campaign/coach")
 	_fit_button(signal_button, Rect2(x+16,502,286 if not is_instance_valid(reward_hint_button) else 140,62), "trial_campaign/signal_button")
 	if is_instance_valid(reward_hint_button): _fit_button(reward_hint_button, Rect2(x+162,502,140,62), "trial_campaign/reward_hint_button")
 	_fit_button(proceed_button, Rect2(x+16,585,286,62), "trial_campaign/proceed_button")
 	_fit_button(retry_button, Rect2(x+16,668,286,62), "trial_campaign/retry_button")
 	# Approved screen has three rows; existing ESC pause retains the exit/back route.
 	back_button.hide()
-func _layout_figma_compact_lab() -> void:
-	var left: float=557.0 if kind=="NULL" else 515.0
-	var width: float=563.0 if kind=="NULL" else 720.0
-	# The mockup combines description and details. Keep live integrity/move counts above.
-	_fit_label(info, Rect2(left,120,width,86), 25, "trial_compact/info")
-	var y: float=244.0 if kind=="NULL" else (259.0 if kind=="MIMIC" else 228.0)
-	_fit_label(intro_label, Rect2(left,y,width,120), 24, "trial_compact/intro_label")
-	_fit_label(readout, Rect2(left,y+126,width,120), 24, "trial_compact/readout")
-	if kind=="NULL": _fit_button(scan_button, Rect2(557,492,563,56), "trial_compact/scan_button")
-	elif kind=="INSTABILITY": _fit_button(layer_button, Rect2(515,500,720,56), "trial_compact/layer_button")
-	_fit_button(back_button, Rect2(18,638,250,60), "trial_compact/back_button")
+func _layout_authored_trial() -> void:
+	info.hide()
+	var left: float=557.0 if figma_compact_lab and kind=="NULL" else 515.0
+	var width: float=563.0 if left==557.0 else 720.0
+	if figma_compact_lab:
+		_fit_label(intro_label,Rect2(left,98,width,126),24,"trial_compact/intro_label")
+		_fit_label(readout,Rect2(left,234,width,158),24,"trial_compact/readout")
+	else:
+		_fit_label(readout,Rect2(left,170,width,222),26,"trial_standard/readout")
+	_fit_button(back_button,Rect2(18,630,250,60),"trial_compact/back_button" if figma_compact_lab else "trial_standard/back_button")
+	_fit_button(retry_button,Rect2(left,412,300,60),"trial_compact/retry_button" if figma_compact_lab else "trial_standard/retry_button")
 	var style:=StyleBoxFlat.new()
 	style.bg_color=Color("26563f")
 	back_button.add_theme_stylebox_override("normal",style)
-	# Retain retry even though the compact reference only shows Back.
-	_fit_button(retry_button, Rect2(936,638,300,60), "trial_compact/retry_button")
 func _tile_input(event: InputEvent, i: int) -> void:
 	if Access.grid_key(event,tiles,i,model.board().width): return
 	if event is InputEventMouseButton and event.pressed:
@@ -365,6 +372,11 @@ func refresh() -> void:
 	if not model.notice.is_empty(): readout.text += "\n"+tr(model.notice)
 	if model.done(): readout.text += "\n"+tr("CH_VICTORY" if model.won() else "CH_DEFEAT")
 	readout.add_theme_font_size_override("font_size",Access.fit_font(readout.get_theme_font("font"),readout.text,SceneLayout.point(readout,22 if guided_encounter or figma_sidebar else 26),text_scale,readout.size,true))
+	if readout.has_meta("wrap_extent"):
+		_fit_wrapped(readout,readout.get_meta("wrap_extent"),SceneLayout.point(readout,22 if figma_sidebar else 26))
+	if figma_sidebar:
+		_fit_wrapped(info,info.get_meta("wrap_extent"),26)
+		if is_instance_valid(coach): _fit_wrapped(coach,coach.get_meta("wrap_extent"),23)
 	readout.tooltip_text=readout.text
 	if is_instance_valid(layer_button): layer_button.add_theme_font_size_override("font_size",Access.fit_font(layer_button.get_theme_font("font"),layer_button.text,SceneLayout.point(layer_button,24),text_scale,layer_button.size-Vector2(12,8),false))
 	if is_instance_valid(proceed_button): proceed_button.disabled=not model.won()

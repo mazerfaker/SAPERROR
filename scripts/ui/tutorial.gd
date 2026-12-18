@@ -109,10 +109,10 @@ func _build() -> void:
 		board.flag(0)
 	var title:=_label(tr("TUT_TITLE_"+str(step))+"  //  %d / 9" % (step+1), Vector2(44,42), Vector2(1170,90), 28, "tutorial/title")
 	title.add_theme_color_override("font_color",Access.readable(Color("729b79"),high_contrast))
-	hint = _label("", Vector2(530,180), Vector2(680,330), 28, "tutorial/hint")
+	hint = _label("", Vector2(530,180), Vector2(680,236), 28, "tutorial/hint")
 	tool_button = null
-	if step>=5 and step!=7:
-		tool_button = _button(tr("VIS_REWIND") if step==5 else ("CLASSIC" if step==6 else tr("VIS_JOURNAL")), Vector2(530,530), Vector2(680,64), _lesson_tool, "tutorial/tool_button")
+	if step in [6,8]:
+		tool_button = _button("CLASSIC" if step==6 else tr("VIS_JOURNAL"), Vector2(530,426), Vector2(680,64), _lesson_tool, "tutorial/tool_button")
 	if step==7:
 		practice.reset(1)
 		practice.choice_mode=true
@@ -144,12 +144,12 @@ func _build() -> void:
 		b.gui_input.connect(_cell_input.bind(i))
 		grid.add_child(b)
 		tiles.append(b)
-	previous_button = _button(tr("TUT_PREVIOUS"), Vector2(316,630), Vector2(190,60), _previous, "tutorial/previous_button")
+	previous_button = _button(tr("TUT_PREVIOUS"), Vector2(530,510), Vector2(220,60), _previous, "tutorial/previous_button")
 	previous_button.name="LessonPrevious"
 	previous_button.disabled=step==0
-	var repeat:=_button(tr("TUT_REPEAT"), Vector2(518,630), Vector2(190,60), _build, "tutorial/repeat")
+	var repeat:=_button(tr("TUT_REPEAT"), Vector2(760,510), Vector2(220,60), _build, "tutorial/repeat")
 	repeat.name="LessonRepeat"
-	skip_button = _button(tr("TUT_SKIP"), Vector2(720,630), Vector2(190,60), _next, "tutorial/skip_button")
+	skip_button = _button(tr("TUT_SKIP"), Vector2(990,510), Vector2(220,60), _next, "tutorial/skip_button")
 	skip_button.name="LessonSkip"
 	next_button = _button(tr("TUT_FINISH" if step==8 else "TUT_NEXT"), Vector2(970,630), Vector2(250,64), _next, "tutorial/next_button")
 	next_button.name="LessonNext"
@@ -215,6 +215,8 @@ func _action(i: int, kind: String) -> void:
 			if phase==0 and i==0 and kind=="reveal":
 				board.reveal(i)
 				if board.hp==2: phase=1
+			elif phase==1 and i==0 and kind=="reveal":
+				solved=Tools.restore_action(board,prior) and board.hp==3 and board.cells[0]==Board.Cell.CLOSED
 	invalid_action=not solved and phase==old_phase and board.opened==old_opened and board.hp==old_hp and board.cells==old_cells
 	if not invalid_action: cell_clicked.emit()
 	if solved: completed.emit(step)
@@ -242,7 +244,7 @@ func _refresh() -> void:
 	next_button.disabled = practice.pending_reward.is_empty() if step==7 else not solved
 	skip_button.disabled=not practice.pending_reward.is_empty() if step==7 else solved
 	if is_instance_valid(tool_button):
-		tool_button.disabled = solved or (step==5 and phase==0)
+		tool_button.disabled = solved
 		if step==6:
 			tool_button.text=Tools.NAMES[Rules.Rule.CROSS] if solved else tr("TUT_SWITCH_RULE") % Tools.NAMES[Rules.Rule.CROSS]
 			tool_button.add_theme_font_size_override("font_size",Access.fit_font(tool_button.get_theme_font("font"),tool_button.text,SceneLayout.point(tool_button,26),text_scale,tool_button.size,false))
@@ -297,9 +299,7 @@ func _choose_practice(id: String) -> void:
 func _lesson_tool() -> void:
 	if solved: return
 	invalid_action=false
-	if step==5 and phase==1:
-		solved = Tools.restore_action(board,prior) and board.hp==3 and board.cells[0]==Board.Cell.CLOSED
-	elif step==6:
+	if step==6:
 		board.rule = Rules.Rule.CROSS
 		phase = 1
 		solved = board.clue(5,Rules.Rule.CROSS)==2

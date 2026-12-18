@@ -58,6 +58,11 @@ var campaign_failed: bool = false
 var ending_gallery: Array[String] = []
 var gallery_preview: String = ""
 var gallery_index: int=1
+var intro_rng:=RandomNumberGenerator.new()
+var last_intro_lines: Dictionary={}
+var intro_sentence: String=""
+var intro_elapsed: float=0.0
+var intro_button: Button
 var intro_boss_id: String=""
 var intro_target: String=""
 var challenge_kind: String = "LOOP"
@@ -129,7 +134,7 @@ var rewinds_left: int = 1
 var rewind_data: Dictionary = {}
 var hint_cell: int = -1
 var hint_sources: Array[int] = []
-var rule_button: Button
+var preferred_rule: int=Rules.Rule.CLASSIC
 var hint_button: Button
 var rewind_button: Button
 var marks: Array[Panel] = []
@@ -181,8 +186,6 @@ var header_cursor: Label
 var guide_label: Label
 var narrative_label: Label
 var narrative_tween: Tween
-var guide_rule_title: Label
-var guide_rule_help: Label
 var header_emblem_slot: Control
 var active_trial: ChallengeUI
 var header_caret_elapsed: float=0.0
@@ -357,8 +360,6 @@ func _show(next: String) -> void:
 	narrative_label=null
 	if narrative_tween!=null and narrative_tween.is_valid(): narrative_tween.kill()
 	narrative_tween=null
-	guide_rule_title=null
-	guide_rule_help=null
 	active_trial=null
 	outcome_banner=null
 	if is_instance_valid(page):
@@ -380,9 +381,6 @@ func _build_screen() -> void:
 	header_cursor=null
 	header_emblem_slot=null
 	if not no_logo and screen!="menu": _build_terminal_header()
-	if screen not in ["menu","settings","audio","accessibility","resolution","profiles","confirm_run","modes","classic_play","game","challenges","collection","tutorial","campaign_boss","challenge","rewrite_trial","boss_intro","gallery","gallery_preview","ending_scene"] and not (screen=="shop" and economy.choice_mode) and not screen in ["campaign_intro","ending_choice","archive_preview"] and not (screen=="campaign_archive" and campaign.compact) and not (screen=="campaign_route" and sector_number!=2):
-		var version := _label(str(ProjectSettings.get_setting("application/config/version","1.2.0")), Rect2(1148,52,188,42) if no_logo else Rect2(850,82,486,48), page, 24, DIM, "shared_chrome/version")
-		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var line := ColorRect.new()
 	line.color = DIM
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -569,6 +567,10 @@ func _menu_button(node_name: String, action: Callable) -> Button:
 	return item
 func _menu() -> void:
 	page.theme=theme
+	var version:=_label(str(ProjectSettings.get_setting("application/config/version","")),Rect2(1148,62,188,60),page,24,DIM,"shared_chrome/version")
+	version.name="MenuVersion"
+	version.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	version.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	header_title=page.get_node("TerminalHeaderTitle") as Label
 	header_cursor=page.get_node("TerminalHeaderCursor") as Label
 	header_emblem_slot=page.get_node("HeaderEmblemSlot") as Control
@@ -745,6 +747,7 @@ func _load_session() -> void:
 		cfg=report["config"]
 		save_recovered=report["source"] in ["backup","staged"]
 		save_failed=report["source"]=="invalid"
+	preferred_rule=clampi(int(cfg.get_value("settings","neighbor_rule",0)),0,Tools.NAMES.size()-1)
 	var saved_resolution: Variant=cfg.get_value("settings","window_resolution",DEFAULT_WINDOW_RESOLUTION)
 	window_resolution=saved_resolution if saved_resolution is Vector2i and WINDOW_RESOLUTIONS.has(saved_resolution) else DEFAULT_WINDOW_RESOLUTION
 	window_fullscreen=bool(cfg.get_value("settings","window_fullscreen",true))
@@ -840,6 +843,7 @@ func _load_session() -> void:
 func _save_session() -> void:
 	if warning_pending or startup_language_pending: return
 	if DisplayServer.get_name() == "headless" and session_path==Store.PATH: return
+	cfg.set_value("settings","neighbor_rule",preferred_rule)
 	cfg.set_value("settings","window_resolution",window_resolution)
 	cfg.set_value("settings","window_fullscreen",window_fullscreen)
 	cfg.set_value("settings","uk",is_uk)
@@ -1073,6 +1077,31 @@ func _settings() -> void:
 		_show("settings"),27,"settings_video/colorblind_button")
 	cvd.name="ColorblindSetting"
 	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
+	var restricted: bool=pause_origin=="game" and _simple_campaign()
+	var current: int=board.rule if pause_origin=="game" and board!=null else (_allowed_rule(preferred_rule) if restricted else preferred_rule)
+	var rule:=_button(tr("NEIGHBOR_SETTING")+"  /  "+Tools.NAMES[current],Rect2(124,716,1170,62),page,_settings_rule,26,"settings_video/neighbor_rule")
+	rule.name="NeighborRuleSetting"
+	rule.disabled=restricted and sector_number<4
+	rule.tooltip_text=tr("NEIGHBOR_LOCKED" if rule.disabled else "NEIGHBOR_HELP")
+
+func _allowed_rule(value: int) -> int:
+	if _simple_campaign() and (sector_number<4 or value>Rules.Rule.CROSS): return Rules.Rule.CLASSIC
+	return value
+
+func _settings_rule() -> void:
+	var in_game:=pause_origin=="game"
+	if in_game and _simple_campaign() and sector_number<4: return
+	var current: int=board.rule if in_game and board!=null else (_allowed_rule(preferred_rule) if in_game else preferred_rule)
+	preferred_rule=(current+1)%(2 if in_game and _simple_campaign() else Tools.NAMES.size())
+	if (in_game or pause_origin.is_empty()) and board!=null and not board.finished():
+		board.rule=_allowed_rule(preferred_rule)
+		_clear_inspection()
+		hint_cell=-1
+		hint_sources.clear()
+		if not rewind_data.is_empty(): rewind_data["rule"]=board.rule
+	audio.play_event("rule")
+	_save_session()
+	_show("settings")
 
 static func resolution_name(value: Vector2i) -> String:
 	return "%d × %d" % [value.x,value.y]
@@ -1187,9 +1216,6 @@ func _game() -> void:
 	credit_label = _label("", Rect2(701,881,202,52), page, 20, AMBER, "game/credit_label")
 	journal_button = _button(tr("VIS_JOURNAL"), Rect2(16,306,180,30), left, _open_journal, 18, "game/journal_button")
 	cleanse_button = _button(tr("VIS_CLEANSE"), Rect2(206,306,180,30), left, _cleanse, 18, "game/cleanse_button")
-	guide_rule_title=_label(tr("VIS_RULE"), Rect2(16,306,370,26), left, 18, DIM, "game/guide_rule_title")
-	rule_button = _button("CLASSIC", Rect2(16,410,180,26), left, _cycle_rule, 18, "game/rule_button")
-	guide_rule_help=_label(tr("VIS_RULE_HOVER"), Rect2(16,410,370,26), left, 18, DIM, "game/guide_rule_help")
 	portal_button = _button("PORTAL", Rect2(206,410,180,26), left, _toggle_portal, 18, "game/portal_button")
 	portal_button.hide()
 	hint_button = _button("", Rect2(16,439,370,62), left, _request_hint, 25, "game/hint_button")
@@ -1313,6 +1339,7 @@ func _reveal(i: int) -> void:
 		sector_start_hp = clampi(run_hp,1,_max_hp())
 		protected_hits = 0
 		board = Board.new(Profiles.SIZES[profile],Profiles.SIZES[profile],generated["mask"],sector_start_hp)
+		board.rule=_allowed_rule(preferred_rule)
 		anomaly_plan=Synergy.campaign_plan(profile,sector_number) if _simple_campaign() else Synergy.plan(profile,sector_number)
 		sessions += 1
 		sector_ready = false
@@ -1430,7 +1457,7 @@ func _refresh() -> void:
 	if is_instance_valid(next_button):
 		next_button.text = tr("CAM_RETRY") if campaign.active and campaign_failed else tr("CAM_ROUTE") if pending_sector and campaign.archive_pending(sector_number) else tr("CAM_BOSS") if pending_sector and not campaign.boss_pending(sector_number).is_empty() else tr(("RC7_REWARD_TITLE" if economy.choice_mode else "VIS_SHOP") if pending_sector or _shop_available() else "CORE_NEW")
 	if is_instance_valid(credit_label):
-		credit_label.visible=not economy.choice_mode or not economy.owned.is_empty()
+		credit_label.visible=not protocol_active and (not economy.choice_mode or (not economy.owned.is_empty() and economy.owned[0]!="ASSISTANT"))
 		credit_label.text=tr("MOD_"+economy.owned[0]) if economy.choice_mode and not economy.owned.is_empty() else ("" if economy.choice_mode else "CR %d" % economy.credits)
 	var max_hp: int = _max_hp()
 	var hp: int = run_hp if board == null else board.hp
@@ -1586,6 +1613,7 @@ func protocol_input(event: InputEventKey) -> bool:
 func _begin_protocol() -> void:
 	if protocol_active or screen != "game" or not protocol.prepare(board): return
 	protocol_active = true
+	page.get_node("GameHud").hide()
 	_clear_inspection()
 	hint_cell = -1
 	hint_sources.clear()
@@ -1632,6 +1660,12 @@ func live_environment_status() -> String:
 		"shop","campaign_route","campaign_intro","admin_intro","campaign_boundary","journal","boss_intro": return ""
 	return "MAIN_MENU"
 func _process(delta: float) -> void:
+	if screen=="boss_intro" and is_instance_valid(intro_button) and intro_button.text.length()<intro_sentence.length():
+		intro_elapsed+=delta
+		var count:=mini(intro_sentence.length(),1+int(intro_elapsed/0.052))
+		if count>intro_button.text.length():
+			intro_button.text=intro_sentence.left(count)
+			if not intro_button.text.ends_with(" "): audio.play_event("boss_blip")
 	if screen=="game" and pause_origin.is_empty() and is_instance_valid(progress_fill):
 		progress_fill.size.x=progress_target if reduced else move_toward(progress_fill.size.x,progress_target,delta*520.0)
 	immersion_cooldown=maxf(0.0,immersion_cooldown-delta)
@@ -1812,11 +1846,6 @@ func _guided_early() -> bool:
 	return campaign.active and profile==0 and sector_number<=3
 func _refresh_simple_hud() -> void:
 	if not _simple_campaign(): return
-	if not _guided_early():
-		var rules_available: bool=sector_number>=4 or (board!=null and board.rule!=Rules.Rule.CLASSIC)
-		guide_rule_title.visible=rules_available
-		guide_rule_help.visible=rules_available
-		rule_button.visible=rules_available
 	hint_button.visible=true
 	hint_button.text=tr("SIMPLE_HINT")+" [%d]" % (hints_left+economy.stock)
 	rewind_button.visible=rewinds_left>0 and (not _guided_early() or sector_number>=2 or (board!=null and board.hits>0))
@@ -1849,9 +1878,6 @@ func _set_field_guide_text(value: String) -> void:
 func _refresh_field_guide() -> void:
 	if not _guided_early() or not is_instance_valid(guide_label): return
 	var advanced_rule: bool=board!=null and board.rule!=Rules.Rule.CLASSIC
-	guide_rule_title.visible=advanced_rule
-	guide_rule_help.visible=advanced_rule
-	rule_button.visible=advanced_rule
 	guide_label.visible=not advanced_rule
 	var key: String="GUIDE_FIRST"
 	if pending_sector: key="GUIDE_WIN"
@@ -1880,11 +1906,10 @@ func _refresh_field_guide() -> void:
 func _layout_game_tools() -> void:
 	var guided: bool=is_instance_valid(guide_label) and guide_label.visible
 	var rows:=PackedFloat32Array([410.0,507.0,714.0] if guided else [306.0,410.0,507.0,714.0])
-	var extras: Array[Button]=[rule_button,portal_button,journal_button,cleanse_button,shield_button,analyzer_button,third_button]
+	var extras: Array[Button]=[portal_button,journal_button,cleanse_button,shield_button,analyzer_button,third_button]
 	var count: int=0
 	for b in extras:
 		if not is_instance_valid(b) or not b.visible: continue
-		# Guided lessons never show the rule selector with the guide; at most six extras.
 		var row: int=mini(floori(float(count)/2.0),rows.size()-1)
 		var tool_rect: Rect2=SceneLayout.rect("game_tools/ToolRow",Rect2(16.0+190.0*float(count%2),rows[row],180,26 if rows[row]>=410.0 else 30))
 		b.position=tool_rect.position
@@ -1894,9 +1919,6 @@ func _layout_game_tools() -> void:
 		b.size=extent
 		b.tooltip_text=b.text if b not in [journal_button,cleanse_button] else b.tooltip_text
 		count+=1
-	guide_rule_title.hide()
-	guide_rule_help.hide()
-	if rule_button.visible: rule_button.tooltip_text=tr("VIS_RULE")+" / "+rule_button.text+" — "+tr("VIS_RULE_HOVER")
 	for b in [hint_button,rewind_button]:
 		b.add_theme_font_size_override("font_size",Access.fit_font(b.get_theme_font("font"),b.text,SceneLayout.point(b,25 if b==hint_button else 23),text_scale,b.size-Vector2(16,8),false))
 		b.tooltip_text=b.text
@@ -1914,9 +1936,6 @@ func _refresh_tools() -> void:
 	if is_instance_valid(cleanse_button):
 		cleanse_button.tooltip_text=tr("SYNERGY_CLEANSE")
 		cleanse_button.disabled = not active or not (phantom.active() or parasite.active()) or (economy.stock<=0 and not _free_cleanse() and not parasite.blocked())
-	if is_instance_valid(rule_button):
-		rule_button.text = Tools.NAMES[board.rule] if board!=null else "CLASSIC"
-		rule_button.disabled = not active
 	if is_instance_valid(hint_button):
 		hint_button.text = tr("VIS_HINT")+" [%d]" % (hints_left+economy.stock)
 		hint_button.disabled = not active or (hints_left<=0 and economy.stock<=0) or hint_cell>=0
@@ -2005,7 +2024,7 @@ func _reward_shop() -> void:
 	hearts.name="RewardHealthHearts"
 	_place(hearts, Rect2(735,52,470,82), page, "shop_rewards/hearts")
 	hearts.set_health(run_hp,_max_hp(),high_contrast)
-	_label(tr("REF_YOUR_HEALTH")+" :", Rect2(88,52,645,92), page, 72, GREEN, "shop_rewards/ref_your_health")
+	_label(tr("REF_YOUR_HEALTH"), Rect2(88,52,645,92), page, 72, GREEN, "shop_rewards/ref_your_health")
 	var prompt: String="RC7_REWARD_LOCKED" if locked else ("RC7_REWARD_CHOOSE" if selected.is_empty() else "RC7_REWARD_SELECTED")
 	_label(tr(prompt), Rect2(124,260,1170,60), page, 28, AMBER, "shop_rewards/label")
 	for i in range(economy.reward_choices.size()):
@@ -2281,9 +2300,18 @@ func _boss_intro() -> void:
 	emblem.boss_id=intro_boss_id
 	emblem.reduced_motion=reduced or clear_display
 	_place(emblem, Rect2(300,175,826,580), page, "boss_intro/emblem")
-	var caption: String="Ну що: пограємо?" if TranslationServer.get_locale().begins_with("uk") else "Well: shall we play?"
-	var start:=_button(caption, Rect2(344,790,738,72), page, func(): _show(intro_target), 30, "boss_intro/start")
+	var previous: int=last_intro_lines.get(intro_boss_id,-1)
+	var variant:=intro_rng.randi_range(0,2) if previous<0 else (previous+intro_rng.randi_range(1,2))%3
+	last_intro_lines[intro_boss_id]=variant
+	var caption:=tr("BOSS_LINE_%s_%d" % [intro_boss_id,variant])
+	var start:=_button(caption, Rect2(173,790,1080,72), page, func(): _show(intro_target), 30, "boss_intro/start")
 	start.name="BossIntroContinue"
+	intro_button=start
+	intro_elapsed=0.0
+	intro_sentence=caption
+	if not reduced:
+		start.text=caption.left(1)
+		audio.play_event("boss_blip")
 	start.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 	start.add_theme_stylebox_override("hover",StyleBoxEmpty.new())
 	start.add_theme_stylebox_override("pressed",StyleBoxEmpty.new())
@@ -2790,7 +2818,7 @@ func _performance() -> void:
 	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "performance/vis_back")
 
 func _ui_preferences() -> Array:
-	return [is_uk,high_contrast,large_symbols,clear_display,text_scale,reduced,colorblind_mode]
+	return [is_uk,high_contrast,large_symbols,clear_display,text_scale,reduced,colorblind_mode,preferred_rule,board.rule if board!=null else -1]
 func _open_pause() -> bool:
 	if not pause_origin.is_empty() or screen not in PAUSABLE or protocol_active or warning_pending: return false
 	pause_origin=screen
@@ -2824,9 +2852,11 @@ func _pause_overlay() -> void:
 	header_emblem_slot=null
 	var panel:=_panel(Rect2(396,237,634,488), "pause/panel")
 	panel.mouse_filter=Control.MOUSE_FILTER_STOP
-	var caption:=_label(tr("REF_PAUSE"), Rect2(32,26,570,70), panel, 40, AMBER, "pause/caption")
+	var caption:=_label(tr("REF_PAUSE"), Rect2(32,0,570,122), panel, 44, AMBER, "pause/caption")
 	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	_title_face(caption,40)
+	caption.name="PauseCaption"
+	caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	_title_face(caption,44)
 	var resume:=_button(tr("REF_PAUSE_CONTINUE"), Rect2(42,122,550,82), panel, _resume_pause, 32, "pause/resume")
 	resume.name="PauseContinue"
 	var settings:=_button(tr("VIS_SETTINGS"), Rect2(42,222,550,82), panel, func(): _show("settings"), 32, "pause/settings")

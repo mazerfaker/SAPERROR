@@ -270,7 +270,7 @@ msgid "TUT_HINT_5_0"
 msgstr "Reveal the marked mine. This training board will lose 1 HP."
 
 msgid "TUT_HINT_5_1"
-msgstr "Press Rewind to restore the state before damage."
+msgstr "Click the marked mine again to undo the move and recover your health."
 
 msgid "TUT_HINT_6_0"
 msgstr "CLASSIC counts all eight neighbors. Press Switch to CROSS to count only side neighbors."
@@ -1452,3 +1452,102 @@ msgstr "GO BACK AND READ"
 
 msgid "MEMORY_SKIP_CONFIRM"
 msgstr "SKIP RECORD ANYWAY"
+
+msgid "NEIGHBOR_SETTING"
+msgstr "Neighbor rule"
+
+msgid "NEIGHBOR_HELP"
+msgstr "Click to cycle rules. Campaign restrictions apply."
+
+msgid "NEIGHBOR_LOCKED"
+msgstr "Other rules unlock in sector 04."
+
+msgid "BOSS_LINE_WATCHER_0"
+msgstr "I saw where you hesitated."
+
+msgid "BOSS_LINE_WATCHER_1"
+msgstr "Your cursor is shaking."
+
+msgid "BOSS_LINE_WATCHER_2"
+msgstr "Don’t look away."
+
+msgid "BOSS_LINE_LIAR_0"
+msgstr "I’d trust that number."
+
+msgid "BOSS_LINE_LIAR_1"
+msgstr "Only one of us is lying."
+
+msgid "BOSS_LINE_LIAR_2"
+msgstr "I checked. Honest."
+
+msgid "BOSS_LINE_LOOP_0"
+msgstr "You again. Me again."
+
+msgid "BOSS_LINE_LOOP_1"
+msgstr "I’ve seen that move before."
+
+msgid "BOSS_LINE_LOOP_2"
+msgstr "Shall we start at the end?"
+
+msgid "BOSS_LINE_ADMIN_0"
+msgstr "Who granted you access?"
+
+msgid "BOSS_LINE_ADMIN_1"
+msgstr "Your session has expired."
+
+msgid "BOSS_LINE_ADMIN_2"
+msgstr "I revoke your privileges."
+
+msgid "BOSS_LINE_DOUBLE_0"
+msgstr "What did your double pick?"
+
+msgid "BOSS_LINE_DOUBLE_1"
+msgstr "Two fields. One choice."
+
+msgid "BOSS_LINE_DOUBLE_2"
+msgstr "Your other self moved first."
+
+msgid "BOSS_LINE_MIMIC_0"
+msgstr "I know your signature."
+
+msgid "BOSS_LINE_MIMIC_1"
+msgstr "I can be you, too."
+
+msgid "BOSS_LINE_MIMIC_2"
+msgstr "Recognize your voice?"
+
+msgid "BOSS_LINE_NULL_0"
+msgstr "Not even zero lives here."
+
+msgid "BOSS_LINE_NULL_1"
+msgstr "I erased your clue."
+
+msgid "BOSS_LINE_NULL_2"
+msgstr "Silence counts, too."
+
+msgid "BOSS_LINE_INSTABILITY_0"
+msgstr "Don’t get used to those numbers."
+
+msgid "BOSS_LINE_INSTABILITY_1"
+msgstr "One more tick and it all shifts."
+
+msgid "BOSS_LINE_INSTABILITY_2"
+msgstr "The grid is shaking again."
+
+msgid "BOSS_LINE_MAGNET_0"
+msgstr "Feel the pull?"
+
+msgid "BOSS_LINE_MAGNET_1"
+msgstr "Closer. A little closer."
+
+msgid "BOSS_LINE_MAGNET_2"
+msgstr "Try reversing the poles."
+
+msgid "BOSS_LINE_REWRITE_0"
+msgstr "I changed your ending."
+
+msgid "BOSS_LINE_REWRITE_1"
+msgstr "Who do we erase first?"
+
+msgid "BOSS_LINE_REWRITE_2"
+msgstr "Your memory is writable."

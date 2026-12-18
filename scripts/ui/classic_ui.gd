@@ -118,13 +118,17 @@ func _build_setup() -> void:
 	seed_edit.focus_mode=Control.FOCUS_NONE
 	seed_edit.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	seed_edit.hide()
-	label(tr("CLASSIC_TIMER")+":", Vector2(922,70), Vector2(164,42), 36, "classic_setup/classic_timer")
-	timer_button=button("", Vector2(1086,61), Vector2(180,60), _toggle_timer, "classic_setup/timer_button")
+	label(tr("CLASSIC_TIMER")+":", Vector2(550,70), Vector2(164,42), 36, "classic_setup/classic_timer")
+	timer_button=button("", Vector2(714,61), Vector2(180,60), _toggle_timer, "classic_setup/timer_button")
 	timer_button.name="ClassicTimerToggle"
-	start_button=button(tr("REF_CLASSIC_START"), Vector2(936,544), Vector2(330,65), _start, "classic_setup/start_button")
+	start_button=button(tr("REF_CLASSIC_START"), Vector2(936,630), Vector2(330,60), _start, "classic_setup/start_button")
 	start_button.name="ClassicStart"
 	start_button.disabled=not selected_seed.is_valid_int()
-	button(tr("VIS_BACK"), Vector2(546,544), Vector2(330,65), func(): back.emit(), "classic_setup/vis_back")
+	var nav:=button(tr("VIS_BACK"), Vector2(18,630), Vector2(250,60), func(): back.emit(), "classic_setup/vis_back")
+	nav.name="ClassicBack"
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color("26563f")
+	nav.add_theme_stylebox_override("normal",style)
 func _build_play() -> void:
 	readout=label("", Vector2(0,70), Vector2(300,335), 29, "classic_play/readout")
 	readout.name="ClassicMatchStats"

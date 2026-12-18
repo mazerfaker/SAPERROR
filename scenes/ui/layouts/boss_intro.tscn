@@ -57,15 +57,15 @@ text = "emblem"
 
 [node name="start" type="Button" parent="."]
 layout_mode = 0
-offset_left = 344
+offset_left = 173
 offset_top = 790
-offset_right = 1082
+offset_right = 1253
 offset_bottom = 862
 mouse_filter = 2
 text = "start"
 theme_override_font_sizes/font_size = 30
 text_overrun_behavior = 3
 metadata/layout_slot = "start"
-metadata/base_rect = Rect2(344, 790, 738, 72)
+metadata/base_rect = Rect2(173, 790, 1080, 72)
 metadata/base_font = 30
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

@@ -45,29 +45,29 @@ layout_mode = 0
 offset_left = 530
 offset_top = 180
 offset_right = 1210
-offset_bottom = 510
+offset_bottom = 416
 mouse_filter = 2
 text = "hint"
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
 metadata/layout_slot = "hint"
-metadata/base_rect = Rect2(530, 180, 680, 330)
+metadata/base_rect = Rect2(530, 180, 680, 236)
 metadata/base_font = 28
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="tool_button" type="Button" parent="Group_view"]
 layout_mode = 0
 offset_left = 530
-offset_top = 530
+offset_top = 426
 offset_right = 1210
-offset_bottom = 594
+offset_bottom = 490
 mouse_filter = 2
 text = "Rewind"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "tool_button"
-metadata/base_rect = Rect2(530, 530, 680, 64)
+metadata/base_rect = Rect2(530, 426, 680, 64)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
@@ -134,46 +134,46 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="previous_button" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 316
-offset_top = 630
-offset_right = 506
-offset_bottom = 690
+offset_left = 530
+offset_top = 510
+offset_right = 750
+offset_bottom = 570
 mouse_filter = 2
 text = "Previous"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "previous_button"
-metadata/base_rect = Rect2(316, 630, 190, 60)
+metadata/base_rect = Rect2(530, 510, 220, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="repeat" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 518
-offset_top = 630
-offset_right = 708
-offset_bottom = 690
+offset_left = 760
+offset_top = 510
+offset_right = 980
+offset_bottom = 570
 mouse_filter = 2
 text = "Repeat"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "repeat"
-metadata/base_rect = Rect2(518, 630, 190, 60)
+metadata/base_rect = Rect2(760, 510, 220, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="skip_button" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 720
-offset_top = 630
-offset_right = 910
-offset_bottom = 690
+offset_left = 990
+offset_top = 510
+offset_right = 1210
+offset_bottom = 570
 mouse_filter = 2
 text = "Skip"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "skip_button"
-metadata/base_rect = Rect2(720, 630, 190, 60)
+metadata/base_rect = Rect2(990, 510, 220, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 

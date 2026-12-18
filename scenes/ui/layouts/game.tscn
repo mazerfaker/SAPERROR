@@ -305,59 +305,6 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 visible = false
 
 
-[node name="guide_rule_title" type="Label" parent="left"]
-layout_mode = 0
-offset_left = 16
-offset_top = 306
-offset_right = 386
-offset_bottom = 332
-mouse_filter = 2
-text = "RULE"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
-autowrap_mode = 3
-metadata/layout_slot = "guide_rule_title"
-metadata/base_rect = Rect2(16, 306, 370, 26)
-metadata/base_font = 18
-metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
-visible = false
-
-
-[node name="rule_button" type="Button" parent="left"]
-layout_mode = 0
-offset_left = 16
-offset_top = 410
-offset_right = 196
-offset_bottom = 436
-mouse_filter = 2
-text = "CLASSIC"
-theme_override_font_sizes/font_size = 18
-text_overrun_behavior = 3
-metadata/layout_slot = "rule_button"
-metadata/base_rect = Rect2(16, 410, 180, 26)
-metadata/base_font = 18
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="guide_rule_help" type="Label" parent="left"]
-layout_mode = 0
-offset_left = 16
-offset_top = 410
-offset_right = 386
-offset_bottom = 436
-mouse_filter = 2
-text = "Cartridge / neighbors"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
-autowrap_mode = 3
-metadata/layout_slot = "guide_rule_help"
-metadata/base_rect = Rect2(16, 410, 370, 26)
-metadata/base_font = 18
-metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
-visible = false
-
-
 [node name="portal_button" type="Button" parent="left"]
 layout_mode = 0
 offset_left = 206

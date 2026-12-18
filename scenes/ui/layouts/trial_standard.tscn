@@ -57,6 +57,7 @@ metadata/base_font = 24
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="info" type="Label" parent="Group_view"]
+visible = false
 layout_mode = 0
 offset_left = 515
 offset_top = 166
@@ -73,6 +74,7 @@ metadata/base_font = 29
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="coach" type="Label" parent="Group_view"]
+visible = false
 layout_mode = 0
 offset_left = 515
 offset_top = 239
@@ -91,16 +93,16 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 [node name="readout" type="Label" parent="Group_view"]
 layout_mode = 0
 offset_left = 515
-offset_top = 292
+offset_top = 170
 offset_right = 1235
-offset_bottom = 514
+offset_bottom = 392
 mouse_filter = 2
 text = "readout"
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
 metadata/layout_slot = "readout"
-metadata/base_rect = Rect2(515, 292, 720, 222)
+metadata/base_rect = Rect2(515, 170, 720, 222)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
@@ -242,35 +244,36 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="retry_button" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 18
-offset_top = 630
-offset_right = 318
-offset_bottom = 690
+offset_left = 515
+offset_top = 412
+offset_right = 815
+offset_bottom = 472
 mouse_filter = 2
 text = "Repeat"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "retry_button"
-metadata/base_rect = Rect2(18, 630, 300, 60)
+metadata/base_rect = Rect2(515, 412, 300, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="back_button" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 936
+offset_left = 18
 offset_top = 630
-offset_right = 1236
+offset_right = 268
 offset_bottom = 690
 mouse_filter = 2
 text = "← Back"
 theme_override_font_sizes/font_size = 26
 text_overrun_behavior = 3
 metadata/layout_slot = "back_button"
-metadata/base_rect = Rect2(936, 630, 300, 60)
+metadata/base_rect = Rect2(18, 630, 250, 60)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="proceed_button" type="Button" parent="Group_view"]
+visible = false
 layout_mode = 0
 offset_left = 350
 offset_top = 630

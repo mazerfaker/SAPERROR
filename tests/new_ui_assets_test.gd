@@ -3,7 +3,7 @@ const Assets=preload("res://scripts/ui/new_ui_assets.gd")
 const UI=preload("res://scripts/ui/terminal_ui.gd")
 const Campaign=preload("res://scripts/run/campaign.gd")
 const Board=preload("res://scripts/board/state.gd")
-const IDS := ["ADMIN","DOUBLE","INSTABILITY","LIAR","LOOP","MAGNET","MIMIC","NULL","REWRITE","WATCHER","ENDING_CONTAINMENT","ENDING_REWRITE"]
+const IDS := ["ADMIN","DOUBLE","INSTABILITY","LIAR","LOOP","MAGNET","MIMIC","NULL","REWRITE","WATCHER","ENDING_CONTAINMENT","ENDING_REWRITE","ENDING_SHUTDOWN"]
 var checks: int=0
 var failures: int=0
 func check(ok: bool,msg: String) -> void:
@@ -64,6 +64,20 @@ func run() -> void:
 		ui.high_contrast=false
 		ui._refresh()
 		check(ui.buttons[mine_index].icon==mine,"normal mine icon restored")
+	var blip:=UI.TerminalAudio.boss_blip()
+	check(blip.format==AudioStreamWAV.FORMAT_8_BITS and blip.get_length()>0.03,"short 8-bit voice")
+	for lang in ["uk","en"]:
+		TranslationServer.set_locale(lang)
+		for id in UI.BossEmblem.ART:
+			ui.intro_boss_id=id
+			ui.reduced=false
+			ui._show("boss_intro")
+			var phrase:=ui.intro_sentence
+			check(not phrase.begins_with("BOSS_LINE_") and ui.intro_button.text.length()==1,"localized intro "+id)
+			ui._process(3.0)
+			check(ui.intro_button.text==phrase,"finished line "+id)
+			ui._show("boss_intro")
+			check(ui.intro_sentence!=phrase,"avoid consecutive duplicates "+id)
 	ui.queue_free()
 	await process_frame
 	print("NEW_UI_QA checks=",checks," failures=",failures)

@@ -24,51 +24,35 @@ offset_right = 81.0
 offset_bottom = 181.0
 mouse_filter = 2
 
-[node name="info" type="Label" parent="Group_view"]
-layout_mode = 0
-offset_left = 515
-offset_top = 120
-offset_right = 1235
-offset_bottom = 206
-mouse_filter = 2
-text = "info"
-theme_override_font_sizes/font_size = 25
-theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
-autowrap_mode = 3
-metadata/layout_slot = "info"
-metadata/base_rect = Rect2(515, 120, 720, 86)
-metadata/base_font = 25
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
 [node name="intro_label" type="Label" parent="Group_view"]
 layout_mode = 0
 offset_left = 515
-offset_top = 340
+offset_top = 98
 offset_right = 1235
-offset_bottom = 460
+offset_bottom = 224
 mouse_filter = 2
 text = "intro label"
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
 metadata/layout_slot = "intro_label"
-metadata/base_rect = Rect2(515, 340, 720, 120)
+metadata/base_rect = Rect2(515, 98, 720, 126)
 metadata/base_font = 24
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="readout" type="Label" parent="Group_view"]
 layout_mode = 0
 offset_left = 515
-offset_top = 466
+offset_top = 234
 offset_right = 1235
-offset_bottom = 586
+offset_bottom = 392
 mouse_filter = 2
 text = "readout"
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
 metadata/layout_slot = "readout"
-metadata/base_rect = Rect2(515, 466, 720, 120)
+metadata/base_rect = Rect2(515, 234, 720, 158)
 metadata/base_font = 24
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
@@ -105,30 +89,30 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 [node name="back_button" type="Button" parent="Group_view"]
 layout_mode = 0
 offset_left = 18
-offset_top = 638
+offset_top = 630
 offset_right = 268
-offset_bottom = 698
+offset_bottom = 690
 mouse_filter = 2
 text = "back button"
 theme_override_font_sizes/font_size = 24
 text_overrun_behavior = 3
 metadata/layout_slot = "back_button"
-metadata/base_rect = Rect2(18, 638, 250, 60)
+metadata/base_rect = Rect2(18, 630, 250, 60)
 metadata/base_font = 24
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="retry_button" type="Button" parent="Group_view"]
 layout_mode = 0
-offset_left = 936
-offset_top = 638
-offset_right = 1236
-offset_bottom = 698
+offset_left = 515
+offset_top = 412
+offset_right = 815
+offset_bottom = 472
 mouse_filter = 2
 text = "retry button"
 theme_override_font_sizes/font_size = 24
 text_overrun_behavior = 3
 metadata/layout_slot = "retry_button"
-metadata/base_rect = Rect2(936, 638, 300, 60)
+metadata/base_rect = Rect2(515, 412, 300, 60)
 metadata/base_font = 24
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 

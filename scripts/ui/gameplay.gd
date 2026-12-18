@@ -10,7 +10,7 @@ const ART_PATH := "res://assets/art/terminal_original.png"
 const MOUSE_CURSOR_PATH := "res://assets/ui/mouse_cursor_glitch_plus.png"
 var mouse_cursor_texture: Texture2D
 var mouse_cursor_installed: bool=false
-const MOUSE_HOTSPOT := Vector2(8,2)
+const MOUSE_HOTSPOT := Vector2(12,3)
 const CUSTOM_CURSOR_SHAPES := [Input.CURSOR_ARROW,Input.CURSOR_POINTING_HAND,Input.CURSOR_IBEAM,Input.CURSOR_CROSS,Input.CURSOR_HELP,Input.CURSOR_FORBIDDEN]
 const LiveEnvironment = preload("res://scripts/environment/live_environment.gd")
 var live: LiveEnvironment
