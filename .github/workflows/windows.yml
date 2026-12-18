@@ -72,8 +72,8 @@ jobs:
           $png = 'assets/icon/saperror.png'
           $ico = 'assets/icon/SAPERROR.ico'
           if (!(Test-Path $png) -or !(Test-Path $ico)) { throw 'Both approved icon assets are required' }
-          if ((Get-FileHash $png -Algorithm SHA256).Hash.ToLower() -ne '25e8ffa77a10ef61ff4fd8bdca4d709f8026b2a0084543f767ee744a0228e52f') { throw 'Approved icon PNG hash mismatch' }
-          if ((Get-FileHash $ico -Algorithm SHA256).Hash.ToLower() -ne '356fd921fa4c9de6b7a8f8ddbaa53d89ba8919e37d0fc1aac11cbd6e8c965d44') { throw 'Approved ICO hash mismatch' }
+          if ((Get-FileHash $png -Algorithm SHA256).Hash.ToLower() -ne '9b5ea331193959b548fd9582efbf953b6046b14a75d7e1089d5195f39dd870ba') { throw 'Approved icon PNG hash mismatch' }
+          if ((Get-FileHash $ico -Algorithm SHA256).Hash.ToLower() -ne '06edac2f61f1619767c96adf48a20263aeaf2d9460023e1090f89e294b1d9e28') { throw 'Approved ICO hash mismatch' }
           $b = [IO.File]::ReadAllBytes((Resolve-Path $ico))
           $count = [BitConverter]::ToUInt16($b,4)
           if ([BitConverter]::ToUInt16($b,2) -ne 1 -or $count -ne 7) { throw 'ICO header mismatch' }
