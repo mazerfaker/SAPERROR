@@ -64,7 +64,7 @@ func add_board(mines: Array) -> bool:
 	boards.append(b)
 	certificates.append(proof)
 	return not b.finished()
-func start(next_kind: String, integrity: int=3) -> bool:
+func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
 	reworked=false
 	kind = next_kind
 	starting_hp=clampi(integrity,1,5)
@@ -88,7 +88,12 @@ func start(next_kind: String, integrity: int=3) -> bool:
 	valid=false
 	loop_zone.assign([15,16,17,18,19,20,21,22,23,24] if kind=="LOOP_B" else [0,1,2,3,4,5,6,7,8,9])
 	if kind not in KINDS and kind not in EXTRA_KINDS: return false
-	if not add_board(MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A): return false
+	var selected_mask: Array=MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A
+	if seed_value>=0 and kind in ["LOOP","WATCHER","LIAR","MIMIC","NULL","INSTABILITY"]:
+		var layout_rng:=RandomNumberGenerator.new()
+		layout_rng.seed=seed_value
+		selected_mask=MASK_A if layout_rng.randi_range(0,1)==0 else MASK_B
+	if not add_board(selected_mask): return false
 	if kind=="ADMIN_LINK": board().configure_portal(0,24)
 	if kind=="DOUBLE":
 		if not add_board(MASK_B): return false
