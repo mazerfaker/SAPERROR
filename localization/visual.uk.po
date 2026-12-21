@@ -1566,3 +1566,15 @@ msgstr "ОПЕРАТОР"
 
 msgid "PLAYER_NAME_INVALID"
 msgstr "НЕКОРЕКТНИЙ ПОЗИВНИЙ // СПРОБУЙ ЩЕ РАЗ"
+
+msgid "LEADERBOARD_TITLE"
+msgstr "РЕКОРДИ // ТАБЛИЦІ ЛІДЕРІВ"
+
+msgid "LEADERBOARD_BUTTON"
+msgstr "РЕКОРДИ // ТАБЛИЦІ ЛІДЕРІВ"
+
+msgid "LEADERBOARD_ENDLESS"
+msgstr "БЕЗКІНЕЧНИЙ"
+
+msgid "LEADERBOARD_FREE"
+msgstr "ВІЛЬНИЙ ЗАБІГ"
