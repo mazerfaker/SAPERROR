@@ -3147,6 +3147,7 @@ func _accept_player_name() -> void:
 	if screen!="name_prompt" or not is_instance_valid(name_entry): return
 	var candidate:=name_entry.text.strip_edges()
 	if candidate.is_empty() or candidate.length()>24 or candidate.contains("Ё") or candidate.contains("ё") or candidate.contains("Ы") or candidate.contains("ы") or candidate.contains("Э") or candidate.contains("э") or candidate.contains("Ъ") or candidate.contains("ъ"):
+		name_entry.text=""
 		name_entry.placeholder_text=tr("PLAYER_NAME_INVALID")
 		return
 	player_name=candidate
