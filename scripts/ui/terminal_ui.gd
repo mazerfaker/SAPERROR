@@ -3115,22 +3115,22 @@ func _accept_startup_language() -> void:
 	startup_language_accepted.emit()
 
 func _player_name_prompt() -> void:
-	_label("OPERATOR // IDENTIFICATION",Rect2(124,220,1170,70),page,38,GREEN,"startup_language/prompt")
-	_label("ENTER YOUR CALLSIGN. THIS NAME WILL BE USED BY SYSTEM ENTITIES.",Rect2(124,315,1170,72),page,23,DIM,"startup_language/note")
+	_label(tr("PLAYER_NAME_TITLE"),Rect2(124,220,1170,70),page,38,GREEN,"startup_language/prompt")
+	_label(tr("PLAYER_NAME_DESC"),Rect2(124,315,1170,72),page,23,DIM,"startup_language/note")
 	name_entry=LineEdit.new()
 	name_entry.name="OperatorName"
 	name_entry.text=player_name
-	name_entry.placeholder_text="OPERATOR"
+	name_entry.placeholder_text=tr("PLAYER_NAME_PLACEHOLDER")
 	name_entry.max_length=24
 	name_entry.add_theme_font_size_override("font_size",28)
 	_place(name_entry,Rect2(300,430,770,68),page,"startup_language/name_entry")
-	var accept:=_button("CONFIRM",Rect2(438,590,550,76),page,_accept_player_name,28,"startup_language/next")
+	var accept:=_button(tr("PLAYER_NAME_CONFIRM"),Rect2(438,590,550,76),page,_accept_player_name,28,"startup_language/next")
 	accept.name="OperatorNameConfirm"
 func _accept_player_name() -> void:
 	if screen!="name_prompt" or not is_instance_valid(name_entry): return
 	var candidate:=name_entry.text.strip_edges()
 	if candidate.is_empty() or candidate.length()>24 or candidate.contains("Ё") or candidate.contains("ё") or candidate.contains("Ы") or candidate.contains("ы") or candidate.contains("Э") or candidate.contains("э") or candidate.contains("Ъ") or candidate.contains("ъ"):
-		name_entry.placeholder_text="INVALID CALLSIGN // TRY AGAIN"
+		name_entry.placeholder_text=tr("PLAYER_NAME_INVALID")
 		return
 	player_name=candidate
 	name_prompt_pending=false
