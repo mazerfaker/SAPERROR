@@ -403,7 +403,9 @@ func commit_magnet() -> bool:
 	# Explicit one-shot exchange before any action. Both endpoint cells are closed.
 	if not valid or kind!="MAGNET" or magnet_committed or actions!=0: return false
 	var b: Board=board()
-	if b.cells[MAGNET_SWAP.x]!=Board.Cell.CLOSED or b.cells[MAGNET_SWAP.y]!=Board.Cell.CLOSED: return false
+	if magnet_pairs.size()<2 or magnet_pairs.size()>6: return false
+	for pair in magnet_pairs:
+		if pair.size()!=2 or b.cells[pair[0]]!=Board.Cell.CLOSED or b.cells[pair[1]]!=Board.Cell.CLOSED: return false
 	if magnet_mask.size()!=SIZE*SIZE: return false
 	var alternate := Board.new(SIZE,SIZE,magnet_mask,b.hp)
 	alternate.reveal(FIRST)
