@@ -56,13 +56,14 @@ static func cell_icon(button: Button,flag_tex: Texture2D,mine_tex: Texture2D,sho
 		flag(button,mine_tex,true)
 	else:
 		flag(button,flag_tex,show_flag)
-	if desired==null and not show_flag:
+	if not show_flag and not show_mine:
 		button.modulate=Color.WHITE
 
 static func review_mine(parent: Control,extent: Vector2) -> void:
 	var icon:=TextureRect.new()
 	icon.name="MineIcon"
 	icon.texture=mine_texture()
+	icon.modulate=Color("b6edb1")
 	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
