@@ -489,9 +489,6 @@ func _build_terminal_header() -> void:
 	elif screen=="name_prompt":
 		title_text=tr("PLAYER_NAME_TITLE")
 		width=1059.0
-	elif screen=="leaderboards":
-		title_text="RECORDS // LEADERBOARDS"
-		width=1059.0
 	elif screen=="free_boss":
 		title_text=free_boss_kind+" // FREE RUN"
 		width=1059.0
