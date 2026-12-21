@@ -2361,11 +2361,12 @@ func _modes() -> void:
 		campaign_selected=false
 		finite_selected=true
 		_show("profiles"), 30, "mode_select/free")
-	free.disabled=ending_gallery.is_empty()
-	_button(tr("MODE_ENDLESS"), Rect2(124,548,1170,96), page, func():
+	free.disabled=ending_gallery.size()<1
+	var endless := _button(tr("MODE_ENDLESS"), Rect2(124,548,1170,96), page, func():
 		campaign_selected=false
 		finite_selected=false
 		_show("profiles"), 30, "mode_select/mode_endless")
+	endless.disabled=ending_gallery.size()<3
 	_button("CLASSIC", Rect2(124,660,1170,96), page, func(): _show("classic"), 30, "mode_select/button")
 	_figma_nav(tr("VIS_BACK"), Rect2(124,802,250,60), func(): _show("menu"), "mode_select/vis_back")
 
@@ -3025,7 +3026,7 @@ func _accept_warning(safe: bool) -> void:
 	else:
 		audio.set_levels(audio.sfx_level,audio.hum_level,warning_sound)
 	_apply()
-	_show("startup_language" if startup_language_pending else "menu")
+	_show("startup_language" if startup_language_pending else ("name_prompt" if player_name.is_empty() else "menu"))
 	warning_accepted.emit()
 
 func _has_run() -> bool:
