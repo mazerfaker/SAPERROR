@@ -822,7 +822,13 @@ func _load_session() -> void:
 	var raw_campaign: Variant = cfg.get_value("run","campaign",{})
 	if raw_campaign is Dictionary and not raw_campaign.is_empty():
 		if not campaign.restore(raw_campaign,sector_number): save_failed=true
-	if campaign.active: finite_run=false
+	if campaign.active:
+		finite_run=false
+		current_run_mode="CAMPAIGN"
+	elif finite_run:
+		current_run_mode="FREE"
+	else:
+		current_run_mode="ENDLESS"
 	var saved_checkpoint: Variant=cfg.get_value("run","act_checkpoint",{})
 	act_checkpoint=saved_checkpoint.duplicate(true) if saved_checkpoint is Dictionary else {}
 	ending_gallery.clear()
