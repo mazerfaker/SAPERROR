@@ -413,7 +413,7 @@ func badge(index: int) -> String:
 		if corruption.has(index): return "!"
 		if reopened.has(index): return "↺"
 		return ""
-	if kind=="ADMIN_LINK" and index in [0,24]: return "P"
+	if kind=="ADMIN_LINK" and index in [0,24]: return "⚑"
 	if kind=="MAGNET" and index in [MAGNET_SWAP.x,MAGNET_SWAP.y]: return "M"
 	if kind=="WATCHER":
 		for g in range(watcher_groups.size()):
@@ -439,7 +439,7 @@ func cell_description(index: int) -> String:
 		if index==scan_cell: return tr("CH_SCAN_FOUND")
 		return ""
 	var tag: String=badge(index)
-	if kind=="ADMIN_LINK" and tag=="P": return tr("PORTAL_EXPLAIN_ON" if board().portal_enabled else "PORTAL_EXPLAIN_OFF")
+	if kind=="ADMIN_LINK" and tag=="⚑": return tr("PORTAL_EXPLAIN_ON" if board().portal_enabled else "PORTAL_EXPLAIN_OFF")
 	if kind=="MAGNET" and tag=="M": return tr("CH_MAGNET_COMMITTED" if magnet_committed else "CH_MAGNET_WARNING")
 	if kind=="WATCHER" and not tag.is_empty():
 		return tr("CH_WATCHER_SAVED") % [tag,watcher_log[index]] if journal_open else tr("CH_WATCHER_MARK") % tag
