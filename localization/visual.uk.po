@@ -1578,3 +1578,6 @@ msgstr "БЕЗКІНЕЧНИЙ"
 
 msgid "LEADERBOARD_FREE"
 msgstr "ВІЛЬНИЙ ЗАБІГ"
+
+msgid "MODE_FREE_BOSS"
+msgstr "ВИПАДКОВИЙ БОС"
