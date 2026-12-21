@@ -453,7 +453,7 @@ func _build_terminal_header() -> void:
 		title_text=tr("VIS_SETTINGS")
 		width=1059.0
 	elif screen=="leaderboards":
-		title_text="RECORDS // LEADERBOARDS"
+		title_text=tr("LEADERBOARD_TITLE")
 		width=1059.0
 	elif screen=="profiles":
 		title_text=tr("VIS_DIFFICULTY")
@@ -1119,8 +1119,8 @@ func _record_leaderboard(mode: String, levels: int) -> void:
 	else: endless_records=records
 	_save_session()
 func _leaderboards() -> void:
-	_label("ENDLESS",Rect2(124,205,520,52),page,30,GREEN,"settings_video/leaderboard_endless")
-	_label("FREE RUN",Rect2(720,205,520,52),page,30,GREEN,"settings_video/leaderboard_free")
+	_label(tr("LEADERBOARD_ENDLESS"),Rect2(124,205,520,52),page,30,GREEN,"settings_video/leaderboard_endless")
+	_label(tr("LEADERBOARD_FREE"),Rect2(720,205,520,52),page,30,GREEN,"settings_video/leaderboard_free")
 	for i in range(10):
 		var left: String="%02d  %s  —  %d" % [i+1,str(endless_records[i].get("name","")),int(endless_records[i].get("levels",0))] if i<endless_records.size() else "%02d  —" % (i+1)
 		var right: String="%02d  %s  —  %d" % [i+1,str(free_records[i].get("name","")),int(free_records[i].get("levels",0))] if i<free_records.size() else "%02d  —" % (i+1)
@@ -1166,7 +1166,7 @@ func _settings() -> void:
 		_apply()
 		_show("settings"),27,"settings_video/colorblind_button")
 	cvd.name="ColorblindSetting"
-	var records_button:=_button("RECORDS // LEADERBOARDS",Rect2(124,772,1170,50),page,func(): _show("leaderboards"),26,"settings_video/leaderboards")
+	var records_button:=_button(tr("LEADERBOARD_BUTTON"),Rect2(124,772,1170,50),page,func(): _show("leaderboards"),26,"settings_video/leaderboards")
 	records_button.name="LeaderboardButton"
 	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
 	var restricted: bool=pause_origin=="game" and _simple_campaign()
