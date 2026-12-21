@@ -344,7 +344,7 @@ func _show(next: String) -> void:
 		elif next=="pause": _pause_overlay()
 		return
 	if protocol_active or (startup_language_pending and next not in ["startup_language","warning"]) or (warning_pending and next not in ["warning","startup_language"]): return
-	if next=="menu" and screen in ["campaign_boss","campaign_archive","rewrite_trial"] and is_instance_valid(active_trial) and active_trial.model.valid:
+	if next=="menu" and screen in ["campaign_boss","free_boss","campaign_archive","rewrite_trial"] and is_instance_valid(active_trial) and active_trial.model.valid:
 		suspended_trial=active_trial.model
 		suspended_trial_key=_trial_key(screen,active_trial.kind)
 	if next=="game" and economy.choice_mode and _shop_available(): next="shop"
