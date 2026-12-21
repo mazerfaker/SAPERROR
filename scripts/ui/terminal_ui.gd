@@ -102,6 +102,7 @@ var require_content_warning: bool=false
 var require_startup_language: bool=false
 var startup_language_pending: bool=false
 var player_name: String=""
+var name_prompt_pending: bool=false
 var name_entry: LineEdit
 var current_run_mode: String="ENDLESS"
 var free_boss_kind: String=""
@@ -215,6 +216,7 @@ func _ready() -> void:
 	_load_session()
 	warning_pending=require_content_warning and not warning_acknowledged
 	startup_language_pending=require_startup_language and not bool(cfg.get_value("settings","language_setup_complete",false))
+	name_prompt_pending=require_startup_language and player_name.is_empty()
 	warning_sound=bool(cfg.get_value("settings","sound",true))
 	TranslationServer.set_locale("uk" if is_uk else "en")
 	theme = _terminal_theme()
@@ -228,7 +230,7 @@ func _ready() -> void:
 	bg.size = size
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	_show("warning" if warning_pending else ("startup_language" if startup_language_pending else ("name_prompt" if player_name.is_empty() else "menu")))
+	_show("warning" if warning_pending else ("startup_language" if startup_language_pending else ("name_prompt" if name_prompt_pending else "menu")))
 func _style(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
@@ -3109,7 +3111,7 @@ func _accept_startup_language() -> void:
 	# If safety acknowledgement is still pending, its existing save path
 	# records the locale together with the user's safe-display preferences.
 	_save_session()
-	_show("name_prompt" if player_name.is_empty() else ("warning" if warning_pending else "menu"))
+	_show("name_prompt" if name_prompt_pending else ("warning" if warning_pending else "menu"))
 	startup_language_accepted.emit()
 
 func _player_name_prompt() -> void:
@@ -3131,6 +3133,7 @@ func _accept_player_name() -> void:
 		name_entry.placeholder_text="INVALID CALLSIGN // TRY AGAIN"
 		return
 	player_name=candidate
+	name_prompt_pending=false
 	_save_session()
 	_show("warning" if warning_pending else "menu")
 
@@ -3158,7 +3161,7 @@ func _accept_warning(safe: bool) -> void:
 	else:
 		audio.set_levels(audio.sfx_level,audio.hum_level,warning_sound)
 	_apply()
-	_show("startup_language" if startup_language_pending else ("name_prompt" if player_name.is_empty() else "menu"))
+	_show("startup_language" if startup_language_pending else ("name_prompt" if name_prompt_pending else "menu"))
 	warning_accepted.emit()
 
 func _has_run() -> bool:
