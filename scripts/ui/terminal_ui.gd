@@ -487,7 +487,7 @@ func _build_terminal_header() -> void:
 		title_text=tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size()
 		width=818.0
 	elif screen=="name_prompt":
-		title_text="OPERATOR // IDENTIFICATION"
+		title_text=tr("PLAYER_NAME_TITLE")
 		width=1059.0
 	elif screen=="leaderboards":
 		title_text="RECORDS // LEADERBOARDS"
