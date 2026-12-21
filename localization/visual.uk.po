@@ -703,7 +703,7 @@ msgid "MODE_DESC"
 msgstr "Кампанія, Free Run і Endless замінюють поточний забіг. Free Run відкривається після однієї кінцівки, Endless — після всіх трьох. Classic незалежний."
 
 msgid "MODE_FREE_TEN"
-msgstr "FREE RUN [10 СЕКТОРІВ]"
+msgstr "ВІЛЬНИЙ ЗАБІГ // ВИПАДКОВИЙ БОС КОЖНІ 10 СЕКТОРІВ"
 
 msgid "MODE_ENDLESS"
 msgstr "ENDLESS [БЕЗ МЕЖІ]"
