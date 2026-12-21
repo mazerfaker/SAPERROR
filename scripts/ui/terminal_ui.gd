@@ -538,7 +538,7 @@ func _build_terminal_header() -> void:
 	header_emblem_slot.name="HeaderEmblemSlot"
 	header_emblem_slot.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	# Center on the entire CRT raster, independent of title width or locale.
-	var slot_x: float=1236.0 if screen in ["challenge","campaign_boss","rewrite_trial"] else (page.size.x-110.0)*0.5
+	var slot_x: float=1236.0 if screen in ["challenge","campaign_boss","free_boss","rewrite_trial"] else (page.size.x-110.0)*0.5
 	var slot_rect:=Rect2(slot_x,44,110,88)
 	if screen=="campaign_boss" and campaign.reworked:
 		slot_rect=BossEmblem.CAMPAIGN_SLOTS.get(campaign.boss_pending(sector_number),slot_rect)
