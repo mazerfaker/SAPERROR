@@ -595,7 +595,7 @@ msgid "CH_LOOP_B_INTRO"
 msgstr "Second temporal state: the marked lower region resets after three moves. Recover the second field."
 
 msgid "CH_ADMIN_LINK_INTRO"
-msgstr "Cells P count as neighbors even far apart. Turn off the link to play normally. Open all safe cells."
+msgstr "The two ⚑ cells count as neighbors even far apart. Turn off the link to play normally. Open all safe cells."
 
 msgid "CH_ADMIN_LINK_STATUS"
 msgstr "LINK TOPOLOGY"
@@ -1132,10 +1132,10 @@ msgid "TUT_TRY_MARKED"
 msgstr "Try the highlighted cell or the indicated action."
 
 msgid "PORTAL_EXPLAIN_ON"
-msgstr "Both P cells count as neighbors even far apart. You can disable the link."
+msgstr "Both ⚑ cells count as neighbors even far apart. You can disable the link."
 
 msgid "PORTAL_EXPLAIN_OFF"
-msgstr "The P cells are no longer linked. Normal neighbor rules apply."
+msgstr "The ⚑ cells are no longer linked. Normal neighbor rules apply."
 
 msgid "PORTAL_DISABLE"
 msgstr "Disable link"
