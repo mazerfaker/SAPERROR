@@ -47,7 +47,7 @@ var frozen_settings: Array=[]
 var suspended_trial: Challenge
 var suspended_trial_key: String=""
 const PAUSABLE := ["game","classic_play","campaign_intro","shop","campaign_boss","free_boss","challenge","campaign_archive","rewrite_trial"]
-const SETTINGS_PAGES := ["settings","audio","resolution"]
+const SETTINGS_PAGES := ["settings","audio","resolution","leaderboards"]
 var profile_detail: Label
 var profile_hearts: Hearts
 var health_hearts: Hearts
@@ -3070,11 +3070,11 @@ func back_shortcut() -> bool:
 		return true
 	if screen in PAUSABLE: return _open_pause()
 	if screen=="menu": return false
-	if screen in ["settings","audio","accessibility"]:
+	if screen in ["settings","audio","accessibility","leaderboards"]:
 		_settings_back()
 		return true
 	var parent_screen: String={
-		"audio":"settings","resolution":"settings","confirm_run":"profiles","performance":"menu",
+		"audio":"settings","resolution":"settings","leaderboards":"settings","confirm_run":"profiles","performance":"menu",
 		"classic":"modes","profiles":"modes","challenge":"challenges",
 		"archive_preview":"archives","gallery_preview":"gallery","archives":"collection","gallery":"collection",
 		"campaign_archive":"campaign_route","campaign_skip_confirm":"campaign_route","rewrite_trial":"ending_choice"
