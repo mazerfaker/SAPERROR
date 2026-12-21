@@ -696,6 +696,7 @@ func _advance_sector() -> void:
 			return
 		var boss: String=campaign.boss_pending(sector_number)
 		if not boss.is_empty():
+			_save_session()
 			_show("admin_intro" if boss=="ADMIN" and not campaign.admin_intro_seen else "campaign_boss")
 			return
 		if sector_number>=10:
