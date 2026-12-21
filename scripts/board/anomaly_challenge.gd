@@ -168,10 +168,16 @@ func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
 		var layout_rng:=RandomNumberGenerator.new()
 		layout_rng.seed=seed_value
 		selected_mask=MASK_A if layout_rng.randi_range(0,1)==0 else MASK_B
-	if not add_board(selected_mask): return false
+	if kind=="DOUBLE":
+		var second_mask: Array=MASK_B
+		if seed_value>=0 and posmod(seed_value,2)==1:
+			selected_mask=MASK_B
+			second_mask=MASK_A
+		if not add_board(selected_mask) or not add_board(second_mask): return false
+	else:
+		if not add_board(selected_mask): return false
 	if kind=="ADMIN_LINK": board().configure_portal(0,24)
 	if kind=="DOUBLE":
-		if not add_board(MASK_B): return false
 		for link in DOUBLE_LINKS:
 			if boards[0].cells[link.x]!=Board.Cell.OPEN or boards[1].cells[link.y]!=Board.Cell.OPEN: return false
 	if kind=="MAGNET":
