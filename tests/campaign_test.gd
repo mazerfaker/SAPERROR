@@ -60,7 +60,12 @@ func run() -> void:
 	ui._advance_sector()
 	check(ui.screen=="campaign_boss" and ui.sector_number==3,"mandatory boss")
 	check(not ui._reward_claimed_on_resume(),"unfinished compact boss reward not claimed on resume")
-	ui.campaign.complete_boss(3,"WATCHER")
+	var first_boss: String=ui.campaign.boss_pending(3)
+	if first_boss=="LOOP":
+		ui.campaign.advance_phase(3,"LOOP")
+		ui.campaign.advance_phase(3,"LOOP_B")
+	else:
+		ui.campaign.complete_boss(3,first_boss)
 	check(ui._reward_claimed_on_resume(),"cleared compact boss reward claimed on resume")
 	ui._advance_sector()
 	check(ui.screen=="campaign_intro" and ui.sector_number==4,"next act")
@@ -88,7 +93,7 @@ func run() -> void:
 
 func solve_trial(trial: ChallengeUI) -> bool:
 	if not trial.model.valid: return false
-	if trial.kind=="ADMIN_LINK": trial._switch_layer()
+	if trial.kind in ["ADMIN_LINK","MAGNET"]: trial._switch_layer()
 	if trial.kind=="WATCHER": trial._journal()
 	if trial.kind=="LIAR":
 		var truth: Array[int]=trial.model.decoded_sensors()
@@ -97,6 +102,7 @@ func solve_trial(trial: ChallengeUI) -> bool:
 	for step in range(150):
 		if trial.model.done(): break
 		if trial.kind=="DOUBLE" and trial.model.board().won(): trial._switch_layer()
+		if trial.kind=="INSTABILITY" and trial.model.instability_triggered and trial.model.board().rule!=0: trial._switch_layer()
 		var proof: Dictionary=Tools.safe_hint(trial.model.board().observation([0]))
 		if proof.is_empty(): break
 		trial._move(int(proof["cell"]),false,false)
@@ -205,7 +211,10 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 		else: break
 		await process_frame
 	check(entered==(6 if compact else 10) and completed==entered,"expected ordinary sectors route "+str(route))
-	check(boss_phases==7,"all seven boss phases retained")
+	var expected_boss_phases: int=6
+	for selected_boss in ui.campaign.boss_choices.values():
+		if selected_boss=="LOOP": expected_boss_phases+=1
+	check(boss_phases==expected_boss_phases,"random act bosses and fixed three-phase ADMIN retained")
 	check(ui.campaign.ending==Campaign.ENDINGS[route] and ui.screen=="ending_scene","correct ending "+str(route))
 	check(ui.ending_gallery.has(Campaign.ENDINGS[route]),"gallery records ending")
 	check(ui.campaign.cleared.size()==4 and ui.campaign.loop_phase==2 and ui.campaign.admin_phase==3,"all boss phases")
