@@ -1551,3 +1551,18 @@ msgstr "Who do we erase first?"
 
 msgid "BOSS_LINE_REWRITE_2"
 msgstr "Your memory is writable."
+
+msgid "PLAYER_NAME_TITLE"
+msgstr "OPERATOR // IDENTIFICATION"
+
+msgid "PLAYER_NAME_DESC"
+msgstr "ENTER YOUR CALLSIGN. SYSTEM ENTITIES WILL ADDRESS YOU BY THIS NAME."
+
+msgid "PLAYER_NAME_CONFIRM"
+msgstr "CONFIRM"
+
+msgid "PLAYER_NAME_PLACEHOLDER"
+msgstr "OPERATOR"
+
+msgid "PLAYER_NAME_INVALID"
+msgstr "INVALID CALLSIGN // TRY AGAIN"
