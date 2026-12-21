@@ -3087,7 +3087,7 @@ func back_shortcut() -> bool:
 		return true
 	if screen in PAUSABLE: return _open_pause()
 	if screen=="menu": return false
-	if screen in ["settings","audio","accessibility","leaderboards"]:
+	if screen in ["settings","audio","accessibility"]:
 		_settings_back()
 		return true
 	var parent_screen: String={
