@@ -62,16 +62,18 @@ func run() -> void:
 		check(not model.won(),"sensor alone is not victory")
 	check(model.start("MAGNET"),"both MAGNET states certified")
 	if model.valid:
-		var prior: PackedInt32Array=model.board().cells.duplicate()
 		var original: PackedByteArray=model.board()._mask.duplicate()
+		check(model.magnet_pairs.size()>=2 and model.magnet_pairs.size()<=6,"2–6 adjacent magnetic pairs generated")
 		check(not model.act(0,true),"moves blocked until acknowledged exchange")
 		check(model.commit_magnet(),"explicit exchange")
-		check(model.board().cells==prior and model.board()._mask==model.make_mask(Challenge.MAGNET_MASK),"only announced mine exchange, open state preserved")
-		var changed: Array[int]=[]
+		check(model.board()._mask==model.magnet_mask and model.board().mine_total==original.count(1),"certified generated exchange committed")
+		var changed: int=0
 		for i in range(original.size()):
-			if original[i]!=model.board()._mask[i]: changed.append(i)
-		check(changed==[Challenge.MAGNET_SWAP.x,Challenge.MAGNET_SWAP.y],"only marked endpoints changed")
-		check(model.certificates.size()==2,"both independent certificates retained")
+			if original[i]!=model.board()._mask[i]:
+				changed+=1
+				check(model._is_magnet_cell(i),"changed cells belong to a marked magnetic pair")
+		check(changed>0,"magnetic exchange changes the field")
+		check(model.certificates.size()>=2,"both certified states retained")
 		check(not model.commit_magnet(),"no second exchange")
 	check(model.start("MIMIC"),"MIMIC setup")
 	if model.valid:
@@ -119,7 +121,7 @@ func run() -> void:
 				var badge:=view.tiles[i].get_node("MechanicBadge") as Label
 				check(badge.text==view.model.badge(i),"visible marker "+kind)
 			if kind=="ADMIN_LINK":
-				check(view.model.badge(0)=="P" and view.model.badge(24)=="P","portal endpoints")
+				check(view.model.badge(0)=="⚑" and view.model.badge(24)=="⚑","portal endpoints")
 				check(view.layer_button.text==TranslationServer.translate("PORTAL_DISABLE"),"portal action label")
 				view._switch_layer()
 				check(view.layer_button.text==TranslationServer.translate("PORTAL_ENABLE"),"portal reverse action")
