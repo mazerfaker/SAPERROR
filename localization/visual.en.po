@@ -784,7 +784,7 @@ msgid "COL_TITLE_MEMORY_02"
 msgstr "INCIDENT 17"
 
 msgid "COL_BODY_MEMORY_02"
-msgstr "MINE / INCIDENT REPORT 17\n\nThe damaged archive contains an operator signature identical to the current session. The previous clearance log predates today's authorization.\n\nADMIN: Duplicate signature classified as corrupted data.\nECHO: Compare the signatures. The operator never left."
+msgstr "MINE / INCIDENT REPORT 17\n\nThe archive is still warm. Someone signed this report with the operator's hand — but the authorization belongs to a session that ended long before this one.\n\nADMIN: The duplicate is a recording. Discard it.\nECHO: Then why does it remember the way home?\n\nA second signature appears beneath the first. The ink is dated tomorrow."
 
 msgid "COL_TITLE_MEMORY_05"
 msgstr "CONTAINMENT LOG"
@@ -796,7 +796,7 @@ msgid "COL_TITLE_MEMORY_08"
 msgstr "OPERATOR ECHO"
 
 msgid "COL_BODY_MEMORY_08"
-msgstr "MINE / RECOVERED OPERATOR RECORD\n\nThe same clearance procedure has been repeated under different authorization numbers. A voice persists between resets. Its origin matches the operator archive.\n\nECHO: Stop the cycle, or rewrite the instruction that keeps it running."
+msgstr "MINE / RECOVERED OPERATOR RECORD\n\nThe recovery log begins halfway through a sentence. The operator's voice is present, though no microphone was active. Every reset returns the same unfinished words.\n\nECHO: You keep calling this a recovery. I remember the first time you left me here.\n\nThe final line is written in the operator's own signature: DO NOT RESTORE THE ORIGINAL."
 
 msgid "VIS_SAVE_RECOVERED"
 msgstr "Recovered a previous valid save. Some recent actions may be lost."
