@@ -101,6 +101,8 @@ var lamp_animation: bool=true
 var require_content_warning: bool=false
 var require_startup_language: bool=false
 var startup_language_pending: bool=false
+var player_name: String=""
+var name_entry: LineEdit
 var warning_acknowledged: bool=false
 var warning_pending: bool=false
 var warning_sound: bool=true
@@ -207,7 +209,7 @@ func _ready() -> void:
 	intro_rng.randomize()
 	_load_session()
 	warning_pending=require_content_warning and not warning_acknowledged
-	startup_language_pending=require_startup_language
+	startup_language_pending=require_startup_language and not bool(cfg.get_value("settings","language_setup_complete",false))
 	warning_sound=bool(cfg.get_value("settings","sound",true))
 	TranslationServer.set_locale("uk" if is_uk else "en")
 	theme = _terminal_theme()
@@ -221,7 +223,7 @@ func _ready() -> void:
 	bg.size = size
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	_show("warning" if warning_pending else ("startup_language" if startup_language_pending else "menu"))
+	_show("warning" if warning_pending else ("startup_language" if startup_language_pending else ("name_prompt" if player_name.is_empty() else "menu")))
 func _style(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
@@ -434,8 +436,8 @@ func _build_screen() -> void:
 func _build_terminal_header() -> void:
 	var title_text: String="SAPERROR"
 	var width: float=550.0
-	if screen=="startup_language":
-		title_text=tr("START_LANGUAGE_TITLE")
+	if screen in ["startup_language","name_prompt"]:
+		title_text=tr("START_LANGUAGE_TITLE") if screen=="startup_language" else "OPERATOR // IDENTIFICATION"
 		width=1059.0
 	elif screen in ["settings","audio","accessibility","resolution","confirm_run"]:
 		title_text=tr("VIS_SETTINGS")
@@ -753,6 +755,7 @@ func _load_session() -> void:
 	window_resolution=saved_resolution if saved_resolution is Vector2i and WINDOW_RESOLUTIONS.has(saved_resolution) else DEFAULT_WINDOW_RESOLUTION
 	window_fullscreen=bool(cfg.get_value("settings","window_fullscreen",true))
 	is_uk = bool(cfg.get_value("settings","uk",false))
+	player_name=str(cfg.get_value("player","name","")).strip_edges()
 	# Retired menu settings use the approved fixed defaults, even for old saves.
 	# Preserve the explicitly chosen first-launch safety preset (including legacy saves).
 	warning_acknowledged=bool(cfg.get_value("settings","warning_acknowledged",false))
@@ -848,6 +851,7 @@ func _save_session() -> void:
 	cfg.set_value("settings","window_resolution",window_resolution)
 	cfg.set_value("settings","window_fullscreen",window_fullscreen)
 	cfg.set_value("settings","uk",is_uk)
+	cfg.set_value("player","name",player_name)
 	cfg.set_value("settings","contrast",high_contrast)
 	cfg.set_value("settings","colorblind_mode",colorblind_mode)
 	cfg.set_value("settings","large_symbols",large_symbols)
@@ -964,7 +968,7 @@ func _show_outcome(won: bool) -> void:
 			ink=GREEN
 			fill=Color("244a30")
 		elif state==Board.Cell.FLAG:
-			value="P"
+			value="⚑"
 			ink=GREEN
 		elif state==Board.Cell.NEUTRALIZED:
 			value="×"
@@ -1507,7 +1511,7 @@ func _refresh() -> void:
 				edge = AMBER
 				desc = tr("VIS_PHANTOM_HIDDEN")
 		elif state == Board.Cell.FLAG:
-			cell_text = "P"
+			cell_text = "⚑"
 			color = GREEN
 			fill = Color("081a11")
 			edge = Color("53775d")
@@ -1563,7 +1567,7 @@ func _refresh() -> void:
 				b.add_theme_color_override(key,color)
 			last_visual_styles[i]=signature
 			refresh_style_writes+=1
-		var show_flag: bool=flag_tex!=null and cell_text=="P"
+		var show_flag: bool=flag_tex!=null and cell_text=="⚑"
 		var show_mine: bool=mine_tex!=null and state==Board.Cell.NEUTRALIZED and cell_text=="×"
 		if show_flag or show_mine: cell_text=""
 		# Match Classic clue sizing; keep compound mechanic markers inside the tile.
@@ -2327,6 +2331,7 @@ func _challenge() -> void:
 	challenge.emblem_host=header_emblem_slot
 	challenge.reduced_motion=reduced
 	challenge.kind=challenge_kind
+	challenge.player_name=player_name
 	var view_rect: Rect2=SceneLayout.rect("challenge_host/ViewHost",Rect2(80,180,1266,710))
 	challenge.position=view_rect.position
 	challenge.size=view_rect.size
@@ -2467,6 +2472,7 @@ func _campaign_boss() -> void:
 	trial.encounter_profile=profile
 	trial.encounter_seed=active_seed
 	trial.reward_id=economy.chosen_reward if campaign.reworked else ""
+	trial.player_name=player_name
 	if campaign.reworked: trial.encounter_title=id
 	elif id=="LOOP": trial.encounter_title="LOOP // %d/2" % (campaign.loop_phase+1)
 	elif id=="ADMIN": trial.encounter_title="ADMIN // %d/3" % (campaign.admin_phase+1)
@@ -2592,6 +2598,7 @@ func _campaign_archive() -> void:
 	trial.emblem_host=header_emblem_slot
 	trial.reduced_motion=reduced
 	trial.kind=Campaign.ARCHIVES[sector_number]
+	trial.player_name=player_name
 	trial.campaign_encounter=true
 	trial.encounter_hp=Profiles.HP[profile]
 	var view_rect: Rect2=SceneLayout.rect("campaign_archive/ViewHost",Rect2(80,180,1266,710))
@@ -2659,6 +2666,7 @@ func _rewrite_trial() -> void:
 	trial.emblem_host=header_emblem_slot
 	trial.reduced_motion=reduced
 	trial.kind="REWRITE"
+	trial.player_name=player_name
 	trial.campaign_encounter=true
 	trial.encounter_hp=Profiles.HP[profile]
 	var view_rect: Rect2=SceneLayout.rect("rewrite_trial_host/ViewHost",Rect2(80,180,1266,710))
@@ -2964,11 +2972,34 @@ func _accept_startup_language() -> void:
 	if not startup_language_pending or screen!="startup_language": return
 	startup_language_pending=false
 	cfg.set_value("settings","uk",is_uk)
+	cfg.set_value("settings","language_setup_complete",true)
 	# If safety acknowledgement is still pending, its existing save path
 	# records the locale together with the user's safe-display preferences.
 	_save_session()
-	_show("warning" if warning_pending else "menu")
+	_show("name_prompt" if player_name.is_empty() else ("warning" if warning_pending else "menu"))
 	startup_language_accepted.emit()
+
+func _player_name_prompt() -> void:
+	_label("OPERATOR // IDENTIFICATION",Rect2(124,220,1170,70),page,38,GREEN,"startup_language/prompt")
+	_label("ENTER YOUR CALLSIGN. THIS NAME WILL BE USED BY SYSTEM ENTITIES.",Rect2(124,315,1170,72),page,23,DIM,"startup_language/note")
+	name_entry=LineEdit.new()
+	name_entry.name="OperatorName"
+	name_entry.text=player_name
+	name_entry.placeholder_text="OPERATOR"
+	name_entry.max_length=24
+	name_entry.add_theme_font_size_override("font_size",28)
+	_place(name_entry,Rect2(300,430,770,68),page,"startup_language/name_entry")
+	var accept:=_button("CONFIRM",Rect2(438,590,550,76),page,_accept_player_name,28,"startup_language/next")
+	accept.name="OperatorNameConfirm"
+func _accept_player_name() -> void:
+	if screen!="name_prompt" or not is_instance_valid(name_entry): return
+	var candidate:=name_entry.text.strip_edges()
+	if candidate.is_empty() or candidate.length()>24 or candidate.contains("Ё") or candidate.contains("ё") or candidate.contains("Ы") or candidate.contains("ы") or candidate.contains("Э") or candidate.contains("э") or candidate.contains("Ъ") or candidate.contains("ъ"):
+		name_entry.placeholder_text="INVALID CALLSIGN // TRY AGAIN"
+		return
+	player_name=candidate
+	_save_session()
+	_show("warning" if warning_pending else "menu")
 
 func _content_warning() -> void:
 	_label(tr("RC_WARNING_TITLE"), Rect2(124,210,1170,74), page, 42, AMBER, "content_warning/rc_warning_title")
