@@ -2588,8 +2588,13 @@ func _campaign_archive() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
 	if campaign.compact:
 		var record: String="MEMORY_%02d" % sector_number
-		var text_record:=_label(tr("COL_BODY_"+record), Rect2(124,320,1170,380), page, 30, GREEN, "campaign_archive/text_record")
+		var lines: PackedStringArray=tr("COL_BODY_"+record).split("\n",true)
+		var record_heading:=_label(lines[0] if not lines.is_empty() else "",Rect2(124,226,1170,58),page,27,AMBER,"campaign_archive/text_heading")
+		record_heading.name="RecoveredRecordHeading"
+		var body_text: String="\n".join(lines.slice(1)) if lines.size()>1 else ""
+		var text_record:=_label(body_text,Rect2(124,300,1170,390),page,28,GREEN,"campaign_archive/text_record")
 		text_record.name="RecoveredRecord"
+		_animate_transmission(record_heading)
 		_animate_transmission(text_record)
 		var save_record:=_button(tr("COMPACT_KEEP"), Rect2(124,810,570,60), page, _keep_compact_archive, 27, "campaign_archive/save_record")
 		save_record.name="KeepRecord"
@@ -2817,8 +2822,14 @@ func _archive_preview() -> void:
 	if not Collection.RECORDS.has(archive_preview) or not collection.archives.has(archive_preview):
 		_show("archives")
 		return
-	var record:=_label(tr("COL_BODY_"+archive_preview), Rect2(124,320,1170,380), page, 30, GREEN, "archive_preview/record")
+	var lines: PackedStringArray=tr("COL_BODY_"+archive_preview).split("\n",true)
+	var record_heading:=_label(lines[0] if not lines.is_empty() else "",Rect2(124,226,1170,58),page,27,AMBER,"archive_preview/record_heading")
+	record_heading.name="ArchiveHeading"
+	var body_text: String="\n".join(lines.slice(1)) if lines.size()>1 else ""
+	var record:=_label(body_text,Rect2(124,300,1170,390),page,28,GREEN,"archive_preview/record")
 	record.name="ArchiveText"
+	_animate_transmission(record_heading)
+	_animate_transmission(record)
 	_label(tr("COLLECTION_READ_ONLY"), Rect2(124,727,1170,50), page, 24, DIM, "archive_preview/collection_read_only")
 	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("archives"), 27, "archive_preview/vis_back")
 
