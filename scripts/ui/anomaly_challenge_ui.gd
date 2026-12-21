@@ -143,7 +143,7 @@ func restart(reset_model: bool=true) -> void:
 		intro_label.text += "  "+player_name.strip_edges()
 	if figma_sidebar: title_label.hide()
 	elif figma_compact_lab: title_label.text=tr("CH_AUTHORED")
-	if BossEmblem.ART.has(identity):
+	if BossEmblem.ART.has(identity) and not (kind=="NULL" and not campaign_encounter):
 		title_label.add_theme_color_override("font_color",BossEmblem.TINTS[identity])
 		emblem=BossEmblem.new()
 		emblem.boss_id=identity
