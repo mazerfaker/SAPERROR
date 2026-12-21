@@ -46,7 +46,7 @@ var frozen_settings: Array=[]
 # Preserve campaign encounter state across in-process exit/resume; no new save format for trials.
 var suspended_trial: Challenge
 var suspended_trial_key: String=""
-const PAUSABLE := ["game","classic_play","campaign_intro","shop","campaign_boss","challenge","campaign_archive","rewrite_trial"]
+const PAUSABLE := ["game","classic_play","campaign_intro","shop","campaign_boss","free_boss","challenge","campaign_archive","rewrite_trial"]
 const SETTINGS_PAGES := ["settings","audio","resolution"]
 var profile_detail: Label
 var profile_hearts: Hearts
@@ -104,6 +104,8 @@ var startup_language_pending: bool=false
 var player_name: String=""
 var name_entry: LineEdit
 var current_run_mode: String="ENDLESS"
+var free_boss_kind: String=""
+var free_boss_defeated: bool=false
 var endless_records: Array[Dictionary]=[]
 var free_records: Array[Dictionary]=[]
 var warning_acknowledged: bool=false
@@ -643,6 +645,8 @@ func _profile_details(i: int) -> void:
 func _start_profile(next_profile: int, story: bool = false, finite: bool = false, reward_mode: bool = false) -> void:
 	if protocol_active: return
 	current_run_mode="CAMPAIGN" if story else ("FREE" if finite else "ENDLESS")
+	free_boss_kind=""
+	free_boss_defeated=false
 	# Generate once per new run, before the initial checkpoint and save.
 	var previous_seed: int = active_seed
 	var rng := RandomNumberGenerator.new()
@@ -697,7 +701,15 @@ func _advance_sector() -> void:
 	if not campaign.active and current_run_mode in ["FREE","ENDLESS"]:
 		_record_leaderboard(current_run_mode,sector_number)
 	if finite_run and sector_number>=10:
-		_show("free_complete")
+		if not free_boss_defeated:
+			if free_boss_kind.is_empty():
+				var boss_rng:=RandomNumberGenerator.new()
+				boss_rng.randomize()
+				free_boss_kind=Challenge.KINDS[boss_rng.randi_range(0,Challenge.KINDS.size()-1)]
+				_save_session()
+			_show("free_boss")
+		else:
+			_show("free_complete")
 		return
 	if campaign.active:
 		if campaign.archive_pending(sector_number):
@@ -767,6 +779,8 @@ func _load_session() -> void:
 	is_uk = bool(cfg.get_value("settings","uk",false))
 	player_name=str(cfg.get_value("player","name","")).strip_edges()
 	current_run_mode=str(cfg.get_value("run","mode","ENDLESS"))
+	free_boss_kind=str(cfg.get_value("run","free_boss_kind",""))
+	free_boss_defeated=bool(cfg.get_value("run","free_boss_defeated",false))
 	endless_records.clear()
 	free_records.clear()
 	var saved_endless: Variant=cfg.get_value("stats","endless_records",[])
@@ -874,6 +888,8 @@ func _save_session() -> void:
 	cfg.set_value("settings","uk",is_uk)
 	cfg.set_value("player","name",player_name)
 	cfg.set_value("run","mode",current_run_mode)
+	cfg.set_value("run","free_boss_kind",free_boss_kind)
+	cfg.set_value("run","free_boss_defeated",free_boss_defeated)
 	cfg.set_value("stats","endless_records",endless_records)
 	cfg.set_value("stats","free_records",free_records)
 	cfg.set_value("settings","contrast",high_contrast)
@@ -2555,6 +2571,40 @@ func _campaign_boss() -> void:
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
 	if trial.kind!="ADMIN_LINK": _play_immersion(Immersion.identity(trial.kind),true)
+
+func _free_boss() -> void:
+	if current_run_mode!="FREE" or free_boss_kind not in Challenge.KINDS:
+		_show("free_complete")
+		return
+	var trial:=ChallengeUI.new()
+	trial.emblem_host=header_emblem_slot
+	trial.reduced_motion=reduced
+	trial.kind=free_boss_kind
+	trial.boss_identity=BossEmblem.resolve(free_boss_kind)
+	trial.player_name=player_name
+	trial.campaign_encounter=true
+	trial.encounter_hp=Profiles.HP[profile]
+	trial.encounter_seed=active_seed
+	var view_rect: Rect2=SceneLayout.rect("campaign_boss_host/ViewHost",Rect2(80,180,1266,710))
+	trial.position=view_rect.position
+	trial.size=view_rect.size
+	trial.theme=theme
+	trial.high_contrast=high_contrast
+	trial.colorblind_mode=colorblind_mode
+	trial.large_symbols=large_symbols
+	trial.text_scale=text_scale
+	trial.back.connect(func(): _show("menu"))
+	trial.clicked.connect(func(): audio.play_event("key"))
+	trial.ui_clicked.connect(func(): audio.play_event("menu_click"))
+	trial.encounter_won.connect(func():
+		if screen!="free_boss" or not trial.model.won(): return
+		free_boss_defeated=true
+		_save_session()
+		_show("free_complete"))
+	active_trial=trial
+	_wire_trial_immersion(trial)
+	page.add_child(trial)
+	_play_immersion(Immersion.identity(free_boss_kind),true)
 
 func _campaign_boundary() -> void:
 	_label("ACT IV // ADMIN", Rect2(124,215,1170,80), page, 42, AMBER, "campaign_boundary/label")
