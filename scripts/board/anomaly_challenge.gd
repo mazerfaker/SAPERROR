@@ -102,7 +102,27 @@ func _build_magnet_pairs(seed_value: int) -> bool:
 		magnet_mask=alternate_mask
 		certificates.append(proof)
 		return true
-	return false
+	# Keep a certified fallback so an unlucky seed never makes the trial unavailable.
+	var fallback_proof: Dictionary=Validator.certify(SIZE,SIZE,make_mask(MAGNET_MASK),FIRST,[Rules.Rule.CLASSIC])
+	if fallback_proof.is_empty(): return false
+	magnet_pairs=[PackedInt32Array([1,2])]
+	var fallback_used: Dictionary={1:true,2:true}
+	var fallback_pool: Array[Vector2i]=candidates.duplicate()
+	for i in range(fallback_pool.size()-1,0,-1):
+		var j: int=rng.randi_range(0,i)
+		var swap: Vector2i=fallback_pool[i]
+		fallback_pool[i]=fallback_pool[j]
+		fallback_pool[j]=swap
+	for candidate in fallback_pool:
+		if fallback_used.has(candidate.x) or fallback_used.has(candidate.y): continue
+		magnet_pairs.append(PackedInt32Array([candidate.x,candidate.y]))
+		fallback_used[candidate.x]=true
+		fallback_used[candidate.y]=true
+		if magnet_pairs.size()>=6: break
+	if magnet_pairs.size()<2: return false
+	magnet_mask=make_mask(MAGNET_MASK)
+	certificates.append(fallback_proof)
+	return true
 func make_mask(mines: Array) -> PackedByteArray:
 	var mask := PackedByteArray()
 	mask.resize(SIZE*SIZE)
