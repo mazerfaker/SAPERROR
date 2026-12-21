@@ -2611,6 +2611,7 @@ func _free_boss() -> void:
 		free_boss_defeated=true
 		_save_session()
 		_show("free_complete"))
+	_restore_trial_view(trial)
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
