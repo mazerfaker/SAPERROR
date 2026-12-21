@@ -1094,7 +1094,7 @@ func _round_route_preview() -> String:
 		var boss: String=campaign.boss_pending(sector_number)
 		if not boss.is_empty(): return tr("CAM_BOSS")+" // "+boss
 		if sector_number>=10: return tr("CAM_FINAL_CHOICE")
-	if finite_run and sector_number>0 and sector_number%10==0: return tr("CAM_BOSS")+" // "+(free_boss_kind if not free_boss_kind.is_empty() else tr("MODE_FREE_COMPLETE"))
+	if finite_run and sector_number>0 and sector_number%10==0: return tr("CAM_BOSS")+" // "+(free_boss_kind if not free_boss_kind.is_empty() else tr("MODE_FREE_BOSS"))
 	return tr("VIS_SECTOR")+" %02d" % (sector_number+1)
 
 func _record_leaderboard(mode: String, levels: int) -> void:
