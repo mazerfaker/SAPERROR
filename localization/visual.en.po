@@ -1578,3 +1578,6 @@ msgstr "ENDLESS"
 
 msgid "LEADERBOARD_FREE"
 msgstr "FREE RUN"
+
+msgid "MODE_FREE_BOSS"
+msgstr "RANDOM BOSS"
