@@ -28,6 +28,7 @@ var keep_model_on_ready: bool=false
 var campaign_encounter: bool = false
 var guided_encounter: bool=false
 var reworked_encounter: bool=false
+var uses_reworked_boss_mode: bool=false
 var encounter_profile: int=1
 var encounter_seed: int=1701
 var authored_seed: int=0
@@ -107,7 +108,8 @@ func restart(reset_model: bool=true) -> void:
 	tiles.clear()
 	if reset_model:
 		completion_reported=false
-		if reworked_encounter:
+		uses_reworked_boss_mode=reworked_encounter and kind in ["WATCHER","LIAR","LOOP","ADMIN"]
+		if uses_reworked_boss_mode:
 			model.start_reworked(kind,encounter_hp,encounter_profile,encounter_seed,reward_id)
 		else:
 			if not campaign_encounter:
@@ -116,10 +118,10 @@ func restart(reset_model: bool=true) -> void:
 				var previous_seed:=authored_seed
 				authored_seed=seed_rng.randi()
 				while authored_seed==previous_seed: authored_seed=seed_rng.randi()
-			model.start(kind,encounter_hp if campaign_encounter else 3,authored_seed if not campaign_encounter else -1)
+			model.start(kind,encounter_hp if campaign_encounter else 3,encounter_seed if campaign_encounter else authored_seed)
 	var identity: String=boss_identity if not boss_identity.is_empty() else BossEmblem.resolve(kind)
 	emblem=null
-	figma_sidebar=reworked_encounter and is_instance_valid(emblem_host)
+	figma_sidebar=uses_reworked_boss_mode and is_instance_valid(emblem_host)
 	figma_compact_lab=not campaign_encounter and is_instance_valid(emblem_host) and kind in ["MIMIC","NULL","INSTABILITY"]
 	sidebar=null
 	board_grid=null
@@ -137,8 +139,8 @@ func restart(reset_model: bool=true) -> void:
 		sidebar.add_theme_stylebox_override("panel",panel_style)
 		body.add_child(sidebar)
 	var text_width: float=1060.0 if not identity.is_empty() and not is_instance_valid(emblem_host) else 1266.0
-	var title_label:=label((encounter_title if not encounter_title.is_empty() else kind)+" // "+tr("RC7_BOSS_TITLE" if reworked_encounter else "CH_AUTHORED"), Vector2(0,0), Vector2(text_width,56), 36, "trial_standard/title_label")
-	intro_label=label(tr("RC7_BOSS_"+kind if reworked_encounter else "CH_"+kind+"_INTRO"), Vector2(0,62), Vector2(text_width,92), 24 if not identity.is_empty() else 26, "trial_standard/intro_label")
+	var title_label:=label((encounter_title if not encounter_title.is_empty() else kind)+" // "+tr("RC7_BOSS_TITLE" if uses_reworked_boss_mode else "CH_AUTHORED"), Vector2(0,0), Vector2(text_width,56), 36, "trial_standard/title_label")
+	intro_label=label(tr("RC7_BOSS_"+kind if uses_reworked_boss_mode else "CH_"+kind+"_INTRO"), Vector2(0,62), Vector2(text_width,92), 24 if not identity.is_empty() else 26, "trial_standard/intro_label")
 	if campaign_encounter and not player_name.strip_edges().is_empty():
 		intro_label.text += "  "+player_name.strip_edges()
 	if figma_sidebar: title_label.hide()
@@ -170,8 +172,8 @@ func restart(reset_model: bool=true) -> void:
 			grid.size=Vector2.ONE*slot
 		elif figma_compact_lab:
 			grid.position.y=116 if kind=="MIMIC" else (108 if kind=="NULL" else 118)
-		var gap: int=4 if reworked_encounter else 5
-		var default_cell: int=floori((slot-(grid.columns-1)*gap)/grid.columns) if reworked_encounter else 84
+		var gap: int=4 if uses_reworked_boss_mode else 5
+		var default_cell: int=floori((slot-(grid.columns-1)*gap)/grid.columns) if uses_reworked_boss_mode else 84
 		var default_extent: float=slot if figma_sidebar else float(default_cell*grid.columns+gap*(grid.columns-1))
 		var field: Rect2=SceneLayout.rect("trial_campaign/TrialBoard" if figma_sidebar else ("trial_compact/TrialBoard" if figma_compact_lab else "trial_standard/TrialBoard"),Rect2(grid.position,Vector2.ONE*default_extent))
 		grid.position=field.position
@@ -196,7 +198,7 @@ func restart(reset_model: bool=true) -> void:
 			var tag:=Label.new()
 			tag.name="MechanicBadge"
 			tag.position=Vector2(4,1)
-			tag.add_theme_font_size_override("font_size",11 if reworked_encounter else 16)
+			tag.add_theme_font_size_override("font_size",11 if uses_reworked_boss_mode else 16)
 			tag.mouse_filter=Control.MOUSE_FILTER_IGNORE
 			tile.add_child(tag)
 		info=label("", Vector2(515,166), Vector2(720,70 if guided_encounter else 116), 26 if guided_encounter else 29, "trial_standard/info")
@@ -211,14 +213,14 @@ func restart(reset_model: bool=true) -> void:
 		sensor_buttons.clear()
 		signal_button=null
 		reward_hint_button=null
-		if reworked_encounter:
+		if uses_reworked_boss_mode:
 			signal_button=button(tr("RC7_RESTORE_SIGNAL"), Vector2(515,530), Vector2(350,56), func(): model.restore_signal(); refresh(), "trial_standard/signal_button")
 			if reward_id=="ASSISTANT": reward_hint_button=button(tr("VIS_HINT"), Vector2(875,530), Vector2(360,56), func(): model.reward_hint(); refresh(), "trial_standard/reward_hint_button")
-		if not reworked_encounter and kind=="LIAR":
+		if not uses_reworked_boss_mode and kind=="LIAR":
 			for index in range(3):
 				sensor_buttons.append(button(tr("CH_SENSOR_NAME") % "ABC".substr(index,1), Vector2(515+index*240,530), Vector2(225,56), _select_sensor.bind(index), "trial_standard/ch_sensor_name"))
 		if kind in ["DOUBLE","ADMIN_LINK","INSTABILITY","MAGNET"]: layer_button=button("PARALLEL: A", Vector2(515,530), Vector2(720,56), _switch_layer, "trial_standard/layer_button")
-		if not reworked_encounter and kind=="WATCHER": journal_button=button(tr("VIS_JOURNAL"), Vector2(515,530), Vector2(720,56), _journal, "trial_standard/journal_button")
+		if not uses_reworked_boss_mode and kind=="WATCHER": journal_button=button(tr("VIS_JOURNAL"), Vector2(515,530), Vector2(720,56), _journal, "trial_standard/journal_button")
 		if kind=="NULL": scan_button=button(tr("VIS_HINT"), Vector2(515,530), Vector2(720,56), _scan, "trial_standard/scan_button")
 	else:
 		label(tr("CH_INVALID"), Vector2(25,180), Vector2(1100,120), 30, "trial_standard/ch_invalid")
@@ -361,11 +363,11 @@ func refresh() -> void:
 	info.add_theme_font_size_override("font_size",Access.fit_font(info.get_theme_font("font"),info.text,SceneLayout.point(info,26 if figma_sidebar else 29),text_scale,info.size,true))
 	readout.text=model.details()
 	if guided_encounter and is_instance_valid(coach):
-		var key: String="RC7_SIGNAL_HELP" if reworked_encounter else "BOSS_COACH_"+kind
+		var key: String="RC7_SIGNAL_HELP" if uses_reworked_boss_mode else "BOSS_COACH_"+kind
 		if model.won(): key="BOSS_COACH_WIN"
 		elif model.lost(): key="BOSS_COACH_LOSS"
-		elif not reworked_encounter and kind=="WATCHER" and model.journal_open: key="BOSS_COACH_WATCHER_OPEN"
-		elif not reworked_encounter and kind=="LIAR" and model.liar_solved: key="BOSS_COACH_LIAR_DONE"
+		elif not uses_reworked_boss_mode and kind=="WATCHER" and model.journal_open: key="BOSS_COACH_WATCHER_OPEN"
+		elif not uses_reworked_boss_mode and kind=="LIAR" and model.liar_solved: key="BOSS_COACH_LIAR_DONE"
 		elif kind=="DOUBLE" and b.won(): key="BOSS_COACH_DOUBLE_SWITCH"
 		coach.text=tr(key)+((" "+player_name.strip_edges()) if not player_name.strip_edges().is_empty() else "")
 		coach.tooltip_text=coach.text
@@ -423,7 +425,7 @@ func refresh() -> void:
 		fill=visual.get("fill",fill)
 		var edge: Color=Color("edc27b") if marked else visual.get("edge",Color("53775d"))
 		if kind=="ADMIN_LINK" and marked: edge=Color("7ac5d0") if b.portal_enabled else Color("53775d")
-		if reworked_encounter or visual.has("ink"):
+		if uses_reworked_boss_mode or visual.has("ink"):
 			var ink: Color=Access.readable(Color("edc27b") if model.corruption.has(i) else visual.get("ink",Color("729b79") if figma_sidebar and state==Board.Cell.CLOSED else Color("b6edb1")),high_contrast)
 			for key in ["font_color","font_disabled_color","font_hover_color","font_pressed_color","font_focus_color"]: tile.add_theme_color_override(key,ink)
 		if kind=="DOUBLE" and marked: edge=Color("7ac5d0") if marker=="A" else Color("edc27b")
