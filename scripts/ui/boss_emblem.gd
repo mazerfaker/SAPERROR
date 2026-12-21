@@ -22,7 +22,7 @@ const CAMPAIGN_SLOTS := {
 	"LIAR": Rect2(1263,44,79.2147293,88),
 	"WATCHER": Rect2(1239.0576172,51.0589600,91.9430389,91.9520340)
 }
-const TINTS := {"WATCHER":Color("a1d8a0"),"LIAR":Color("e5b86c"),"LOOP":Color("a0c2c4"),"ADMIN":Color("d36c60"),"DOUBLE":Color("a0c2c4"),"MIMIC":Color("b3ce9a"),"NULL":Color("94a9b7"),"INSTABILITY":Color("d4b27b"),"MAGNET":Color("d08d7d"),"REWRITE":Color("a0c2c4")}
+const TINTS := {"WATCHER":Color("b6edb1"),"LIAR":Color("b6edb1"),"LOOP":Color("b6edb1"),"ADMIN":Color("b6edb1"),"DOUBLE":Color("b6edb1"),"MIMIC":Color("b6edb1"),"NULL":Color("b6edb1"),"INSTABILITY":Color("b6edb1"),"MAGNET":Color("b6edb1"),"REWRITE":Color("b6edb1")}
 var boss_id: String="WATCHER"
 var reduced_motion: bool=false
 var phase: float=0.0
