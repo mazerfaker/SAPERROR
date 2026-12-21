@@ -230,7 +230,7 @@ func _ready() -> void:
 	bg.size = size
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	_show("warning" if warning_pending else ("startup_language" if startup_language_pending else ("name_prompt" if name_prompt_pending else "menu")))
+	_show("startup_language" if startup_language_pending else ("name_prompt" if name_prompt_pending else ("warning" if warning_pending else "menu")))
 func _style(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
