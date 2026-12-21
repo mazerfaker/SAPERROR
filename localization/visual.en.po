@@ -703,7 +703,7 @@ msgid "MODE_DESC"
 msgstr "Campaign, Free Run and Endless replace the current run. Free Run unlocks after one ending; Endless unlocks after all three. Classic is independent."
 
 msgid "MODE_FREE_TEN"
-msgstr "FREE RUN [10 SECTORS]"
+msgstr "FREE RUN // RANDOM BOSS EVERY 10 SECTORS"
 
 msgid "MODE_ENDLESS"
 msgstr "ENDLESS [UNBOUNDED]"
