@@ -1551,3 +1551,18 @@ msgstr "Кого ми зітремо першим?"
 
 msgid "BOSS_LINE_REWRITE_2"
 msgstr "Твоя пам’ять доступна для запису."
+
+msgid "PLAYER_NAME_TITLE"
+msgstr "ОПЕРАТОР // ІДЕНТИФІКАЦІЯ"
+
+msgid "PLAYER_NAME_DESC"
+msgstr "ВВЕДИ ПОЗИВНИЙ. СИСТЕМНІ СУТНОСТІ ЗВЕРТАТИМУТЬСЯ ДО ТЕБЕ ЗА НИМ."
+
+msgid "PLAYER_NAME_CONFIRM"
+msgstr "ПІДТВЕРДИТИ"
+
+msgid "PLAYER_NAME_PLACEHOLDER"
+msgstr "ОПЕРАТОР"
+
+msgid "PLAYER_NAME_INVALID"
+msgstr "НЕКОРЕКТНИЙ ПОЗИВНИЙ // СПРОБУЙ ЩЕ РАЗ"
