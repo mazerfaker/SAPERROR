@@ -790,7 +790,7 @@ msgid "COL_TITLE_MEMORY_05"
 msgstr "CONTAINMENT LOG"
 
 msgid "COL_BODY_MEMORY_05"
-msgstr "MINE / INTERNAL SECURITY LOG\n\nADMIN isolated fragments of operator memory to preserve the experiment. The deletion command was rejected: archived records are required for recovery.\n\nECHO: What the system calls corruption may be the only record of what happened."
+msgstr "MINE / INTERNAL SECURITY LOG\n\nADMIN sealed fragments of the operator memory behind a containment wall. The order was signed before the operator entered the facility. The wall is now answering requests from inside.\n\nADMIN: Isolation is preservation. Do not open the partition.\nECHO: I can hear the operator counting from the other side. There are more voices than there were people."
 
 msgid "COL_TITLE_MEMORY_08"
 msgstr "OPERATOR ECHO"
