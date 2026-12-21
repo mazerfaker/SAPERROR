@@ -14,6 +14,7 @@ const MIMIC_ZONE := [0,2,4,14,20,22,24]
 const NULL_ZONE := [0,1,2,3,4,9,14,19,20,21,22,23,24]
 const MAGNET_SWAP := Vector2i(1,2)
 const MAGNET_MASK := [0,2,14,21]
+const MAGNET_BASE_MASK := [7,11,13,17]
 const EXTRA_KINDS := ["LOOP_B","ADMIN_LINK","REWRITE"]
 const LIAR_ROWS := [0,2,4]
 const DOUBLE_LINKS := [Vector2i(11,13),Vector2i(13,11)]
@@ -153,7 +154,7 @@ func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
 	valid=false
 	loop_zone.assign([15,16,17,18,19,20,21,22,23,24] if kind=="LOOP_B" else [0,1,2,3,4,5,6,7,8,9])
 	if kind not in KINDS and kind not in EXTRA_KINDS: return false
-	var selected_mask: Array=MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A
+	var selected_mask: Array=MAGNET_BASE_MASK if kind=="MAGNET" else (MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A)
 	if seed_value>=0 and kind in ["LOOP","WATCHER","LIAR","MIMIC","NULL","INSTABILITY"]:
 		var layout_rng:=RandomNumberGenerator.new()
 		layout_rng.seed=seed_value
