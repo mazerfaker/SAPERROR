@@ -40,7 +40,10 @@ static func flag(button: Button,tex: Texture2D,marked: bool) -> void:
 	var desired: Texture2D=tex if marked else null
 	if button.icon!=desired: button.icon=desired
 	if desired!=null:
-		button.modulate=Color("b6edb1")
+		button.add_theme_color_override("icon_normal_color",Color("b6edb1"))
+		button.add_theme_color_override("icon_hover_color",Color("b6edb1"))
+		button.add_theme_color_override("icon_pressed_color",Color("b6edb1"))
+		button.add_theme_color_override("icon_disabled_color",Color("729b79"))
 		button.text=""
 		button.expand_icon=true
 		button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -56,8 +59,6 @@ static func cell_icon(button: Button,flag_tex: Texture2D,mine_tex: Texture2D,sho
 		flag(button,mine_tex,true)
 	else:
 		flag(button,flag_tex,show_flag)
-	if not show_flag and not show_mine:
-		button.modulate=Color.WHITE
 
 static func review_mine(parent: Control,extent: Vector2) -> void:
 	var icon:=TextureRect.new()
