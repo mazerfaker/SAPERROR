@@ -103,6 +103,9 @@ var require_startup_language: bool=false
 var startup_language_pending: bool=false
 var player_name: String=""
 var name_entry: LineEdit
+var current_run_mode: String="ENDLESS"
+var endless_records: Array[Dictionary]=[]
+var free_records: Array[Dictionary]=[]
 var warning_acknowledged: bool=false
 var warning_pending: bool=false
 var warning_sound: bool=true
@@ -442,6 +445,9 @@ func _build_terminal_header() -> void:
 	elif screen in ["settings","audio","accessibility","resolution","confirm_run"]:
 		title_text=tr("VIS_SETTINGS")
 		width=1059.0
+	elif screen=="leaderboards":
+		title_text="RECORDS // LEADERBOARDS"
+		width=1059.0
 	elif screen=="profiles":
 		title_text=tr("VIS_DIFFICULTY")
 	elif screen in ["classic","classic_play"]:
@@ -636,6 +642,7 @@ func _profile_details(i: int) -> void:
 
 func _start_profile(next_profile: int, story: bool = false, finite: bool = false, reward_mode: bool = false) -> void:
 	if protocol_active: return
+	current_run_mode="CAMPAIGN" if story else ("FREE" if finite else "ENDLESS")
 	# Generate once per new run, before the initial checkpoint and save.
 	var previous_seed: int = active_seed
 	var rng := RandomNumberGenerator.new()
@@ -687,6 +694,8 @@ func _continue_run() -> void:
 	else: _show("game")
 func _advance_sector() -> void:
 	if protocol_active or not pending_sector: return
+	if not campaign.active and current_run_mode in ["FREE","ENDLESS"]:
+		_record_leaderboard(current_run_mode,sector_number)
 	if finite_run and sector_number>=10:
 		_show("free_complete")
 		return
@@ -757,6 +766,17 @@ func _load_session() -> void:
 	window_fullscreen=bool(cfg.get_value("settings","window_fullscreen",true))
 	is_uk = bool(cfg.get_value("settings","uk",false))
 	player_name=str(cfg.get_value("player","name","")).strip_edges()
+	current_run_mode=str(cfg.get_value("run","mode","ENDLESS"))
+	endless_records.clear()
+	free_records.clear()
+	var saved_endless: Variant=cfg.get_value("stats","endless_records",[])
+	var saved_free: Variant=cfg.get_value("stats","free_records",[])
+	if saved_endless is Array:
+		for item in saved_endless:
+			if item is Dictionary and not str(item.get("name","")).is_empty() and typeof(item.get("levels",0))==TYPE_INT: endless_records.append({"name":str(item["name"]),"levels":int(item["levels"])})
+	if saved_free is Array:
+		for item in saved_free:
+			if item is Dictionary and not str(item.get("name","")).is_empty() and typeof(item.get("levels",0))==TYPE_INT: free_records.append({"name":str(item["name"]),"levels":int(item["levels"])})
 	# Retired menu settings use the approved fixed defaults, even for old saves.
 	# Preserve the explicitly chosen first-launch safety preset (including legacy saves).
 	warning_acknowledged=bool(cfg.get_value("settings","warning_acknowledged",false))
@@ -853,6 +873,9 @@ func _save_session() -> void:
 	cfg.set_value("settings","window_fullscreen",window_fullscreen)
 	cfg.set_value("settings","uk",is_uk)
 	cfg.set_value("player","name",player_name)
+	cfg.set_value("run","mode",current_run_mode)
+	cfg.set_value("stats","endless_records",endless_records)
+	cfg.set_value("stats","free_records",free_records)
 	cfg.set_value("settings","contrast",high_contrast)
 	cfg.set_value("settings","colorblind_mode",colorblind_mode)
 	cfg.set_value("settings","large_symbols",large_symbols)
@@ -1044,6 +1067,31 @@ func _round_route_preview() -> String:
 	if finite_run and sector_number>=10: return tr("MODE_FREE_COMPLETE")
 	return tr("VIS_SECTOR")+" %02d" % (sector_number+1)
 
+func _record_leaderboard(mode: String, levels: int) -> void:
+	if player_name.strip_edges().is_empty() or mode not in ["FREE","ENDLESS"]: return
+	var records: Array[Dictionary]=free_records if mode=="FREE" else endless_records
+	var updated: bool=false
+	for index in range(records.size()):
+		if str(records[index].get("name",""))==player_name:
+			records[index]["levels"]=maxi(int(records[index].get("levels",0)),levels)
+			updated=true
+			break
+	if not updated: records.append({"name":player_name,"levels":levels})
+	records.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return int(a.get("levels",0))>int(b.get("levels",0)))
+	while records.size()>10: records.pop_back()
+	if mode=="FREE": free_records=records
+	else: endless_records=records
+	_save_session()
+func _leaderboards() -> void:
+	_label("ENDLESS",Rect2(124,205,520,52),page,30,GREEN,"settings_video/leaderboard_endless")
+	_label("FREE RUN",Rect2(720,205,520,52),page,30,GREEN,"settings_video/leaderboard_free")
+	for i in range(10):
+		var left: String="%02d  %s  —  %d" % [i+1,str(endless_records[i].get("name","")),int(endless_records[i].get("levels",0))] if i<endless_records.size() else "%02d  —" % (i+1)
+		var right: String="%02d  %s  —  %d" % [i+1,str(free_records[i].get("name","")),int(free_records[i].get("levels",0))] if i<free_records.size() else "%02d  —" % (i+1)
+		_label(left,Rect2(124,270+i*48,520,42),page,20,DIM,"settings_video/leaderboard_endless_row")
+		_label(right,Rect2(720,270+i*48,520,42),page,20,DIM,"settings_video/leaderboard_free_row")
+	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("settings"),"settings_video/leaderboard_back")
+
 func _language() -> void:
 	if screen!="settings" or protocol_active: return
 	is_uk = not is_uk
@@ -1082,6 +1130,8 @@ func _settings() -> void:
 		_apply()
 		_show("settings"),27,"settings_video/colorblind_button")
 	cvd.name="ColorblindSetting"
+	var records_button:=_button("RECORDS // LEADERBOARDS",Rect2(124,716,1170,62),page,func(): _show("leaderboards"),26,"settings_video/leaderboards")
+	records_button.name="LeaderboardButton"
 	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
 	var restricted: bool=pause_origin=="game" and _simple_campaign()
 	var current: int=board.rule if pause_origin=="game" and board!=null else (_allowed_rule(preferred_rule) if restricted else preferred_rule)
