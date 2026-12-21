@@ -30,6 +30,7 @@ var guided_encounter: bool=false
 var reworked_encounter: bool=false
 var encounter_profile: int=1
 var encounter_seed: int=1701
+var authored_seed: int=0
 var reward_id: String=""
 var signal_button: Button
 var reward_hint_button: Button
@@ -106,8 +107,16 @@ func restart(reset_model: bool=true) -> void:
 	tiles.clear()
 	if reset_model:
 		completion_reported=false
-		if reworked_encounter: model.start_reworked(kind,encounter_hp,encounter_profile,encounter_seed,reward_id)
-		else: model.start(kind,encounter_hp if campaign_encounter else 3)
+		if reworked_encounter:
+			model.start_reworked(kind,encounter_hp,encounter_profile,encounter_seed,reward_id)
+		else:
+			if not campaign_encounter:
+				var seed_rng:=RandomNumberGenerator.new()
+				seed_rng.randomize()
+				var previous_seed:=authored_seed
+				authored_seed=seed_rng.randi()
+				while authored_seed==previous_seed: authored_seed=seed_rng.randi()
+			model.start(kind,encounter_hp if campaign_encounter else 3,authored_seed if not campaign_encounter else -1)
 	var identity: String=boss_identity if not boss_identity.is_empty() else BossEmblem.resolve(kind)
 	emblem=null
 	figma_sidebar=reworked_encounter and is_instance_valid(emblem_host)
