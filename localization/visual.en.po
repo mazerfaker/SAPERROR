@@ -790,13 +790,13 @@ msgid "COL_TITLE_MEMORY_05"
 msgstr "CONTAINMENT LOG"
 
 msgid "COL_BODY_MEMORY_05"
-msgstr "MINE / INTERNAL SECURITY LOG\n\nADMIN sealed fragments of the operator memory behind a containment wall. The order was signed before the operator entered the facility. The wall is now answering requests from inside.\n\nADMIN: Isolation is preservation. Do not open the partition.\nECHO: I can hear the operator counting from the other side. There are more voices than there were people."
+msgstr "MINE / INTERNAL SECURITY LOG\n\nADMIN sealed fragments of the operator memory behind a containment wall. The order was signed before the operator entered the facility. The wall is now answering requests from inside.\n\nWATCHER kept the first fragment. LIAR rewrote its timestamp. Neither was created by ADMIN; both were already listening when the infection arrived.\n\nADMIN: Isolation is preservation. Do not open the partition.\nECHO: I can hear the operator counting from the other side. There are more voices than there were people."
 
 msgid "COL_TITLE_MEMORY_08"
 msgstr "OPERATOR ECHO"
 
 msgid "COL_BODY_MEMORY_08"
-msgstr "MINE / RECOVERED OPERATOR RECORD\n\nThe recovery log begins halfway through a sentence. The operator's voice is present, though no microphone was active. Every reset returns the same unfinished words.\n\nECHO: You keep calling this a recovery. I remember the first time you left me here.\n\nThe final line is written in the operator's own signature: DO NOT RESTORE THE ORIGINAL."
+msgstr "MINE / RECOVERED OPERATOR RECORD\n\nThe recovery log begins halfway through a sentence. The operator's voice is present, though no microphone was active. Every reset returns the same unfinished words. LOOP is not restarting the system; it is replaying the last moment before the operator disappeared. MIMIC has learned the voice.\n\nECHO: You keep calling this a recovery. I remember the first time you left me here.\n\nThe final line is written in the operator's own signature: DO NOT RESTORE THE ORIGINAL."
 
 msgid "VIS_SAVE_RECOVERED"
 msgstr "Recovered a previous valid save. Some recent actions may be lost."
