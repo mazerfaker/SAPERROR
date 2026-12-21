@@ -688,13 +688,13 @@ msgid "CH_INST_RULE"
 msgstr "RULE"
 
 msgid "CH_MAGNET_INTRO"
-msgstr "The two closed M cells swap contents once. Confirm the swap before playing; the mine total stays the same."
+msgstr "2–6 adjacent pairs of closed cells are magnetically linked. Confirm the exchange before playing; the total mine count stays the same."
 
 msgid "CH_MAGNET_WARNING"
-msgstr "The M cells will swap. Confirm to begin."
+msgstr "The marked adjacent pairs will exchange contents. Confirm to begin."
 
 msgid "CH_MAGNET_COMMITTED"
-msgstr "Swap complete. Play normally."
+msgstr "Magnetic exchange complete. The field has shifted; continue carefully."
 
 msgid "CH_MAGNET_APPLY"
 msgstr "APPLY EXCHANGE"
