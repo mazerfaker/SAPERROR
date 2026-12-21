@@ -14,7 +14,6 @@ const MIMIC_ZONE := [0,2,4,14,20,22,24]
 const NULL_ZONE := [0,1,2,3,4,9,14,19,20,21,22,23,24]
 const MAGNET_SWAP := Vector2i(1,2)
 const MAGNET_MASK := [0,2,14,21]
-const MAGNET_BASE_MASK := [7,11,13,17]
 const EXTRA_KINDS := ["LOOP_B","ADMIN_LINK","REWRITE"]
 const LIAR_ROWS := [0,2,4]
 const DOUBLE_LINKS := [Vector2i(11,13),Vector2i(13,11)]
@@ -59,26 +58,16 @@ func _is_magnet_cell(index: int) -> bool:
 	return false
 func _build_magnet_pairs(seed_value: int) -> bool:
 	var current: Board=board()
-	var profiles: Dictionary={}
+	var candidates: Array[Vector2i]=[]
 	for index in range(current.cells.size()):
 		if current.cells[index]!=Board.Cell.CLOSED: continue
-		var profile_key: String=""
-		for opened in range(current.cells.size()):
-			if current.cells[opened]!=Board.Cell.OPEN: continue
-			profile_key += "1" if index in Rules.neighbors(SIZE,SIZE,opened,Rules.Rule.CLASSIC) else "0"
-		if not profiles.has(profile_key): profiles[profile_key]=[]
-		profiles[profile_key].append(index)
-	var candidates: Array[Vector2i]=[]
-	for group_value in profiles.values():
-		var group: Array=group_value
-		for index in group:
-			if index%SIZE<SIZE-1 and group.has(index+1): candidates.append(Vector2i(index,index+1))
-			if index/SIZE<SIZE-1 and group.has(index+SIZE): candidates.append(Vector2i(index,index+SIZE))
+		if index%SIZE<SIZE-1 and current.cells[index+1]==Board.Cell.CLOSED: candidates.append(Vector2i(index,index+1))
+		if index/SIZE<SIZE-1 and current.cells[index+SIZE]==Board.Cell.CLOSED: candidates.append(Vector2i(index,index+SIZE))
 	if candidates.size()<2: return false
 	var rng:=RandomNumberGenerator.new()
 	if seed_value<0: rng.randomize()
 	else: rng.seed=seed_value
-	for attempt in range(96):
+	for attempt in range(256):
 		var pool: Array[Vector2i]=candidates.duplicate()
 		for i in range(pool.size()-1,0,-1):
 			var j: int=rng.randi_range(0,i)
@@ -106,7 +95,7 @@ func _build_magnet_pairs(seed_value: int) -> bool:
 		if not changed: continue
 		var alternate:=Board.new(SIZE,SIZE,alternate_mask,starting_hp)
 		alternate.reveal(FIRST)
-		if alternate.cells!=current.cells or alternate.finished(): continue
+		if alternate.finished(): continue
 		var proof: Dictionary=Validator.certify(SIZE,SIZE,alternate_mask,FIRST,[Rules.Rule.CLASSIC])
 		if proof.is_empty(): continue
 		magnet_pairs=chosen
@@ -154,7 +143,7 @@ func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
 	valid=false
 	loop_zone.assign([15,16,17,18,19,20,21,22,23,24] if kind=="LOOP_B" else [0,1,2,3,4,5,6,7,8,9])
 	if kind not in KINDS and kind not in EXTRA_KINDS: return false
-	var selected_mask: Array=MAGNET_BASE_MASK if kind=="MAGNET" else (MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A)
+	var selected_mask: Array=MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A
 	if seed_value>=0 and kind in ["LOOP","WATCHER","LIAR","MIMIC","NULL","INSTABILITY"]:
 		var layout_rng:=RandomNumberGenerator.new()
 		layout_rng.seed=seed_value
@@ -418,8 +407,9 @@ func commit_magnet() -> bool:
 	if magnet_mask.size()!=SIZE*SIZE: return false
 	var alternate := Board.new(SIZE,SIZE,magnet_mask,b.hp)
 	alternate.reveal(FIRST)
-	if alternate.cells!=b.cells or alternate.mine_total!=b.mine_total: return false
+	if alternate.finished() or alternate.mine_total!=b.mine_total: return false
 	boards[0]=alternate
+	checkpoint=alternate.cells.duplicate()
 	magnet_committed=true
 	notice="CH_MAGNET_COMMITTED"
 	return true
