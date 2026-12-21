@@ -1436,7 +1436,7 @@ msgid "ACC_COLORBLIND"
 msgstr "Colorblind mode"
 
 msgid "ACC_COLORBLIND_HELP"
-msgstr "Cool cyan CRT and room, blue flags, amber mines, and distinct flag / × symbols. L marks linked cells."
+msgstr "All icons and symbols use monochrome CRT green. Flags and × share the same phosphor-green palette; L marks linked cells."
 
 msgid "MEMORY_STATUS_GUIDE"
 msgstr "Save all three records to unlock alternative endings."
