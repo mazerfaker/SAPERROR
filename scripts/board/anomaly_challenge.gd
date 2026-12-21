@@ -37,6 +37,8 @@ var checksum_values: Array[int] = []
 var liar_solved: bool = false
 var liar_bad: int = 1
 var magnet_committed: bool = false
+var magnet_pairs: Array[PackedInt32Array]=[]
+var magnet_mask: PackedByteArray
 var instability_triggered: bool = false
 var scan_used: bool = false
 var scan_cell: int = -1
@@ -50,6 +52,67 @@ var boost: String=""
 var shield_used: bool=false
 var stabilized: bool=false
 var hints_remaining: int=0
+func _is_magnet_cell(index: int) -> bool:
+	for pair in magnet_pairs:
+		if pair.has(index): return true
+	return false
+func _build_magnet_pairs(seed_value: int) -> bool:
+	var current: Board=board()
+	var profiles: Dictionary={}
+	for index in range(current.cells.size()):
+		if current.cells[index]!=Board.Cell.CLOSED: continue
+		var profile_key: String=""
+		for opened in range(current.cells.size()):
+			if current.cells[opened]!=Board.Cell.OPEN: continue
+			profile_key += "1" if index in Rules.neighbors(SIZE,SIZE,opened,Rules.Rule.CLASSIC) else "0"
+		if not profiles.has(profile_key): profiles[profile_key]=[]
+		profiles[profile_key].append(index)
+	var candidates: Array[Vector2i]=[]
+	for group_value in profiles.values():
+		var group: Array=group_value
+		for index in group:
+			if index%SIZE<SIZE-1 and group.has(index+1): candidates.append(Vector2i(index,index+1))
+			if index/SIZE<SIZE-1 and group.has(index+SIZE): candidates.append(Vector2i(index,index+SIZE))
+	if candidates.size()<2: return false
+	var rng:=RandomNumberGenerator.new()
+	if seed_value<0: rng.randomize()
+	else: rng.seed=seed_value
+	for attempt in range(96):
+		var pool: Array[Vector2i]=candidates.duplicate()
+		for i in range(pool.size()-1,0,-1):
+			var j: int=rng.randi_range(0,i)
+			var swap: Vector2i=pool[i]
+			pool[i]=pool[j]
+			pool[j]=swap
+		var target: int=rng.randi_range(2,6)
+		var chosen: Array[PackedInt32Array]=[]
+		var used: Dictionary={}
+		for candidate in pool:
+			if used.has(candidate.x) or used.has(candidate.y): continue
+			chosen.append(PackedInt32Array([candidate.x,candidate.y]))
+			used[candidate.x]=true
+			used[candidate.y]=true
+			if chosen.size()>=target: break
+		if chosen.size()!=target: continue
+		var alternate_mask: PackedByteArray=current._mask.duplicate()
+		var changed: bool=false
+		for pair in chosen:
+			var mine_a: int=alternate_mask[pair[0]]
+			var mine_b: int=alternate_mask[pair[1]]
+			alternate_mask[pair[0]]=mine_b
+			alternate_mask[pair[1]]=mine_a
+			if mine_a!=mine_b: changed=true
+		if not changed: continue
+		var alternate:=Board.new(SIZE,SIZE,alternate_mask,starting_hp)
+		alternate.reveal(FIRST)
+		if alternate.cells!=current.cells or alternate.finished(): continue
+		var proof: Dictionary=Validator.certify(SIZE,SIZE,alternate_mask,FIRST,[Rules.Rule.CLASSIC])
+		if proof.is_empty(): continue
+		magnet_pairs=chosen
+		magnet_mask=alternate_mask
+		certificates.append(proof)
+		return true
+	return false
 func make_mask(mines: Array) -> PackedByteArray:
 	var mask := PackedByteArray()
 	mask.resize(SIZE*SIZE)
@@ -82,6 +145,8 @@ func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
 	checksum_values.clear()
 	liar_solved=false
 	magnet_committed=false
+	magnet_pairs.clear()
+	magnet_mask.clear()
 	instability_triggered=false
 	scan_used=false
 	scan_cell=-1
@@ -100,13 +165,7 @@ func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
 		for link in DOUBLE_LINKS:
 			if boards[0].cells[link.x]!=Board.Cell.OPEN or boards[1].cells[link.y]!=Board.Cell.OPEN: return false
 	if kind=="MAGNET":
-		var alternate: PackedByteArray=make_mask(MAGNET_MASK)
-		var proof: Dictionary=Validator.certify(SIZE,SIZE,alternate,FIRST,[Rules.Rule.CLASSIC])
-		if proof.is_empty(): return false
-		var preview := Board.new(SIZE,SIZE,alternate,starting_hp)
-		preview.reveal(FIRST)
-		if preview.cells!=board().cells or preview.finished(): return false
-		certificates.append(proof)
+		if not _build_magnet_pairs(seed_value): return false
 	checkpoint=board().cells.duplicate()
 	if kind=="WATCHER":
 		var open_ids: Array[int] = []
@@ -355,7 +414,8 @@ func commit_magnet() -> bool:
 	if not valid or kind!="MAGNET" or magnet_committed or actions!=0: return false
 	var b: Board=board()
 	if b.cells[MAGNET_SWAP.x]!=Board.Cell.CLOSED or b.cells[MAGNET_SWAP.y]!=Board.Cell.CLOSED: return false
-	var alternate := Board.new(SIZE,SIZE,make_mask(MAGNET_MASK),b.hp)
+	if magnet_mask.size()!=SIZE*SIZE: return false
+	var alternate := Board.new(SIZE,SIZE,magnet_mask,b.hp)
 	alternate.reveal(FIRST)
 	if alternate.cells!=b.cells or alternate.mine_total!=b.mine_total: return false
 	boards[0]=alternate
@@ -395,7 +455,7 @@ func marker(index: int) -> String:
 	if reworked: return str(corruption.get(index,""))
 	if kind=="MIMIC" and index in MIMIC_ZONE and board().cells[index]==Board.Cell.CLOSED: return "MIMIC"
 	if kind=="NULL" and index in NULL_ZONE: return "NULL"
-	if kind=="MAGNET" and index in [MAGNET_SWAP.x,MAGNET_SWAP.y]: return "MAGNET"
+	if kind=="MAGNET" and _is_magnet_cell(index): return "MAGNET"
 	if index==scan_cell: return "SCAN"
 	if kind=="LIAR":
 		var row: int = index/SIZE
@@ -419,7 +479,7 @@ func badge(index: int) -> String:
 		if reopened.has(index): return "↺"
 		return ""
 	if kind=="ADMIN_LINK" and index in [0,24]: return "⚑"
-	if kind=="MAGNET" and index in [MAGNET_SWAP.x,MAGNET_SWAP.y]: return "M"
+	if kind=="MAGNET" and _is_magnet_cell(index): return "M"
 	if kind=="WATCHER":
 		for g in range(watcher_groups.size()):
 			for j in range(watcher_groups[g].size()):
