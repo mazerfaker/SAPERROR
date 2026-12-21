@@ -49,7 +49,7 @@ func _draw() -> void:
 	var scale_factor: float=minf(size.x/native_size.x,size.y/native_size.y)
 	var extent: Vector2=native_size*scale_factor
 	var rect:=Rect2((size-extent)*0.5,extent)
-	draw_texture_rect(tex,rect,false,Color.WHITE if ascii_frames.is_empty() else Color("729b79"))
+	draw_texture_rect(tex,rect,false,Color("b6edb1"))
 	if not reduced_motion and ascii_frames.is_empty():
 		var tint: Color=TINTS[boss_id]
 		tint.a=0.13
