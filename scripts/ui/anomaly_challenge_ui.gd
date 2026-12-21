@@ -11,6 +11,7 @@ const Challenge = preload("res://scripts/board/anomaly_challenge.gd")
 const Board = preload("res://scripts/board/state.gd")
 const BossEmblem = preload("res://scripts/ui/boss_emblem.gd")
 var boss_identity: String = ""
+var player_name: String = ""
 var reduced_motion: bool = false
 var emblem: BossEmblem
 # Embedded terminal views provide a dedicated slot outside the challenge body.
@@ -129,6 +130,8 @@ func restart(reset_model: bool=true) -> void:
 	var text_width: float=1060.0 if not identity.is_empty() and not is_instance_valid(emblem_host) else 1266.0
 	var title_label:=label((encounter_title if not encounter_title.is_empty() else kind)+" // "+tr("RC7_BOSS_TITLE" if reworked_encounter else "CH_AUTHORED"), Vector2(0,0), Vector2(text_width,56), 36, "trial_standard/title_label")
 	intro_label=label(tr("RC7_BOSS_"+kind if reworked_encounter else "CH_"+kind+"_INTRO"), Vector2(0,62), Vector2(text_width,92), 24 if not identity.is_empty() else 26, "trial_standard/intro_label")
+	if campaign_encounter and not player_name.strip_edges().is_empty():
+		intro_label.text += "  "+player_name.strip_edges()
 	if figma_sidebar: title_label.hide()
 	elif figma_compact_lab: title_label.text=tr("CH_AUTHORED")
 	if BossEmblem.ART.has(identity):
@@ -278,6 +281,10 @@ func _layout_authored_trial() -> void:
 		_fit_label(readout,Rect2(left,170,width,222),26,"trial_standard/readout")
 	_fit_button(back_button,Rect2(18,630,250,60),"trial_compact/back_button" if figma_compact_lab else "trial_standard/back_button")
 	_fit_button(retry_button,Rect2(left,412,300,60),"trial_compact/retry_button" if figma_compact_lab else "trial_standard/retry_button")
+	if is_instance_valid(layer_button):
+		_fit_button(layer_button,Rect2(left+315,412,width-315,60),"trial_standard/layer_button")
+	if is_instance_valid(scan_button):
+		_fit_button(scan_button,Rect2(left+315,412,width-315,60),"trial_standard/scan_button")
 	var style:=StyleBoxFlat.new()
 	style.bg_color=Color("26563f")
 	back_button.add_theme_stylebox_override("normal",style)
@@ -351,7 +358,7 @@ func refresh() -> void:
 		elif not reworked_encounter and kind=="WATCHER" and model.journal_open: key="BOSS_COACH_WATCHER_OPEN"
 		elif not reworked_encounter and kind=="LIAR" and model.liar_solved: key="BOSS_COACH_LIAR_DONE"
 		elif kind=="DOUBLE" and b.won(): key="BOSS_COACH_DOUBLE_SWITCH"
-		coach.text=tr(key)
+		coach.text=tr(key)+((" "+player_name.strip_edges()) if not player_name.strip_edges().is_empty() else "")
 		coach.tooltip_text=coach.text
 		coach.add_theme_font_size_override("font_size",Access.fit_font(coach.get_theme_font("font"),coach.text,SceneLayout.point(coach,23),text_scale,coach.size,true))
 	if is_instance_valid(layer_button):
@@ -389,14 +396,14 @@ func refresh() -> void:
 		var state: int=b.cells[i]
 		tile.text=model.display_clue(i) if state==Board.Cell.OPEN else ("⚑" if state==Board.Cell.FLAG else ("×" if state==Board.Cell.NEUTRALIZED else "·"))
 		if figma_sidebar and state==Board.Cell.OPEN and tile.text=="0": tile.text=""
-		if state==Board.Cell.FLAG: tile.text="P"
+		if state==Board.Cell.FLAG: tile.text="⚑"
 		if state==Board.Cell.OPEN and model.hidden(i): tile.text="?"
 		if state==Board.Cell.CLOSED and model.marker(i)=="MIMIC": tile.text="~"
 		var extent: Vector2=tile.custom_minimum_size
 		var clue_point: int=maxi(14,int(minf(extent.x,extent.y)*(0.76 if large_symbols else 0.62)))
 		var point: int=Access.fit_font(tile.get_theme_font("font"),tile.text,clue_point,1.0,extent-Vector2(8,8),false) if tile.text.length()>1 else clue_point
 		if tile.get_theme_font_size("font_size")!=point: tile.add_theme_font_size_override("font_size",point)
-		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="P",state==Board.Cell.NEUTRALIZED and tile.text=="×")
+		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="⚑",state==Board.Cell.NEUTRALIZED and tile.text=="×")
 		tile.disabled=model.done() or b.finished() or (kind=="MAGNET" and not model.magnet_committed)
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		if state==Board.Cell.NEUTRALIZED: fill=Color("491e19")
