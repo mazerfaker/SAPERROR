@@ -2379,6 +2379,7 @@ func _boss_intro() -> void:
 	var variant:=intro_rng.randi_range(0,2) if previous<0 else (previous+intro_rng.randi_range(1,2))%3
 	last_intro_lines[intro_boss_id]=variant
 	var caption:=tr("BOSS_LINE_%s_%d" % [intro_boss_id,variant])
+	if not player_name.strip_edges().is_empty(): caption+=" "+player_name.strip_edges()
 	var start:=_button(caption, Rect2(173,790,1080,72), page, func(): _show(intro_target), 30, "boss_intro/start")
 	start.name="BossIntroContinue"
 	# The default button tooltip would reveal the line before it is typed.
