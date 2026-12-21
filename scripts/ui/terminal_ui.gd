@@ -714,16 +714,13 @@ func _advance_sector() -> void:
 	if protocol_active or not pending_sector: return
 	if not campaign.active and current_run_mode in ["FREE","ENDLESS"]:
 		_record_leaderboard(current_run_mode,sector_number)
-	if finite_run and sector_number>=10:
-		if not free_boss_defeated:
-			if free_boss_kind.is_empty():
-				var boss_rng:=RandomNumberGenerator.new()
-				boss_rng.randomize()
-				free_boss_kind=Challenge.KINDS[boss_rng.randi_range(0,Challenge.KINDS.size()-1)]
-				_save_session()
-			_show("free_boss")
-		else:
-			_show("free_complete")
+	if finite_run and sector_number>0 and sector_number%10==0:
+		if free_boss_kind.is_empty():
+			var boss_rng:=RandomNumberGenerator.new()
+			boss_rng.randomize()
+			free_boss_kind=Challenge.KINDS[boss_rng.randi_range(0,Challenge.KINDS.size()-1)]
+			_save_session()
+		_show("free_boss")
 		return
 	if campaign.active:
 		if campaign.archive_pending(sector_number):
@@ -1100,7 +1097,7 @@ func _round_route_preview() -> String:
 		var boss: String=campaign.boss_pending(sector_number)
 		if not boss.is_empty(): return tr("CAM_BOSS")+" // "+boss
 		if sector_number>=10: return tr("CAM_FINAL_CHOICE")
-	if finite_run and sector_number>=10: return tr("MODE_FREE_COMPLETE")
+	if finite_run and sector_number>0 and sector_number%10==0: return tr("CAM_BOSS")+" // "+(free_boss_kind if not free_boss_kind.is_empty() else tr("MODE_FREE_COMPLETE"))
 	return tr("VIS_SECTOR")+" %02d" % (sector_number+1)
 
 func _record_leaderboard(mode: String, levels: int) -> void:
@@ -2620,14 +2617,34 @@ func _free_boss() -> void:
 	trial.encounter_won.connect(func():
 		if screen!="free_boss" or not trial.model.won(): return
 		free_boss_defeated=true
-		_save_session()
-		_show("free_complete"))
+		_advance_free_after_boss(trial))
 	_restore_trial_view(trial)
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
 	_play_immersion(Immersion.identity(free_boss_kind),true)
 
+func _advance_free_after_boss(trial: ChallengeUI) -> void:
+	run_hp=trial.model.board().hp
+	free_boss_kind=""
+	free_boss_defeated=false
+	pending_sector=false
+	sector_ready=true
+	sector_number+=1
+	economy.begin_sector(sector_number)
+	economy.replenish_campaign_stock()
+	sector_start_hp=run_hp
+	protected_hits=0
+	_reset_tools()
+	active_seed=0 if active_seed==9223372036854775807 else active_seed+1
+	seed_value=str(active_seed)
+	board=null
+	certificate.clear()
+	first_cell=-1
+	last_hits=0
+	message_key="CORE_READY"
+	_save_session()
+	_show("game")
 func _campaign_boundary() -> void:
 	_label("ACT IV // ADMIN", Rect2(124,215,1170,80), page, 42, AMBER, "campaign_boundary/label")
 	_label(tr("CAM_BOUNDARY"), Rect2(124,320,1170,300), page, 32, GREEN, "campaign_boundary/cam_boundary")
