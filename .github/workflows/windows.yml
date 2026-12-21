@@ -1,13 +1,13 @@
 name: Windows Core + Visual QA
 on:
   push:
-    branches: [ui-refinement, live-v25-integration, visual-foundation, upgrade/godot-4.8, figma-ui-integration]
+    branches: [ui-refinement, live-v25-integration, visual-foundation, upgrade/godot-4.8, figma-ui-integration, saperror-12-requested-polish]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   core:
-    if: github.ref == 'refs/heads/figma-ui-integration' || github.ref == 'refs/heads/upgrade/godot-4.8' || github.ref == 'refs/heads/ui-refinement' || github.ref == 'refs/heads/live-v25-integration' || github.ref == 'refs/heads/visual-foundation'
+    if: github.ref == 'refs/heads/figma-ui-integration' || github.ref == 'refs/heads/upgrade/godot-4.8' || github.ref == 'refs/heads/ui-refinement' || github.ref == 'refs/heads/live-v25-integration' || github.ref == 'refs/heads/visual-foundation' || github.ref == 'refs/heads/saperror-12-requested-polish'
     permissions:
       contents: write # draft release asset delivery; no publication
     runs-on: windows-2022
