@@ -484,6 +484,15 @@ func _build_terminal_header() -> void:
 	elif screen=="archives":
 		title_text=tr("COLLECTION_ARCHIVES")+" %d/3" % collection.archives.size()
 		width=818.0
+	elif screen=="name_prompt":
+		title_text="OPERATOR // IDENTIFICATION"
+		width=1059.0
+	elif screen=="leaderboards":
+		title_text="RECORDS // LEADERBOARDS"
+		width=1059.0
+	elif screen=="free_boss":
+		title_text=free_boss_kind+" // FREE RUN"
+		width=1059.0
 	elif screen=="tutorial":
 		title_text=tr("VIS_TUTORIAL").to_upper()
 		width=820.0
