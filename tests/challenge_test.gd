@@ -63,10 +63,12 @@ func run() -> void:
 	check(model.start("MAGNET"),"both MAGNET states certified")
 	if model.valid:
 		var original: PackedByteArray=model.board()._mask.duplicate()
+		var original_mines: int=0
+		for mine in original: original_mines+=int(mine)
 		check(model.magnet_pairs.size()>=2 and model.magnet_pairs.size()<=6,"2–6 adjacent magnetic pairs generated")
 		check(not model.act(0,true),"moves blocked until acknowledged exchange")
 		check(model.commit_magnet(),"explicit exchange")
-		check(model.board()._mask==model.magnet_mask and model.board().mine_total==original.count(1),"certified generated exchange committed")
+		check(model.board()._mask==model.magnet_mask and model.board().mine_total==original_mines,"certified generated exchange committed")
 		var changed: int=0
 		for i in range(original.size()):
 			if original[i]!=model.board()._mask[i]:
