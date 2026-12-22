@@ -217,7 +217,7 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 	check(boss_phases==expected_boss_phases,"random act bosses and fixed three-phase ADMIN retained")
 	check(ui.campaign.ending==Campaign.ENDINGS[route] and ui.screen=="ending_scene","correct ending "+str(route))
 	check(ui.ending_gallery.has(Campaign.ENDINGS[route]),"gallery records ending")
-	check(ui.campaign.cleared.size()==4 and ui.campaign.loop_phase==2 and ui.campaign.admin_phase==3,"all boss phases")
+	check(ui.campaign.cleared.size()==4 and ui.campaign.loop_phase==(2 if ui.campaign.boss_choices.values().has("LOOP") else 0) and ui.campaign.admin_phase==3,"all boss phases")
 	check(ui.campaign.records.size()==(0 if route==0 else 3),"route records")
 	var resumed := Campaign.new()
 	check(resumed.restore(ui.campaign.snapshot(),10),"final save validation")

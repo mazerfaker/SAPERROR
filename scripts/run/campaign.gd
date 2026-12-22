@@ -37,7 +37,9 @@ func boss_pending(sector: int) -> String:
 	if not boss_choices.has(sector):
 		var rng:=RandomNumberGenerator.new()
 		rng.randomize()
-		boss_choices[sector]=BOSS_POOL[rng.randi_range(0,BOSS_POOL.size()-1)]
+		var pool: Array=BOSS_POOL.duplicate()
+		for chosen in boss_choices.values(): pool.erase(chosen)
+		boss_choices[sector]=pool[rng.randi_range(0,pool.size()-1)] if reworked else LEGACY_BOSSES[sector]
 	return str(boss_choices[sector])
 func complete_boss(sector: int, id: String) -> bool:
 	if not active or id.is_empty() or boss_pending(sector)!=id: return false
@@ -107,7 +109,7 @@ func restore(raw: Variant, sector: int) -> bool:
 		restored_bosses[gate]=str(saved_bosses[gate])
 	# Older saves retain their original deterministic boss sequence.
 	for gate in [3,6,9]:
-		if gate<sector and not restored_bosses.has(gate): restored_bosses[gate]=LEGACY_BOSSES[gate]
+		if (gate<sector or c.has(gate)) and not restored_bosses.has(gate): restored_bosses[gate]=LEGACY_BOSSES[gate]
 	for gate in [3,6,9]:
 		if gate<sector and not c.has(gate): return false
 	for key in rt:
@@ -123,13 +125,16 @@ func restore(raw: Variant, sector: int) -> bool:
 	if r.size()!=expected.size(): return false
 	for value in expected:
 		if not r.has(value): return false
-	var lp: Variant=raw.get("loop_phase",2 if c.has(9) else 0)
+	var loop_gate: int=-1
+	for gate in restored_bosses:
+		if restored_bosses[gate]=="LOOP": loop_gate=int(gate)
+	var lp: Variant=raw.get("loop_phase",2 if c.has(loop_gate) else 0)
 	var ap: Variant=raw.get("admin_phase",3 if c.has(10) else 0)
 	var intro: Variant=raw.get("admin_intro_seen",false)
 	var rewrite: Variant=raw.get("rewrite_done",false)
 	var final_id: Variant=raw.get("ending","")
 	if typeof(lp)!=TYPE_INT or lp<0 or lp>2 or typeof(ap)!=TYPE_INT or ap<0 or ap>3 or typeof(intro)!=TYPE_BOOL or typeof(rewrite)!=TYPE_BOOL or typeof(final_id)!=TYPE_STRING: return false
-	if (lp==2)!=c.has(9) or (ap==3)!=c.has(10) or (lp>0 and sector<9) or (ap>0 and sector<10) or (intro and sector<10): return false
+	if (lp==2)!=c.has(loop_gate) or (ap==3)!=c.has(10) or (lp>0 and (loop_gate<0 or sector<loop_gate)) or (ap>0 and sector<10) or (intro and sector<10): return false
 	if rewrite and (not c.has(10) or r.size()!=3): return false
 	if not final_id.is_empty() and (not c.has(10) or final_id not in ENDINGS or (final_id!="SHUTDOWN" and r.size()!=3) or (final_id=="REWRITE" and not rewrite)): return false
 	loop_phase=lp

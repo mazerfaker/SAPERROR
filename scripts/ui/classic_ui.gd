@@ -243,11 +243,11 @@ func refresh() -> void:
 		var state: int=Board.Cell.CLOSED if b==null else b.cells[i]
 		tile.text="·"
 		if state==Board.Cell.OPEN: tile.text="" if b.clue(i,0)==0 else str(b.clue(i,0))
-		elif state==Board.Cell.FLAG: tile.text="P"
+		elif state==Board.Cell.FLAG: tile.text="⚑"
 		elif state==Board.Cell.NEUTRALIZED: tile.text="×"
 		elif b!=null and b.finished() and not b.won() and b._mask[i]==1: tile.text="×"
 		var shown_mine: bool=tile.text=="×"
-		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="P",shown_mine)
+		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="⚑",shown_mine)
 		tile.disabled=not playing or (b!=null and b.finished())
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		var ink: Color=Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")
