@@ -9,6 +9,13 @@ static func focus_style(_contrast: bool) -> StyleBoxFlat:
 	style.set_border_width_all(0)
 	return style
 static func quiet_button(button: Button) -> void:
+	if button.text.strip_edges().trim_prefix("← ").to_lower() in ["назад","back"]:
+		button.text=button.text.strip_edges().trim_prefix("← ")
+		button.tooltip_text=button.text
+		for state in ["normal","hover","pressed","disabled"]:
+			var fill:=StyleBoxFlat.new()
+			fill.bg_color=Color("26563f") if state=="normal" else Color("397854") if state=="hover" else Color("163527")
+			button.add_theme_stylebox_override(state,fill)
 	button.add_theme_stylebox_override("focus",focus_style(false))
 	button.add_theme_color_override("font_focus_color",button.get_theme_color("font_color"))
 	button.add_theme_color_override("icon_focus_color",button.get_theme_color("icon_normal_color"))

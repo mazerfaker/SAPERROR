@@ -221,6 +221,7 @@ func _start_power_on() -> void:
 	if cold_waiting:
 		_physical_power_on()
 		return
+	ui.badges.award(0)
 	# First-launch safety notice stays ahead of animated CRT effects.
 	# BIOS covers the prepared language page until its natural completion.
 	if ui.warning_pending or not _power_animation_allowed():
@@ -394,6 +395,7 @@ func _toggle_fullscreen() -> void:
 # Capture secret physical keys at the root input stage, before GUI focus
 # or the manually forwarded SubViewport can consume them. Feed exactly once.
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(ui): ui.badges.idle=0.0
 	if not is_instance_valid(ui) or not is_instance_valid(live): return
 	if cold_waiting:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:

@@ -31,14 +31,14 @@ func run():
 			var total:=body.get_total_character_count()
 			check(total>50 and not body.text.contains("COL_BODY_"),"record text")
 			ui._process(1.0)
-			check(body.visible_characters==(total if ui.reduced else 18),"typewriter")
+			check(body.visible_characters==(total if ui.reduced else ui.speech_index),"typewriter")
 			check(ui._open_pause(),"archive pause")
 			ui._process(100.0)
 			ui._resume_pause()
 			check(ui.archive_elapsed==1.0,"pause stops timer")
-			ui._process(total*0.055)
+			while ui.speech_index<total and ui.screen=="campaign_archive": ui._process(0.1)
 			check(ui.screen=="campaign_archive" and body.visible_characters==total,"reading pause")
-			ui._process(4.1)
+			ui._process(5.1)
 			var record:="MEMORY_%02d" % sector
 			check(ui.screen!="campaign_archive" and ui.collection.archives.has(record) and ui.campaign.records.count(record)==1,"save "+record)
 		ui.sector_number=3
@@ -49,8 +49,8 @@ func run():
 			ui.reduced=lang=="en"
 			if kind=="DOUBLE":
 				ui._launch_boss_intro(kind,"campaign_boss")
-				ui._process(7.99)
-				check(ui.screen=="boss_intro","DOUBLE before 8s")
+				ui._process(4.99)
+				check(ui.screen=="boss_intro","DOUBLE before 5s")
 				ui._process(0.01)
 			else: ui._show("campaign_boss")
 			await process_frame

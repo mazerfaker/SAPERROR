@@ -40,7 +40,7 @@ func run() -> void:
 	check(ui.economy.pending_reward=="REPAIR" and ui.economy.chosen_reward.is_empty() and ui.run_hp==hp,"repair selection is not applied")
 	for option in ui.economy.reward_choices:
 		var b:=ui.page.find_child("Reward_"+option,true,false) as Button
-		check(is_instance_valid(b) and b.disabled==(option=="STABILIZER"),"sector without anomalies cannot waste the stabilizer")
+		check(is_instance_valid(b) and not b.disabled,"stabilizer may be banked")
 	var assistant:=ui.page.find_child("Reward_ASSISTANT",true,false) as Button
 	assistant.pressed.emit()
 	check(ui.economy.pending_reward=="ASSISTANT" and ui.economy.owned.is_empty() and ui.run_hp==hp and ui.hints_left==hints,"switch without applying either boost")

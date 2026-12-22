@@ -48,7 +48,9 @@ func run() -> void:
 		for id in Collection.RECORDS:
 			ui._open_archive(id)
 			var record:=ui.page.find_child("ArchiveText",true,false) as Label
-			check(is_instance_valid(record) and record.text==TranslationServer.translate("COL_BODY_"+id) and not record.text.begins_with("COL_BODY_"),"localized record "+id)
+			var heading:=ui.page.find_child("ArchiveHeading",true,false) as Label
+			var expected:=TranslationServer.translate("COL_BODY_"+id)
+			check(is_instance_valid(heading) and is_instance_valid(record) and heading.text+"\n"+record.text==expected and not expected.begins_with("COL_BODY_"),"localized record "+id)
 			check(ui.economy.credits==credits and ui.campaign.records.is_empty(),"read only archive")
 			await process_frame
 	ui._show("challenges")

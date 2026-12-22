@@ -117,7 +117,8 @@ func _build() -> void:
 		practice.reset(1)
 		practice.choice_mode=true
 		practice.begin_sector(2)
-		practice.prepare_rewards(1702,false)
+		# Keep the lesson independent of random reward rarity.
+		practice.reward_choices.assign(["ASSISTANT","SECOND_LIFE","STABILIZER"])
 		for i in range(practice.reward_choices.size()):
 			var id: String=practice.reward_choices[i]
 			var b:=_button(tr("MOD_"+id), Vector2(44,175+i*100), Vector2(396,80), _choose_practice.bind(id), "tutorial/b")

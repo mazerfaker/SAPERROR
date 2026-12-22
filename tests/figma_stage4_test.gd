@@ -43,9 +43,9 @@ func run() -> void:
 			check(ui.header_title.text==ui.tr("CAM_FINAL_CHOICE"),"final heading")
 			for id in Campaign.ENDINGS:
 				var b:=ui.page.find_child("EndingChoice_"+id,true,false) as Button
-				check(is_instance_valid(b) and b.disabled==not ui.campaign.can_end(id),"auth gate "+id)
+				check(is_instance_valid(b) and b.disabled==not (ui.campaign.can_end(id) or (id=="REWRITE" and condition==1)),"auth gate "+id)
 			var trial:=ui.page.find_child("EndingRewriteTrial",true,false) as Button
-			check(is_instance_valid(trial) and trial.disabled==(condition!=1),"rewrite trial gate")
+			check(not is_instance_valid(trial),"rewrite icon owns the trial gate")
 		for id in Campaign.ENDINGS:
 			ui.campaign.ending=""
 			ui._choose_ending(id)
@@ -66,6 +66,11 @@ func run() -> void:
 			check(is_instance_valid(ui.outcome_banner),"result view")
 			if not is_instance_valid(ui.outcome_banner): continue
 			await process_frame
+			if won:
+				check(ui.outcome_banner.name=="Victory" and not ui.next_button.visible,"automatic victory")
+				ui._game_next()
+				check(ui.sector_number==2,"next sector")
+				continue
 			var review:=ui.outcome_banner.find_child("RoundReviewBoard",true,false) as GridContainer
 			check(is_instance_valid(review) and review.get_child_count()==ui.board.cells.size(),"actual board cells")
 			check(review.get_rect()==Rect2(124,240,520,520),"result field slot")
@@ -75,17 +80,9 @@ func run() -> void:
 				check(is_instance_valid(mine_icon)==(ui.board.cells[i]==2+1 and not ui.high_contrast),"review shows only revealed mines")
 			var hearts=ui.outcome_banner.find_child("RoundHealth",true,false)
 			check(hearts.current==ui.board.hp and hearts.maximum==ui._max_hp(),"actual health")
-			check(ui.next_button.get_rect()==(Rect2(980,814,314,70) if won else Rect2(740,650,550,70)),"primary action geometry")
-			var before: Dictionary=ui._snapshot_board()
-			if won:
-				var preview:=ui.outcome_banner.find_child("RoundPreview",true,false) as Button
-				check(preview==null and ui.outcome_banner.find_child("EndRun",true,false)!=null,"End Run replaces preview")
-				check(ui._snapshot_board()==before and ui.sector_number==1,"result leaves board intact")
-				ui.next_button.pressed.emit()
-				check(ui.sector_number==2,"primary advances through existing route")
-			else:
-				ui.next_button.pressed.emit()
-				check(ui.board==null and ui.run_hp==ui._max_hp(),"retry starts actual fresh run")
+			check(ui.next_button.get_rect()==Rect2(740,650,550,70),"retry action geometry")
+			ui.next_button.pressed.emit()
+			check(ui.board==null and ui.run_hp==ui._max_hp(),"retry starts actual fresh run")
 	ui.queue_free()
 	await process_frame
 	print("FIGMA_STAGE4_QA checks=",checks," failures=",failures)

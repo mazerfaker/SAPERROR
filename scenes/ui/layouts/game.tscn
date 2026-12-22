@@ -52,11 +52,11 @@ layout_mode = 0
 offset_left = 80
 offset_top = 88
 offset_right = 485
-offset_bottom = 830
+offset_bottom = 874
 mouse_filter = 2
 self_modulate = Color(1, 1, 1, 1)
 metadata/layout_slot = "left"
-metadata/base_rect = Rect2(80, 88, 405, 742)
+metadata/base_rect = Rect2(80, 88, 405, 786)
 metadata/base_font = 0
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 theme_override_styles/panel = SubResource("Hud")
@@ -217,89 +217,18 @@ theme_override_fonts/font = ExtResource("2_title")
 horizontal_alignment = 1
 
 
-[node name="status" type="Label" parent="left"]
-layout_mode = 0
-offset_left = 22
-offset_top = 264
-offset_right = 384
-offset_bottom = 296
-mouse_filter = 2
-text = "status"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
-autowrap_mode = 3
-metadata/layout_slot = "status"
-metadata/base_rect = Rect2(22, 264, 362, 32)
-metadata/base_font = 21
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="flag_count" type="Label" parent="."]
-layout_mode = 0
-offset_left = 515
-offset_top = 881
-offset_right = 695
-offset_bottom = 933
-mouse_filter = 2
-text = "flag count"
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
-autowrap_mode = 3
-metadata/layout_slot = "flag_count"
-metadata/base_rect = Rect2(515, 881, 180, 52)
-metadata/base_font = 21
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="credit_label" type="Label" parent="."]
-layout_mode = 0
-offset_left = 701
-offset_top = 881
-offset_right = 903
-offset_bottom = 933
-mouse_filter = 2
-text = "credit label"
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.9411765, 0.7647059, 0.4823529, 1)
-autowrap_mode = 3
-metadata/layout_slot = "credit_label"
-metadata/base_rect = Rect2(701, 881, 202, 52)
-metadata/base_font = 20
-metadata/base_ink = Color(0.9411765, 0.7647059, 0.4823529, 1)
-visible = false
-
-
 [node name="journal_button" type="Button" parent="left"]
 layout_mode = 0
 offset_left = 16
-offset_top = 306
-offset_right = 196
-offset_bottom = 336
+offset_top = 473
+offset_right = 389
+offset_bottom = 545
 mouse_filter = 2
 text = "Journal"
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "journal_button"
-metadata/base_rect = Rect2(16, 306, 180, 30)
-metadata/base_font = 18
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="cleanse_button" type="Button" parent="left"]
-layout_mode = 0
-offset_left = 206
-offset_top = 306
-offset_right = 386
-offset_bottom = 336
-mouse_filter = 2
-text = "Cleanse"
-theme_override_font_sizes/font_size = 18
-text_overrun_behavior = 3
-metadata/layout_slot = "cleanse_button"
-metadata/base_rect = Rect2(206, 306, 180, 30)
+metadata/base_rect = Rect2(16, 473, 373, 72)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 visible = false
@@ -317,87 +246,6 @@ theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 metadata/layout_slot = "portal_button"
 metadata/base_rect = Rect2(206, 410, 180, 26)
-metadata/base_font = 18
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="hint_button" type="Button" parent="left"]
-layout_mode = 0
-offset_left = 16
-offset_top = 439
-offset_right = 386
-offset_bottom = 501
-mouse_filter = 2
-text = "Підказка [4]"
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-metadata/layout_slot = "hint_button"
-metadata/base_rect = Rect2(16, 439, 370, 62)
-metadata/base_font = 25
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="rewind_button" type="Button" parent="left"]
-layout_mode = 0
-offset_left = 16
-offset_top = 539
-offset_right = 386
-offset_bottom = 585
-mouse_filter = 2
-text = "Скасувати хід [1]"
-theme_override_font_sizes/font_size = 20
-text_overrun_behavior = 3
-metadata/layout_slot = "rewind_button"
-metadata/base_rect = Rect2(16, 539, 370, 46)
-metadata/base_font = 23
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="shield_button" type="Button" parent="left"]
-layout_mode = 0
-offset_left = 16
-offset_top = 507
-offset_right = 196
-offset_bottom = 533
-mouse_filter = 2
-text = "shield button"
-theme_override_font_sizes/font_size = 18
-text_overrun_behavior = 3
-metadata/layout_slot = "shield_button"
-metadata/base_rect = Rect2(16, 507, 180, 26)
-metadata/base_font = 18
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="analyzer_button" type="Button" parent="left"]
-layout_mode = 0
-offset_left = 206
-offset_top = 507
-offset_right = 386
-offset_bottom = 533
-mouse_filter = 2
-text = "analyzer button"
-theme_override_font_sizes/font_size = 18
-text_overrun_behavior = 3
-metadata/layout_slot = "analyzer_button"
-metadata/base_rect = Rect2(206, 507, 180, 26)
-metadata/base_font = 18
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="third_button" type="Button" parent="left"]
-layout_mode = 0
-offset_left = 16
-offset_top = 714
-offset_right = 196
-offset_bottom = 740
-mouse_filter = 2
-text = "third button"
-theme_override_font_sizes/font_size = 18
-text_overrun_behavior = 3
-metadata/layout_slot = "third_button"
-metadata/base_rect = Rect2(16, 714, 180, 26)
 metadata/base_font = 18
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 visible = false
@@ -452,23 +300,6 @@ text = "seed input"
 metadata/layout_slot = "seed_input"
 metadata/base_rect = Rect2(184, 892, 230, 44)
 metadata/base_font = 0
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-visible = false
-
-
-[node name="next_button" type="Button" parent="."]
-layout_mode = 0
-offset_left = 910
-offset_top = 881
-offset_right = 1301
-offset_bottom = 933
-mouse_filter = 2
-text = "CORE NEW"
-theme_override_font_sizes/font_size = 28
-text_overrun_behavior = 3
-metadata/layout_slot = "next_button"
-metadata/base_rect = Rect2(910, 881, 391, 52)
-metadata/base_font = 28
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 visible = false
 

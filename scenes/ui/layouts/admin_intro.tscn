@@ -18,62 +18,34 @@ color = Color(0.0313725, 0.0901961, 0.0627451, 1)
 
 [node name="label" type="Label" parent="."]
 layout_mode = 0
-offset_left = 124
-offset_top = 215
-offset_right = 1294
-offset_bottom = 305
+offset_left = 123
+offset_top = 236
+offset_right = 1303
+offset_bottom = 326
 mouse_filter = 2
 text = "ADMIN // ROOT ACCESS"
 theme_override_font_sizes/font_size = 48
 theme_override_colors/font_color = Color(0.945098, 0.545098, 0.4901961, 1)
 autowrap_mode = 3
+horizontal_alignment = 1
 metadata/layout_slot = "label"
-metadata/base_rect = Rect2(124, 215, 1170, 90)
+metadata/base_rect = Rect2(123, 236, 1180, 90)
 metadata/base_font = 48
 metadata/base_ink = Color(0.945098, 0.545098, 0.4901961, 1)
 
 [node name="admin_dialogue" type="Label" parent="."]
 layout_mode = 0
-offset_left = 124
-offset_top = 330
-offset_right = 1294
-offset_bottom = 680
+offset_left = 123
+offset_top = 350
+offset_right = 1303
+offset_bottom = 740
 mouse_filter = 2
 text = "ADMIN: One final field. Twelve by twelve. I will change the signal as you progress. The mines will stay where they are.\n\nECHO: Clear the field. Then choose for yourself."
 theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
+horizontal_alignment = 1
 metadata/layout_slot = "admin_dialogue"
-metadata/base_rect = Rect2(124, 330, 1170, 350)
+metadata/base_rect = Rect2(123, 350, 1180, 390)
 metadata/base_font = 32
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="enter" type="Button" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 810
-offset_right = 694
-offset_bottom = 870
-mouse_filter = 2
-text = "CONTINUE"
-theme_override_font_sizes/font_size = 27
-text_overrun_behavior = 3
-metadata/layout_slot = "enter"
-metadata/base_rect = Rect2(124, 810, 570, 60)
-metadata/base_font = 27
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="vis_back" type="Button" parent="."]
-layout_mode = 0
-offset_left = 714
-offset_top = 810
-offset_right = 1284
-offset_bottom = 870
-mouse_filter = 2
-text = "← Back"
-theme_override_font_sizes/font_size = 27
-text_overrun_behavior = 3
-metadata/layout_slot = "vis_back"
-metadata/base_rect = Rect2(714, 810, 570, 60)
-metadata/base_font = 27
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

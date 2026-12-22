@@ -78,6 +78,7 @@ func rebuild() -> void:
 		remove_child(body)
 		body.queue_free()
 	body=Control.new()
+	body.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	body.size=size
 	add_child(body)
 	tiles.clear()

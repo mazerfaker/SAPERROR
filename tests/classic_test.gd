@@ -44,6 +44,8 @@ func run() -> void:
 	ui.sector_number=10
 	ui.pending_sector=true
 	ui._advance_sector()
+	check(ui.screen=="boss_intro" and ui.intro_target=="free_boss","Free Run introduction")
+	ui._process(5.0)
 	check(ui.screen=="free_boss" and ui.sector_number==10 and ui.free_boss_kind in ui.Challenge.KINDS,"Free Run reaches a boss at ten")
 	var before: Dictionary=ui.economy.snapshot()
 	ui._show("classic")

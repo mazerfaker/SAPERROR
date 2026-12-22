@@ -61,7 +61,7 @@ func run() -> void:
 	check(ui.guide_label.text==TranslationServer.translate("GUIDE_FIRST"),"first safe click explained")
 	ui._reveal(0)
 	check(ui.board!=null and ui.board.hp==Profiles.HP[0],"guided first move safe")
-	check(ui.guide_label.visible and ui.hint_button.visible,"in-field guidance available")
+	check(ui.guide_label.visible and not ui.hint_button.visible and ui.page.find_child("OperatorJournal",true,false).visible,"in-field guidance available")
 	ui._start_profile(1)
 	check(not is_instance_valid(ui.guide_label) and not ui.seed_input.visible and ui.seed_input.focus_mode==Control.FOCUS_NONE and ui.page.find_child("NeighborRuleSetting",true,false)==null,"no rule selector on advanced HUD")
 	for lang in ["en","uk"]:

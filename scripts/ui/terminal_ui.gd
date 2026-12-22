@@ -47,7 +47,7 @@ var frozen_settings: Array=[]
 var suspended_trial: Challenge
 var suspended_trial_key: String=""
 const PAUSABLE := ["game","classic_play","campaign_intro","shop","campaign_boss","free_boss","challenge","campaign_archive","rewrite_trial"]
-const SETTINGS_PAGES := ["settings","audio","resolution","leaderboards"]
+const SETTINGS_PAGES := ["achievements","settings","audio","resolution","leaderboards"]
 var profile_detail: Label
 var profile_hearts: Hearts
 var health_hearts: Hearts
@@ -61,6 +61,10 @@ var gallery_index: int=1
 var intro_rng:=RandomNumberGenerator.new()
 var last_intro_lines: Dictionary={}
 var intro_sentence: String=""
+var speech: Label
+var speech_index:=0
+var speech_clock:=0.0
+var speech_wait:=0.0
 var archive_body: Label
 var archive_elapsed:=0.0
 const ARCHIVE_CHAR_SECONDS:=0.055
@@ -217,12 +221,22 @@ var flicker: bool = true
 var glitches: bool = true
 const DEFAULT_SCENE_GRADE: float=0.25
 var global_amount: float = DEFAULT_SCENE_GRADE
+const Badges=preload("res://scripts/ui/achievements.gd")
+var badges:=Badges.new()
+var bag: Dictionary={}
+var bonus_heart:=false
+var log_overlay: ColorRect
+var log_detail: Label
+var classic_seen: Dictionary={}
+var classic_match: Board
+var trial_seen: Dictionary={}
 func _ready() -> void:
 	intro_rng.randomize()
 	if DisplayServer.get_name()!="headless" and session_path==Store.PATH:
 		session_path=Store.player_path()
 		if session_path==Store.PATH: push_warning("Documents unavailable. Using the original save location.")
 	_load_session()
+	badges.sync(self)
 	warning_pending=require_content_warning and not warning_acknowledged
 	startup_language_pending=require_startup_language and not bool(cfg.get_value("settings","language_setup_complete",false))
 	name_prompt_pending=require_startup_language and player_name.is_empty()
@@ -349,6 +363,7 @@ func _panel(rect: Rect2, slot: String="") -> Panel:
 	_place(p,rect,page,slot)
 	return p
 func _show(next: String) -> void:
+	if is_instance_valid(log_overlay): _close_log()
 	if next in ["accessibility","text_scale"]: next="settings"
 	if not pause_origin.is_empty():
 		if next in SETTINGS_PAGES: _pause_settings_page(next)
@@ -378,6 +393,7 @@ func _show(next: String) -> void:
 	unlock_prefix=""
 	screen = next
 	archive_body=null
+	speech=null
 	guide_label=null
 	narrative_label=null
 	if narrative_tween!=null and narrative_tween.is_valid(): narrative_tween.kill()
@@ -428,6 +444,7 @@ func _build_screen() -> void:
 	elif screen == "campaign_intro": _campaign_intro()
 	elif screen == "campaign_boss": _campaign_boss()
 	elif screen == "boss_intro": _boss_intro()
+	elif screen=="achievements": badges.build(self)
 	elif screen == "campaign_boundary": _campaign_boundary()
 	elif screen == "campaign_route": _campaign_route()
 	elif screen == "campaign_skip_confirm": _campaign_skip_confirm()
@@ -474,6 +491,9 @@ func _build_terminal_header() -> void:
 	elif screen in ["settings","audio","accessibility","resolution","confirm_run"]:
 		title_text=tr("VIS_SETTINGS")
 		width=1059.0
+	elif screen=="achievements":
+		title_text=tr("ACH_TITLE")
+		width=1120
 	elif screen=="leaderboards":
 		title_text=tr("LEADERBOARD_TITLE")
 		width=1059.0
@@ -497,10 +517,10 @@ func _build_terminal_header() -> void:
 		width=856.0
 	elif screen=="ending_choice":
 		title_text=tr("CAM_FINAL_CHOICE")
-		width=959.0
+		width=1250.0
 	elif screen in ["ending_scene","gallery_preview"]:
 		var id: String=campaign.ending if screen=="ending_scene" else gallery_preview
-		title_text="MINE // "+id
+		title_text="MINE // "+tr("FIN_"+id)
 		width=895.0 if id=="CONTAINMENT" else 840.0
 	elif screen=="gallery":
 		title_text=tr("CAM_GALLERY")+" %d/3" % ending_gallery.size()
@@ -511,6 +531,9 @@ func _build_terminal_header() -> void:
 	elif screen=="name_prompt":
 		title_text=tr("PLAYER_NAME_TITLE")
 		width=1059.0
+	elif screen=="rewrite_trial":
+		title_text=tr("FIN_REWRITE")+" // "+tr("RC7_BOSS_TITLE")
+		width=1140
 	elif screen=="free_boss":
 		title_text=free_boss_kind+" // "+tr("FREE_TITLE")
 		width=1059.0
@@ -682,6 +705,13 @@ func _profile_details(i: int) -> void:
 
 func _start_profile(next_profile: int, story: bool = false, finite: bool = false, reward_mode: bool = false) -> void:
 	if protocol_active: return
+	bag.clear()
+	bonus_heart=false
+	badges.clean=true
+	badges.helped=false
+	badges.hurt=false
+	badges.seen.clear()
+	if story and not ending_gallery.is_empty(): badges.award(39)
 	current_run_mode="CAMPAIGN" if story else ("FREE" if finite else "ENDLESS")
 	free_boss_kind=""
 	free_boss_defeated=false
@@ -744,7 +774,7 @@ func _advance_sector() -> void:
 			boss_rng.randomize()
 			free_boss_kind=Challenge.KINDS[boss_rng.randi_range(0,Challenge.KINDS.size()-1)]
 			_save_session()
-		_show("free_boss")
+		_launch_boss_intro(free_boss_kind,"free_boss")
 		return
 	if campaign.active:
 		if campaign.archive_pending(sector_number):
@@ -753,7 +783,8 @@ func _advance_sector() -> void:
 		var boss: String=campaign.boss_pending(sector_number)
 		if not boss.is_empty():
 			_save_session()
-			_show("admin_intro" if boss=="ADMIN" and not campaign.admin_intro_seen else "campaign_boss")
+			if boss=="ADMIN" and not campaign.admin_intro_seen: _show("admin_intro")
+			else: _launch_boss_intro(boss,"campaign_boss")
 			return
 		if sector_number>=10:
 			_show("ending_scene" if not campaign.ending.is_empty() else "ending_choice")
@@ -762,6 +793,7 @@ func _advance_sector() -> void:
 	pending_sector = false
 	sector_ready = true
 	sector_number += 1
+	_new_sector_inventory()
 	economy.begin_sector(sector_number)
 	economy.replenish_campaign_stock()
 	sector_start_hp = run_hp
@@ -809,6 +841,12 @@ func _load_session() -> void:
 		cfg=report["config"]
 		save_recovered=report["source"] in ["backup","staged"]
 		save_failed=report["source"]=="invalid"
+	badges.restore(cfg)
+	var inventory=cfg.get_value("run","bag",{})
+	if inventory is Dictionary:
+		for id in ["STABILIZER","IMPULSE","REBOOT","GUARD","AID","UNDO"]:
+			bag[id]=clampi(int(inventory.get(id,0)),0,9999)
+	bonus_heart=bool(cfg.get_value("run","extra_heart",false))
 	preferred_rule=clampi(int(cfg.get_value("settings","neighbor_rule",0)),0,Tools.NAMES.size()-1)
 	var saved_resolution: Variant=cfg.get_value("settings","window_resolution",DEFAULT_WINDOW_RESOLUTION)
 	window_resolution=saved_resolution if saved_resolution is Vector2i and WINDOW_RESOLUTIONS.has(saved_resolution) else DEFAULT_WINDOW_RESOLUTION
@@ -892,6 +930,10 @@ func _load_session() -> void:
 		economy.rewarded_sector = sector_number if reward_claimed else sector_number-1
 	_apply_hp_cap()
 	_reset_tools()
+	if pending_sector and economy.choice_mode:
+		hints_left=clampi(int(cfg.get_value("run","hints",hints_left)),0,_hint_limit())
+		rewinds_left=clampi(int(cfg.get_value("run","rewinds",rewinds_left)),0,_rewind_limit())
+	if economy.chosen_reward=="STABILIZER" and not cfg.has_section_key("run","bag") and not reward_claimed: bag["STABILIZER"]=1
 	var raw: Variant = cfg.get_value("run","data",{})
 	if raw is Dictionary and not raw.is_empty():
 		var resumed: Dictionary = Store.restore(raw)
@@ -923,6 +965,10 @@ func _load_session() -> void:
 					var prior: Board = checked["board"]
 					if prior._mask==board._mask: rewind_data = previous.duplicate(true)
 func _save_session() -> void:
+	badges.sync(self)
+	badges.save(cfg)
+	cfg.set_value("run","bag",bag.duplicate())
+	cfg.set_value("run","extra_heart",bonus_heart)
 	if warning_pending or startup_language_pending or session_path.is_empty(): return
 	if DisplayServer.get_name() == "headless" and session_path==Store.PATH: return
 	cfg.set_value("settings","neighbor_rule",preferred_rule)
@@ -1017,6 +1063,9 @@ func _show_outcome(won: bool) -> void:
 	# board in native read-only cells. Keep the existing game state and route.
 	if board==null or not board.finished() or protocol_active or screen!="game": return
 	if is_instance_valid(outcome_banner): return
+	if won:
+		_victory(_game_next)
+		return
 	for child in page.get_children():
 		if child is Control and child!=next_button: child.hide()
 	var result:=Control.new()
@@ -1105,20 +1154,6 @@ func _show_outcome(won: bool) -> void:
 	next_button.show()
 	var back:=_button(tr("VIS_BACK"), Rect2(740,745,550,70), result, func(): _show("menu"), 27, "round_result/back")
 	back.name="RoundBack"
-	if _endless() and won:
-		back.position=Vector2(124,814)
-		back.size=Vector2(314,70)
-		next_button.position=Vector2(980,814)
-		next_button.size=Vector2(314,70)
-		_button(tr("END_RUN"),Rect2(456,814,506,70),result,_finish_endless,25).name="EndRun"
-	elif won:
-		# The prototype previews the next route, not a second playable field.
-		# Do not generate or advance a sector until the primary button is used.
-		var preview:=_label(_round_route_preview(), Rect2(740,510,550,112), result, 24, DIM, "round_result/preview")
-		preview.name="RoundRoutePreview"
-		preview.hide()
-		var toggle:=_button(tr("FIGMA_ROUND_PREVIEW"), Rect2(740,835,550,60), result, func(): preview.visible=not preview.visible, 24, "round_result/toggle")
-		toggle.name="RoundPreview"
 	Access.quiet_buttons(result)
 	Access.quiet_button(next_button)
 	next_button.grab_focus()
@@ -1163,10 +1198,12 @@ var from_summary: bool=false
 func _endless() -> bool:
 	return current_run_mode=="ENDLESS" and not campaign.active and not finite_run
 func _finish_endless() -> void:
-	if not _endless() or not pending_sector or board==null or not board.won(): return
-	final_levels=sector_number
-	final_health=board.hp
-	final_opened=board.opened
+	if not _endless(): return
+	if not pause_origin.is_empty(): _restore_frozen_page()
+	final_levels=sector_number if pending_sector else maxi(0,sector_number-1)
+	final_health=run_hp
+	final_opened=board.opened if board!=null else 0
+	bag.clear()
 	pending_sector=false
 	sector_ready=false
 	board=null
@@ -1233,6 +1270,7 @@ func _settings() -> void:
 	cvd.name="ColorblindSetting"
 	var records_button:=_button(tr("LEADERBOARD_BUTTON"),Rect2(744,835,550,57),page,func(): _show("leaderboards"),26,"settings_video/leaderboards")
 	records_button.name="LeaderboardButton"
+	_button(tr("ACH_TITLE"),Rect2(390,835,336,57),page,_show.bind("achievements"),24).name="AchievementsButton"
 	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
 	var restricted: bool=pause_origin=="game" and _simple_campaign()
 	var current: int=board.rule if pause_origin=="game" and board!=null else (_allowed_rule(preferred_rule) if restricted else preferred_rule)
@@ -1337,7 +1375,7 @@ func _apply() -> void:
 	_save_session()
 func _game() -> void:
 	# Figma 63:6871. Preserve all existing gameplay bindings and real model values.
-	var left := _panel(Rect2(80,88,405,742), "game/left")
+	var left := _panel(Rect2(80,88,405,786), "game/left")
 	left.name="GameHud"
 	_label(tr("VIS_SECTOR")+(" %02d/10" if _simple_campaign() else " %02d") % sector_number, Rect2(30,12,345,55), left, 32, GREEN, "game/vis_sector")
 	if campaign.active:
@@ -1399,6 +1437,8 @@ func _game() -> void:
 	var cell: Vector2 = Geometry.grid_metrics(board_area.size,w,h,gap)
 	var extent: Vector2 = board_area.size if w==h else Vector2(w,h)*cell+Vector2(w-1,h-1)*gap
 	_place(grid,Rect2(board_area.get_center()-extent*0.5,extent),page)
+	left.size.y=grid.position.y+extent.y-left.position.y
+	_add_log_button(left,Rect2(16,473,373,72))
 	last_states.clear()
 	last_visual_styles.clear()
 	var grid_focus: StyleBoxFlat=Access.focus_style(high_contrast)
@@ -1498,12 +1538,6 @@ func _reveal(i: int) -> void:
 		board = Board.new(Profiles.SIZES[profile],Profiles.SIZES[profile],generated["mask"],sector_start_hp)
 		board.rule=_allowed_rule(preferred_rule)
 		anomaly_plan=_sector_anomalies()
-		if economy.chosen_reward=="STABILIZER":
-			# Suppress the earliest scheduled hazard. The remaining plan persists in saves.
-			for hazard in [Synergy.PORTAL,Synergy.PARASITE,Synergy.PHANTOM]:
-				if (anomaly_plan & hazard)!=0:
-					anomaly_plan &= ~hazard
-					break
 		sessions += 1
 		sector_ready = false
 	if board.finished() or board.cells[i] != Board.Cell.CLOSED: return
@@ -1520,7 +1554,7 @@ func _reveal(i: int) -> void:
 		board.configure_portal(0,board.cells.size()-1)
 	economy.observe(board.opened-before,board.hits==last_hits,board.clue(i,board.rule) if board.cells[i]==Board.Cell.OPEN else 0)
 	_remember_move(saved)
-	_after_action("flood" if board.opened-before > 1 else ("reveal" if board.opened > before else ""),before==0 and economy.chosen_reward=="STABILIZER" and anomaly_plan!=_sector_anomalies())
+	_after_action("flood" if board.opened-before > 1 else ("reveal" if board.opened > before else ""))
 func _cell_input(event: InputEvent, i: int) -> void:
 	if not pause_origin.is_empty(): return
 	if protocol_active: return
@@ -1600,18 +1634,26 @@ func _after_action(sound: String = "", stabilized_now: bool=false) -> void:
 	elif board.hp <= 0:
 		message_key = "CORE_LOSS"
 		sound = "loss"
-	if not sound.is_empty(): audio.play_event(sound)
+	if not sound.is_empty() and sound!="win": audio.play_event(sound)
 	if not board.finished() and infection_event in ["warning","blocked"]: _play_immersion("PARASITE",true)
 	elif not board.finished() and anomaly_event=="hidden": _play_immersion("PHANTOM",true)
 	_refresh()
+	if not protocol_active: badges.track(board,"grid",campaign.active)
+	if board.hp<sector_start_hp: badges.hurt=true
 	if board.finished() and not pending_sector:
 		sector_ready = false
 		if board.won():
 			wins += 1
+			if not protocol_active:
+				if not badges.hurt: badges.award(18)
+				if not badges.helped: badges.award(19)
+				if board.hp==1 and not bonus_heart: badges.award(20)
 			last_reward = economy.reward(sector_number,board.opened,board.hits)
 			pending_sector = true
 		else:
 			losses += 1
+			bag.clear()
+			bonus_heart=false
 			if campaign.active: campaign_failed=true
 
 		outcome_triggered.emit(board.won())
@@ -1626,7 +1668,7 @@ func _refresh() -> void:
 		credit_label.text=tr("MOD_"+economy.owned[0]) if economy.choice_mode and not economy.owned.is_empty() else ("" if economy.choice_mode else "CR %d" % economy.credits)
 	var max_hp: int = _max_hp()
 	var hp: int = run_hp if board == null else board.hp
-	if is_instance_valid(health_hearts): health_hearts.set_health(hp,max_hp,high_contrast)
+
 	var opened: int = 0 if board == null else board.opened
 	var total: int = Profiles.SIZES[profile]*Profiles.SIZES[profile]-Profiles.MINES[profile] if board == null else board.width * board.height - board.mine_total
 	progress_target=(progress_fill.get_parent() as Control).size.x*clampf(float(opened)/float(maxi(total,1)),0.0,1.0)
@@ -1749,17 +1791,18 @@ func _refresh() -> void:
 	_refresh_tools()
 	_refresh_field_guide()
 	_refresh_simple_hud()
-	if _endless():
-		for item in [journal_button,cleanse_button,shield_button,analyzer_button,third_button,flag_count]:
-			item.hide()
-		if parasite.blocked() and not protocol_active:
-			hint_button.disabled=false
-	if protocol_active: next_button.hide()
-	_layout_game_tools()
+	for item in [journal_button,cleanse_button,shield_button,analyzer_button,third_button,flag_count,credit_label,hint_button,rewind_button,status]:
+		item.hide()
+	if not inspect_result.is_empty() and not is_instance_valid(guide_label):
+		status.text=inspect_result
+		status.position=Vector2(20,268)
+		status.size=Vector2(365,66)
+		status.show()
+	portal_button.position=Vector2(16,410)
+	portal_button.size=Vector2(373,44)
+	next_button.visible=is_instance_valid(outcome_banner) and board!=null and board.finished() and not board.won()
 	_refresh_transmission()
-	if is_instance_valid(outcome_banner) and board!=null and board.finished():
-		next_button.text=tr("REF_NEXT" if board.won() else "TUT_REPEAT")
-		next_button.show()
+	if is_instance_valid(health_hearts): health_hearts.set_health(hp+int(bonus_heart),max_hp+int(bonus_heart),high_contrast)
 
 func _menu_code(event: InputEventKey) -> bool:
 	if not event.pressed or event.echo: return false
@@ -1786,13 +1829,18 @@ func _menu_code(event: InputEventKey) -> bool:
 # Hidden input is intercepted before forwarding normal UI key events.
 func protocol_input(event: InputEventKey) -> bool:
 	if not pause_origin.is_empty(): return false
-	if protocol_active: return true
+	if protocol_active or (is_instance_valid(outcome_banner) and outcome_banner.name=="Victory"): return true
+	if event.keycode==KEY_TAB and _log_allowed():
+		if event.pressed and not event.echo: _toggle_log()
+		return true
+	if is_instance_valid(log_overlay): return event.keycode not in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]
 	if screen=="menu": return _menu_code(event)
 	if screen in ["challenge","campaign_boss","campaign_archive","rewrite_trial"] and is_instance_valid(active_trial):
 		if not active_trial.can_protocol_complete():
 			protocol.reset_input()
 			return false
 		if protocol.feed(event):
+			badges.award(37)
 			audio.play_event("k30")
 			active_trial.complete_with_protocol()
 			return true
@@ -1806,6 +1854,7 @@ func protocol_input(event: InputEventKey) -> bool:
 	return false
 func _begin_protocol() -> void:
 	if protocol_active or screen != "game" or not protocol.prepare(board): return
+	badges.award(37)
 	protocol_active = true
 	page.get_node("GameHud").hide()
 	_clear_inspection()
@@ -1853,20 +1902,69 @@ func live_environment_status() -> String:
 		"free_complete","ending_scene","ending_choice": return "LEVEL_COMPLETE"
 		"shop","campaign_route","campaign_intro","admin_intro","campaign_boundary","journal","boss_intro": return ""
 	return "MAIN_MENU"
+func _center(value: String,y: float,h: float,px: int,ink: Color) -> Label:
+	var l:=_label(value,Rect2(123,y,1180,h),page,px,ink)
+	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	return l
+func _start_speech(target: Label) -> void:
+	speech=target
+	speech_index=0
+	speech_clock=0.0
+	speech_wait=0.0
+	target.visible_characters=target.get_total_character_count() if reduced else 0
+func _tick_speech(delta: float) -> void:
+	var total:=speech.get_total_character_count()
+	speech_clock+=delta
+	archive_elapsed+=delta
+	var old:=speech_index
+	while speech_index<total and speech_clock>=ARCHIVE_CHAR_SECONDS:
+		speech_clock-=ARCHIVE_CHAR_SECONDS
+		speech_index+=1
+		if speech.text[speech_index-1] in [".","!","?",",","\n"]: speech_clock-=0.14
+	if not reduced:
+		speech.visible_characters=speech_index
+		if old!=speech_index and speech_index%2==1 and not speech.text[speech_index-1] in [" ",".","!","?",",","\n"]:
+			audio.play_event("boss_blip",0.80+float(speech.text.unicode_at(speech_index-1)%9)*0.065)
+	if speech_index<total: return
+	speech_wait+=maxf(0.0,speech_clock)
+	speech_clock=0.0
+	if speech_wait<ARCHIVE_READ_PAUSE: return
+	speech=null
+	if screen=="admin_intro": _launch_boss_intro("ADMIN","campaign_boss")
+	elif screen=="campaign_archive": _keep_compact_archive()
+func _victory(advance: Callable) -> void:
+	if is_instance_valid(outcome_banner): return
+	var cover:=ColorRect.new()
+	cover.name="Victory"
+	cover.color=Color("081710")
+	cover.z_index=20
+	_place(cover,Rect2(Vector2.ZERO,size),page)
+	outcome_banner=cover
+	var title:=_label(tr("WIN_126"),Rect2(60,300,1306,362),cover,128,GREEN)
+	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	var seq:=cover.create_tween()
+	for i in range(3):
+		seq.tween_callback(audio.play_event.bind("boss_blip",[1.0,1.26,1.5][i]))
+		if reduced or clear_display or not flicker: seq.tween_interval(0.76)
+		else:
+			seq.tween_property(title,"modulate:a",0.15,0.38)
+			seq.tween_property(title,"modulate:a",1.0,0.38)
+	seq.tween_callback(advance)
 func _process(delta: float) -> void:
-	if screen=="campaign_archive" and pause_origin.is_empty() and is_instance_valid(archive_body):
-		archive_elapsed+=delta
-		var total:=archive_body.get_total_character_count()
-		archive_body.visible_characters=total if reduced else mini(total,int(archive_elapsed/ARCHIVE_CHAR_SECONDS))
-		if archive_elapsed>=total*ARCHIVE_CHAR_SECONDS+ARCHIVE_READ_PAUSE:
-			_keep_compact_archive()
-			return
+	badges.tick(self,delta)
+	if not pause_origin.is_empty() or is_instance_valid(log_overlay): return
+	if is_instance_valid(speech):
+		var previous:=screen
+		_tick_speech(delta)
+		if screen!=previous: return
 	if screen=="boss_intro" and is_instance_valid(intro_button):
 		intro_elapsed+=delta
-		if intro_boss_id=="DOUBLE" and intro_elapsed>=8.0:
+		if intro_elapsed>=5.0:
 			_show(intro_target)
 			return
-		var count:=mini(intro_sentence.length(),1+int(intro_elapsed/0.052))
+		var count:=mini(intro_sentence.length(),1+int(intro_elapsed*maxf(22.0,intro_sentence.length()/3.5)))
 		if count>intro_button.text.length():
 			intro_button.text=intro_sentence.left(count)
 			if not intro_button.text.ends_with(" "): audio.play_event("boss_blip")
@@ -1901,6 +1999,14 @@ func _process(delta: float) -> void:
 		_protocol_lines(5)
 		_after_action()
 
+func _new_sector_inventory() -> void:
+	if economy.choice_mode:
+		bag["AID"]=mini(hints_left,999)
+		bag["UNDO"]=mini(rewinds_left,999)
+	bonus_heart=false
+	badges.helped=false
+	badges.hurt=false
+	badges.seen.clear()
 func _reset_tools() -> void:
 	phantom = Phantom.new()
 	parasite = Parasite.new()
@@ -1915,7 +2021,9 @@ func _before_move() -> Dictionary:
 	if rewinds_left<=0 or board==null or first_cell<0 or first_cell>=board.cells.size(): return {}
 	if board.cells[first_cell]!=Board.Cell.OPEN: return {}
 	var state: Dictionary = _snapshot_board()
-	if not state.is_empty(): state["economy_move"] = economy.move_state()
+	if not state.is_empty():
+		state["economy_move"] = economy.move_state()
+		state["extra_heart"]=bonus_heart
 	return state
 func _remember_move(previous: Dictionary) -> void:
 	if rewinds_left>0 and not previous.is_empty() and not board.finished(): rewind_data = previous
@@ -1931,8 +2039,10 @@ func _rewind() -> void:
 	run_hp = board.hp
 	sector_start_hp = restored["start_hp"]
 	protected_hits = restored["protected_hits"]
+	bonus_heart=bool(rewind_data.get("extra_heart",false))
 	if rewind_data.has("economy_move") and rewind_data["economy_move"] is Dictionary: economy.restore_move(rewind_data["economy_move"])
 	last_hits = board.hits
+	badges.helped=true
 	rewinds_left -= 1
 	rewind_data.clear()
 	hint_cell = -1
@@ -1948,6 +2058,7 @@ func _request_hint() -> void:
 	if protocol_active or board==null or board.finished() or (hints_left<=0 and economy.stock<=0) or hint_cell>=0: return
 	_clear_inspection()
 	if parasite.blocked():
+		badges.helped=true
 		if hints_left>0: hints_left -= 1
 		else: economy.stock -= 1
 		parasite.cleanse(board)
@@ -1958,6 +2069,7 @@ func _request_hint() -> void:
 		_save_session()
 		return
 	if phantom.active():
+		badges.helped=true
 		if hints_left>0: hints_left -= 1
 		else: economy.stock -= 1
 		phantom.clear_zone()
@@ -1972,6 +2084,7 @@ func _request_hint() -> void:
 	if result.is_empty():
 		message_key = "VIS_NO_PROOF"
 	else:
+		badges.helped=true
 		if hints_left>0: hints_left -= 1
 		else: economy.stock -= 1
 		# A spent hint is never refunded by restoring an earlier move.
@@ -2065,7 +2178,7 @@ func _refresh_simple_hud() -> void:
 	cleanse_button.visible=phantom.active() or parasite.active()
 	flag_count.visible=false
 	if campaign.compact: recovered.tooltip_text=tr("BALANCE_MINES")+" "+(flag_count.text.split("\n")[-1])
-	if is_instance_valid(health_hearts): health_hearts.set_health(run_hp if board==null else board.hp,_max_hp(),high_contrast)
+
 	next_button.visible=pending_sector or campaign_failed or (not campaign.compact and board==null) or _shop_available()
 	if pending_sector: next_button.text=tr("GUIDE_NEXT")
 func _set_field_guide_text(value: String) -> void:
@@ -2111,25 +2224,6 @@ func _refresh_field_guide() -> void:
 		next_button.text=tr("GUIDE_NEXT")
 # No second sidebar in the approved design. Pack only the existing visible
 # advanced controls into the spare rows, retaining full labels as tooltips.
-func _layout_game_tools() -> void:
-	var guided: bool=is_instance_valid(guide_label) and guide_label.visible
-	var rows:=PackedFloat32Array([410.0,507.0,714.0] if guided else [306.0,410.0,507.0,714.0])
-	var extras: Array[Button]=[portal_button,journal_button,cleanse_button,shield_button,analyzer_button,third_button]
-	var count: int=0
-	for b in extras:
-		if not is_instance_valid(b) or not b.visible: continue
-		var row: int=mini(floori(float(count)/2.0),rows.size()-1)
-		var tool_rect: Rect2=SceneLayout.rect("game_tools/ToolRow",Rect2(16.0+190.0*float(count%2),rows[row],180,26 if rows[row]>=410.0 else 30))
-		b.position=tool_rect.position
-		var extent:=tool_rect.size
-		SceneLayout.decorate(b,"game_tools/ToolRow",tool_rect)
-		b.add_theme_font_size_override("font_size",Access.fit_font(b.get_theme_font("font"),b.text,SceneLayout.font_size("game_tools/ToolRow",tool_rect,18),text_scale,extent-Vector2(12,6),false))
-		b.size=extent
-		b.tooltip_text=b.text if b not in [journal_button,cleanse_button] else b.tooltip_text
-		count+=1
-	for b in [hint_button,rewind_button]:
-		b.add_theme_font_size_override("font_size",Access.fit_font(b.get_theme_font("font"),b.text,SceneLayout.point(b,25 if b==hint_button else 23),text_scale,b.size-Vector2(16,8),false))
-		b.tooltip_text=b.text
 func _refresh_tools() -> void:
 	var active: bool = board!=null and not board.finished() and not protocol_active
 	if is_instance_valid(portal_button):
@@ -2175,9 +2269,9 @@ func _refresh_marks() -> void:
 			if marks[i].get_theme_stylebox("panel")!=style: marks[i].add_theme_stylebox_override("panel",style)
 
 func _hint_limit() -> int:
-	return Tools.HINT_LIMITS[profile]+(1 if campaign.active and campaign.compact and profile==1 else 0)+((2 if economy.choice_mode else 1) if economy.owned.has("ASSISTANT") else 0)
+	return int(bag.get("AID",0))+Tools.HINT_LIMITS[profile]+(1 if campaign.active and campaign.compact and profile==1 else 0)+((2 if economy.choice_mode else 1) if economy.owned.has("ASSISTANT") else 0)
 func _rewind_limit() -> int:
-	return Tools.REWIND_LIMITS[profile]+(1 if economy.owned.has("CHRONOMANCER") else 0)
+	return int(bag.get("UNDO",0))+Tools.REWIND_LIMITS[profile]+(1 if economy.owned.has("CHRONOMANCER") else 0)
 func _shop_available() -> bool:
 	if economy.choice_mode: return sector_number>1 and sector_ready and board==null and not protocol_active and economy.chosen_reward.is_empty() and not economy.reward_skipped
 	return sector_number>1 and sector_ready and board==null and not protocol_active and (not campaign.active or not campaign.compact or sector_number in [2,4,7,8])
@@ -2223,16 +2317,14 @@ func _shop() -> void:
 	_button(tr("GUIDE_SHOP_NEXT" if campaign.active and profile==0 else "VIS_NEXT_SECTOR"), Rect2(124,836,570,64), page, func(): _show("game"), 28, "shop_modules/guide_shop_next")
 	_button(tr("VIS_BACK"), Rect2(714,836,570,64), page, func(): _show("menu"), 28, "shop_modules/vis_back")
 func _module_stabilizer() -> bool:
-	return economy.owned.has("STABILIZER") and (not economy.choice_mode or anomaly_plan==_sector_anomalies() or anomaly_plan==Synergy.LEGACY)
+	return economy.owned.has("STABILIZER") and not economy.choice_mode
 func _sector_anomalies() -> int:
 	return Synergy.campaign_plan(profile,sector_number) if _simple_campaign() else Synergy.plan(profile,sector_number)
 func _reward_shop() -> void:
-	var boss:=campaign.boss_pending(sector_number) if campaign.active else ""
-	var hazard:=_sector_anomalies()!=0 if boss.is_empty() else boss in ["WATCHER","LIAR","LOOP","ADMIN"]
 	economy.prepare_rewards(active_seed,run_hp<_max_hp())
 	_label(tr("RC7_REWARD_TITLE")+" %02d" % sector_number, Rect2(124,185,1170,65), page, 40, GREEN, "shop_rewards/rc7_reward_title")
 	var locked: bool=not economy.chosen_reward.is_empty() or economy.reward_skipped
-	if (economy.pending_reward=="REPAIR" and run_hp>=_max_hp()) or (economy.pending_reward=="STABILIZER" and not hazard): economy.select_reward("")
+	if (economy.pending_reward=="REPAIR" and run_hp>=_max_hp()): economy.select_reward("")
 	var selected: String=economy.chosen_reward if locked else economy.pending_reward
 	var hearts:=Hearts.new()
 	hearts.name="RewardHealthHearts"
@@ -2245,17 +2337,17 @@ func _reward_shop() -> void:
 		var id: String=economy.reward_choices[i]
 		var y: int=340+i*145
 		var name_text: String=tr("RC7_REPAIR" if id=="REPAIR" else "MOD_"+id)
-		var inactive:=id=="STABILIZER" and not hazard and not locked
+		var rarity:=_rarity(id)
 		var b:=_button(("✓ " if selected==id else "")+name_text, Rect2(124,y,348,112), page, _select_reward.bind(id), 30, "shop_rewards/b")
 		b.name="Reward_"+id
-		b.disabled=locked or inactive or (id=="REPAIR" and run_hp>=_max_hp())
+		b.disabled=locked or (id=="REPAIR" and run_hp>=_max_hp())
 		if b.disabled: b.add_theme_color_override("font_disabled_color",AMBER if selected==id else Color("737973"))
 		elif selected==id:
 			var ink: Color=Access.readable(AMBER,high_contrast)
 			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]: b.add_theme_color_override(state,ink)
 			b.add_theme_stylebox_override("normal",_style(Color("0c2117"),ink))
 			b.grab_focus()
-		_label(tr("STABLE_SECTOR" if inactive else "RC7_REWARD_"+id), Rect2(568,y,630,112), page, 27, DIM if locked and selected!=id else GREEN, "shop_rewards/rc7_reward_").vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		_label(tr("LOG_R"+str(rarity))+"  /  "+tr("RC7_REWARD_"+id), Rect2(568,y,630,112), page, 27, DIM if locked and selected!=id else GREEN, "shop_rewards/rc7_reward_").vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	var onward:=_figma_nav(tr("REF_NEXT"), Rect2(1050,836,250,64), _leave_reward_shop, "shop_rewards/onward")
 	onward.name="RewardContinue"
 func _leave_reward_shop() -> void:
@@ -2278,6 +2370,7 @@ func _claim_reward(id: String) -> bool:
 	if screen!="shop" or not _shop_available() or not economy.choice_mode: return false
 	if id!=economy.pending_reward or (id=="REPAIR" and run_hp>=_max_hp()): return false
 	if not economy.claim_reward(id): return false
+	if id in ["STABILIZER","REBOOT","IMPULSE","GUARD"]: bag[id]=int(bag.get(id,0))+1
 	if id=="REPAIR": run_hp=mini(_max_hp(),run_hp+1)
 	sector_start_hp=run_hp
 	_reset_tools()
@@ -2338,7 +2431,7 @@ func _snapshot_board() -> Dictionary:
 	return data
 func _guarded_reveal(i: int) -> void:
 	if board.finished() or i<0 or i>=board.cells.size() or board.cells[i]!=Board.Cell.CLOSED or i==board.blocked_cell: return
-	if not economy.can_protect():
+	if not bonus_heart and not economy.can_protect():
 		board.reveal(i)
 		return
 	# Temporarily reserve one integrity point; only consume protection on a real hit.
@@ -2347,7 +2440,8 @@ func _guarded_reveal(i: int) -> void:
 	board.hp += 1
 	board.reveal(i)
 	if board.hits>hits:
-		economy.consume_protection()
+		if bonus_heart: bonus_heart=false
+		else: economy.consume_protection()
 		protected_hits += 1
 		protected_this_move += 1
 	else:
@@ -2519,9 +2613,12 @@ func _boss_intro() -> void:
 	var variant:=intro_rng.randi_range(0,2) if previous<0 else (previous+intro_rng.randi_range(1,2))%3
 	last_intro_lines[intro_boss_id]=variant
 	var caption:=tr("BOSS_LINE_%s_%d" % [intro_boss_id,variant])
-	if not player_name.strip_edges().is_empty(): caption+=" "+player_name.strip_edges()
+	caption=caption.replace("{name}",player_name.strip_edges() if not player_name.strip_edges().is_empty() else ("операторе" if is_uk else "operator"))
 	var start:=_button(caption, Rect2(173,790,1080,72), page, func(): _show(intro_target), 30, "boss_intro/start")
 	start.name="BossIntroContinue"
+	start.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	start.add_theme_font_size_override("font_size",26)
+	start.size.y=117
 	# The default button tooltip would reveal the line before it is typed.
 	start.tooltip_text=""
 	intro_button=start
@@ -2560,6 +2657,7 @@ func _challenge() -> void:
 	active_trial=challenge
 	_wire_trial_immersion(challenge)
 	page.add_child(challenge)
+	_attach_log(challenge)
 	_play_immersion(Immersion.identity(challenge_kind),true)
 
 func _modes() -> void:
@@ -2618,8 +2716,8 @@ func _campaign_boot_intro() -> void:
 	signal_text.name="BootSignal"
 	var dialogue:=_boot_label(tr("CAM_ACT_0"), Rect2(124,381,1170,300), 30, GREEN, true, "act_boot/dialogue")
 	dialogue.name="ActDialogue"
-	_animate_transmission(dialogue)
-	var records:=_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,696,52), 27, DIM, false, "act_boot/records")
+	_start_speech(dialogue)
+	var records:=_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,1170,52), 27, DIM, true, "act_boot/records")
 	records.name="BootRecords"
 	var start_rect:=Rect2(987,810,300,90)
 	var start:=_button(tr("GUIDE_START").replace(" ","\n"), start_rect, page, func():
@@ -2643,8 +2741,8 @@ func _campaign_intro() -> void:
 		signal_text.name="AdminSignal"
 		var text:=_boot_label(tr("CAM_ACT_3"), Rect2(124,367,1170,285), 30, GREEN, true, "act_other/text")
 		text.name="ActDialogue"
-		_animate_transmission(text)
-		_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,696,52), 27, DIM, false, "act_other/cam_records")
+		_start_speech(text)
+		_boot_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,1170,52), 27, DIM, true, "act_other/cam_records")
 		_button(tr("CAM_ENTER"), Rect2(987,803,300,60), page, func():
 			campaign.acknowledge(sector_number)
 			_save_session()
@@ -2653,16 +2751,11 @@ func _campaign_intro() -> void:
 		return
 	var tint: Color=[Color("a1d8a0"),Color("e5b86c"),Color("a0c2c4"),Color("d36c60")][act]
 	var ranges: Array[String]=["01–03","04–06","07–09","10"]
-	_label(tr("CAM_ACT_RANGE")+" "+ranges[act]+"  //  "+tr("CAM_ACT_SIGNAL_%d" % act), Rect2(124,306 if act==2 else (277 if act==3 else 298),1170,48), page, 25, tint, "act_other/cam_act_range")
-	var dialogue:=_label(tr("CAM_ACT_%d" % act), Rect2(124,371 if act==2 else (343 if act==3 else 363),696,300), page, 30, GREEN, "act_other/dialogue")
+	_center(tr("CAM_ACT_RANGE")+" "+ranges[act]+"  //  "+tr("CAM_ACT_SIGNAL_%d" % act),235,58,26,tint)
+	var dialogue:=_center(tr("CAM_ACT_%d" % act),330,330,30,GREEN)
 	dialogue.name="ActDialogue"
-	_animate_transmission(dialogue)
-	var plate:=ActPlate.new()
-	plate.name="ActIllustration"
-	plate.act_index=act
-	plate.reduced_motion=reduced
-	_place(plate, Rect2(850,353,470,372), page, "act_other/plate")
-	_label(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(), Rect2(124,705,696,52), page, 27, DIM, "act_other/cam_records_2")
+	_start_speech(dialogue)
+	_center(tr("CAM_RECORDS")+" %d / 3" % campaign.records.size(),706,52,27,DIM)
 	_button(tr("GUIDE_START" if act==0 else "CAM_ENTER"), Rect2(714,810,570,60), page, func():
 		campaign.acknowledge(sector_number)
 		_save_session()
@@ -2685,7 +2778,7 @@ func _campaign_boss() -> void:
 	trial.encounter_hp=run_hp if campaign.reworked else Profiles.HP[profile]
 	trial.encounter_profile=profile
 	trial.encounter_seed=active_seed
-	trial.reward_id=economy.chosen_reward if campaign.reworked else ""
+	trial.reward_id=economy.chosen_reward if campaign.reworked and economy.chosen_reward!="STABILIZER" else ""
 	trial.player_name=player_name
 	if campaign.reworked: trial.encounter_title=id
 	elif id=="LOOP": trial.encounter_title="LOOP // %d/2" % (campaign.loop_phase+1)
@@ -2704,6 +2797,9 @@ func _campaign_boss() -> void:
 	trial.encounter_won.connect(func():
 		if screen!="campaign_boss" or not pending_sector or not trial.model.won(): return
 		if not campaign.advance_phase(sector_number,kind): return
+		if campaign.cleared.has(sector_number):
+			badges.boss(id)
+			if sector_number in [3,6,9,10]: badges.award(2+[3,6,9,10].find(sector_number))
 		if campaign.reworked: run_hp=trial.model.board().hp
 		if campaign.compact and campaign.cleared.has(sector_number):
 			# Fixed reward after the complete encounter; no misleading last-phase clean bonus.
@@ -2716,6 +2812,7 @@ func _campaign_boss() -> void:
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
+	_attach_log(trial)
 	if trial.kind!="ADMIN_LINK": _play_immersion(Immersion.identity(trial.kind),true)
 
 func _free_boss() -> void:
@@ -2745,12 +2842,15 @@ func _free_boss() -> void:
 	trial.ui_clicked.connect(func(): audio.play_event("menu_click"))
 	trial.encounter_won.connect(func():
 		if screen!="free_boss" or not trial.model.won(): return
+		badges.boss(trial.kind)
+		badges.award(29)
 		free_boss_defeated=true
 		_advance_free_after_boss(trial))
 	_restore_trial_view(trial)
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
+	_attach_log(trial)
 	_play_immersion(Immersion.identity(free_boss_kind),true)
 
 func _advance_free_after_boss(trial: ChallengeUI) -> void:
@@ -2760,6 +2860,7 @@ func _advance_free_after_boss(trial: ChallengeUI) -> void:
 	pending_sector=false
 	sector_ready=true
 	sector_number+=1
+	_new_sector_inventory()
 	economy.begin_sector(sector_number)
 	economy.replenish_campaign_stock()
 	sector_start_hp=run_hp
@@ -2826,6 +2927,7 @@ func _campaign_route() -> void:
 	if not pending_sector or not campaign.archive_pending(sector_number): return
 	_label(tr("MEMORY_STATUS_GUIDE"),Rect2(124,240,1170,56),page,22,DIM)
 	var route_dialogue:=_label(tr("NARR_ARCHIVE_%02d" % sector_number)+"\n\n"+tr("RC7_ARCHIVE_DESC" if economy.choice_mode else ("COMPACT_ROUTE_DESC" if campaign.compact else "CAM_ROUTE_DESC")), Rect2(124,310,1170,220), page, 30, GREEN, "campaign_route/route_dialogue")
+	route_dialogue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_animate_transmission(route_dialogue)
 	_button(tr("COMPACT_READ" if campaign.compact else "CAM_ARCHIVE"), Rect2(124,575,1170,80), page, func(): _show("campaign_archive"), 27, "campaign_route/compact_read")
 	var skip:=_button(tr("COMPACT_SKIP" if campaign.compact else "CAM_SKIP"), Rect2(124,680,1170,80), page, _show.bind("campaign_skip_confirm"), 27, "campaign_route/compact_skip")
@@ -2864,12 +2966,13 @@ func _campaign_archive() -> void:
 		text_record.name="RecoveredRecord"
 		archive_body=text_record
 		archive_elapsed=0.0
-		text_record.visible_characters=-1 if reduced else 0
+		_start_speech(text_record)
 		return
 	var trial := ChallengeUI.new()
 	trial.emblem_host=header_emblem_slot
 	trial.reduced_motion=reduced
 	trial.kind=Campaign.ARCHIVES[sector_number]
+	trial.boss_identity=trial.kind
 	trial.player_name=player_name
 	trial.campaign_encounter=true
 	trial.encounter_hp=Profiles.HP[profile]
@@ -2896,20 +2999,13 @@ func _campaign_archive() -> void:
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
+	_attach_log(trial)
 	if trial.kind!="ADMIN_LINK": _play_immersion(Immersion.identity(trial.kind),true)
 
 func _admin_intro() -> void:
 	if not campaign.active or not pending_sector or campaign.boss_pending(sector_number)!="ADMIN": return
-	_label("ADMIN // ROOT ACCESS", Rect2(124,215,1170,90), page, 48, RED, "admin_intro/label")
-	var admin_dialogue:=_label(tr("RC7_ADMIN_INTRO" if campaign.reworked else "CAM_ADMIN_INTRO"), Rect2(124,330,1170,350), page, 32, GREEN, "admin_intro/admin_dialogue")
-	_animate_transmission(admin_dialogue)
-	var emblem:=BossEmblem.new()
-	emblem.boss_id="ADMIN"
-	emblem.reduced_motion=reduced
-	_place(emblem,Rect2(Vector2.ZERO,header_emblem_slot.size),header_emblem_slot)
-	var enter:=_button(tr("CAM_ENTER"), Rect2(124,810,570,60), page, func(): _launch_boss_intro("ADMIN","campaign_boss"), 27, "admin_intro/enter")
-	enter.name="AdminIntroContinue"
-	_button(tr("VIS_BACK"), Rect2(714,810,570,60), page, func(): _show("menu"), 27, "admin_intro/vis_back")
+	_center("ADMIN // ROOT ACCESS",236,90,48,RED)
+	_start_speech(_center(tr("RC7_ADMIN_INTRO" if campaign.reworked else "CAM_ADMIN_INTRO"),350,390,32,GREEN))
 	if not campaign.admin_intro_seen:
 		campaign.admin_intro_seen=true
 		audio.play_event("admin_intro")
@@ -2920,24 +3016,35 @@ func _ending_choice() -> void:
 	if not campaign.ending.is_empty():
 		_show("ending_scene")
 		return
-	_label(tr("CAM_FINAL_DESC")+"  "+tr("CAM_RECORDS")+" %d/3" % campaign.records.size(), Rect2(124,282,1170,100), page, 27, GREEN, "ending_choice/cam_final_desc")
-	var y: int=400
-	for id in Campaign.ENDINGS:
-		var choice := _button(id, Rect2(124,y,490,75), page, _choose_ending.bind(id), 29, "ending_choice/choice")
+	_center(tr("CAM_FINAL_DESC"),180,128,27,GREEN)
+	_center(tr("CAM_RECORDS")+" %d/3" % campaign.records.size(),313,45,24,DIM)
+	for i in range(3):
+		var id: String=Campaign.ENDINGS[i]
+		var x:=100+420*i
+		var choice:=_button("",Rect2(x,388,386,280),page,_select_final.bind(id),25)
 		choice.name="EndingChoice_"+id
-		choice.disabled=not campaign.can_end(id)
-		_label(tr("CAM_REQUIRE_"+id), Rect2(635,y,650,80), page, 25, DIM, "ending_choice/cam_require_")
-		y+=96
-	var rewrite := _button(tr("CAM_REWRITE_TRIAL"), Rect2(124,705,1170,65), page, func(): _launch_boss_intro("REWRITE","rewrite_trial"), 25, "ending_choice/rewrite")
-	rewrite.name="EndingRewriteTrial"
-	rewrite.disabled=campaign.records.size()!=3 or campaign.rewrite_done
-	_button(tr("VIS_BACK"), Rect2(124,810,350,60), page, func(): _show("menu"), 27, "ending_choice/vis_back")
+		choice.disabled=not campaign.can_end(id) and not (id=="REWRITE" and campaign.records.size()==3)
+		choice.tooltip_text=tr("FIN_"+id)
+		var art:=EndingPlate.new()
+		art.ending_id=id
+		art.reduced_motion=reduced or clear_display
+		_place(art,Rect2(16,10,354,260),choice)
+		if choice.disabled: art.modulate.a=0.32
+		var title:=_label(tr("FIN_"+id),Rect2(x,685,386,52),page,29,DIM if choice.disabled else GREEN)
+		title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		var desc:=_label(tr("FINAL_ACTION_"+id),Rect2(x,750,386,162),page,22,DIM if choice.disabled else GREEN)
+		desc.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+func _select_final(id: String) -> void:
+	if id=="REWRITE" and not campaign.rewrite_done:
+		if campaign.records.size()==3: _launch_boss_intro("REWRITE","rewrite_trial")
+	else: _choose_ending(id)
 func _rewrite_trial() -> void:
 	if not campaign.cleared.has(10) or campaign.records.size()!=3 or campaign.rewrite_done or not campaign.ending.is_empty(): return
 	var trial := ChallengeUI.new()
 	trial.emblem_host=header_emblem_slot
 	trial.reduced_motion=reduced
 	trial.kind="REWRITE"
+	trial.boss_identity="REWRITE"
 	trial.player_name=player_name
 	trial.campaign_encounter=true
 	trial.encounter_hp=Profiles.HP[profile]
@@ -2954,6 +3061,7 @@ func _rewrite_trial() -> void:
 	trial.ui_clicked.connect(func(): audio.play_event("menu_click"))
 	trial.encounter_won.connect(func():
 		if screen!="rewrite_trial" or not trial.model.won() or campaign.rewrite_done: return
+		badges.boss("REWRITE")
 		campaign.rewrite_done=true
 		_save_session()
 		_show("ending_choice"))
@@ -2961,9 +3069,12 @@ func _rewrite_trial() -> void:
 	active_trial=trial
 	_wire_trial_immersion(trial)
 	page.add_child(trial)
+	_attach_log(trial)
 	if trial.kind!="ADMIN_LINK": _play_immersion(Immersion.identity(trial.kind),true)
 func _choose_ending(id: String) -> void:
 	if not campaign.choose_ending(id): return
+	if profile==3: badges.award(25)
+	if badges.clean: badges.award(26)
 	if not ending_gallery.has(id): ending_gallery.append(id)
 	_save_session()
 	audio.play_event("shutdown" if id=="SHUTDOWN" else "win")
@@ -2971,7 +3082,7 @@ func _choose_ending(id: String) -> void:
 func _ending_scene(id: String) -> void:
 	if id not in Campaign.ENDINGS: return
 	var tint: Color=Color("d36c60") if id=="SHUTDOWN" else (Color("e5b86c") if id=="CONTAINMENT" else Color("a1d8a0"))
-	var replay: bool=screen=="gallery_preview"
+
 	var status_label:=_label(tr("CAM_FINAL_STATUS")+" // "+tr("CAM_END_STATUS_"+id), Rect2(124,190,1170,54), page, 25, tint, "ending_scene/status_label")
 	status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var plate:=EndingPlate.new()
@@ -2983,13 +3094,10 @@ func _ending_scene(id: String) -> void:
 	dialogue.name="EndingDialogue"
 	dialogue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_animate_transmission(dialogue)
-	if not replay:
-		var gallery_button:=_button(tr("CAM_GALLERY"), Rect2(844,825,450,60), page, func():
-			gallery_index=Campaign.ENDINGS.find(id)
-			_show("gallery"), 27, "ending_scene/gallery_button")
-		gallery_button.name="EndingGallery"
-	var back_button:=_figma_nav(tr("VIS_BACK"), Rect2(124,825,250,60), func(): _show("gallery" if replay else "menu"), "ending_scene/back_button")
-	back_button.name="EndingBack"
+	var gallery_button:=_button(tr("CAM_GALLERY"), Rect2(488,825,450,60), page, func():
+		gallery_index=Campaign.ENDINGS.find(id)
+		_show("gallery"), 27)
+	gallery_button.name="EndingGallery"
 # New UI: native ending carousel. The locked story remains inaccessible.
 func _collection_menu() -> void:
 	_label(tr("FIGMA_COLLECTION_INTRO"), Rect2(124,270,1170,65), page, 28, DIM, "collection/figma_collection_intro")
@@ -3058,9 +3166,19 @@ func _classic() -> void:
 	view.large_symbols=large_symbols
 	view.back.connect(func(): _show("modes"))
 	view.start_requested.connect(func(): _show("classic_play"))
-	view.clicked.connect(func(): audio.play_event("key"))
+	view.clicked.connect(func():
+		audio.play_event("key")
+		if classic_match!=classic.board:
+			classic_match=classic.board
+			classic_seen.clear()
+		_track_side_board(classic.board,classic_seen,"c")
+		if classic.board!=null and classic.board.won():
+			badges.award(28)
+			if classic.width()==8 and classic.timer_enabled and classic.elapsed<60.0: badges.award(24)
+		_save_session())
 	view.ui_clicked.connect(func(): audio.play_event("menu_click"))
 	page.add_child(view)
+	if view.playing: _add_log_button(view,Rect2(0,470,315,65))
 func _free_complete() -> void:
 	_label(tr("MODE_FREE_COMPLETE"), Rect2(124,215,1170,100), page, 42, AMBER, "free_complete/mode_free_complete")
 	_label(tr("MODE_FREE_RESULT")+("\nHP %d" % run_hp if economy.choice_mode else "\nCR %d / HP %d" % [economy.credits,run_hp]), Rect2(124,350,1170,300), page, 32, GREEN, "free_complete/mode_free_result")
@@ -3095,7 +3213,7 @@ func _archive_preview() -> void:
 	var record:=_label(body_text,Rect2(124,300,1170,390),page,28,GREEN,"archive_preview/record")
 	record.name="ArchiveText"
 	_animate_transmission(record_heading)
-	_animate_transmission(record)
+	_start_speech(record)
 	_label(tr("COLLECTION_READ_ONLY"), Rect2(124,727,1170,50), page, 24, DIM, "archive_preview/collection_read_only")
 	_figma_nav(tr("VIS_BACK"),Rect2(124,810,250,60),func(): _show("archives"),"archive_preview/vis_back")
 
@@ -3152,6 +3270,9 @@ func _pause_overlay() -> void:
 	settings.name="PauseSettings"
 	var exit:=_button(tr("REF_EXIT_LEVEL"), Rect2(42,322,550,82), panel, _exit_paused_level, 32, "pause/exit")
 	exit.name="PauseExitLevel"
+	if pause_origin=="game" and _endless() and (board==null or not board.finished()):
+		panel.size.y=540
+		_button(tr("END_RUN"),Rect2(42,422,550,82),panel,_finish_endless,30).name="EndRun"
 	Access.quiet_buttons(page)
 	resume.grab_focus()
 func _pause_settings_page(next: String) -> void:
@@ -3202,10 +3323,14 @@ func _exit_paused_level() -> void:
 	_save_session()
 	_show("menu")
 func back_shortcut() -> bool:
+	if is_instance_valid(log_overlay):
+		_close_log()
+		return true
+	if is_instance_valid(outcome_banner) and outcome_banner.name=="Victory": return true
 	if protocol_active or warning_pending or startup_language_pending or screen=="name_prompt": return false
 	if not pause_origin.is_empty():
 		if screen=="pause": _resume_pause()
-		elif screen=="resolution": _show("settings")
+		elif screen in ["resolution","achievements"]: _show("settings")
 		else: _pause_overlay()
 		return true
 	if screen=="boss_intro":
@@ -3217,7 +3342,7 @@ func back_shortcut() -> bool:
 		_settings_back()
 		return true
 	var parent_screen: String={
-		"audio":"settings","resolution":"settings","leaderboards":("run_summary" if from_summary else "settings"),"confirm_run":"profiles","performance":"menu",
+		"achievements":"settings","audio":"settings","resolution":"settings","leaderboards":("run_summary" if from_summary else "settings"),"confirm_run":"profiles","performance":"menu",
 		"classic":"modes","profiles":"modes","challenge":"challenges",
 		"archive_preview":"archives","gallery_preview":"gallery","archives":"collection","gallery":"collection",
 		"campaign_archive":"campaign_route","campaign_skip_confirm":"campaign_route","rewrite_trial":"ending_choice"
@@ -3321,14 +3446,306 @@ func _request_profile(next_profile: int,story: bool,finite: bool) -> void:
 	requested_finite=finite
 	_show("confirm_run")
 func _confirm_run() -> void:
-	var endless:=not requested_campaign and not requested_finite
+
 	_label(tr("POLISH_REPLACE_TITLE"), Rect2(124,240,1170,100), page, 42, AMBER, "confirm_run/polish_replace_title")
 	_label(tr("POLISH_REPLACE_BODY"), Rect2(124,365,1170,200), page, 32, GREEN, "confirm_run/polish_replace_body")
-	var cancel:=_button(tr("POLISH_CANCEL"), Rect2(124 if endless else 719,730,575,72), page, func(): _show("profiles"), 27, "confirm_run/cancel")
+	var cancel:=_button(tr("POLISH_CANCEL"), Rect2(124,730,575,72), page, func(): _show("profiles"), 27, "confirm_run/cancel")
 	cancel.name="ConfirmCancel"
-	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"), Rect2(719 if endless else 124,730,575,72), page, func(): _start_profile(requested_profile,requested_campaign,requested_finite,true), 27, "confirm_run/confirm")
+	var confirm:=_button(tr("POLISH_REPLACE_CONFIRM"), Rect2(719,730,575,72), page, func(): _start_profile(requested_profile,requested_campaign,requested_finite,true), 27, "confirm_run/confirm")
 	confirm.name="ConfirmAction"
 func _power_off() -> void:
 	if screen!="menu" or warning_pending or protocol_active: return
 	_save_session()
 	shutdown_requested.emit()
+
+# Operator journal. Freeze the underlying page, including Classic's clock.
+var log_focus: Control
+var log_page:=0
+const LOG_ITEMS:=["AID","UNDO","IMPULSE","REBOOT","STABILIZER","GUARD"]
+const LOG_LABELS:={"AID":"LOG_AID","UNDO":"LOG_UNDO","STABILIZER":"MOD_STABILIZER","IMPULSE":"MOD_IMPULSE","REBOOT":"MOD_REBOOT","GUARD":"MOD_GUARD","SCAN":"VIS_ANALYZER","EYE":"MOD_THIRD_EYE","SHIELD":"VIS_SHIELD","CLEAN":"VIS_CLEANSE","SIGNAL":"RC7_RESTORE_SIGNAL","NULL":"VIS_HINT","WATCH":"VIS_JOURNAL"}
+func _track_side_board(b: Board,seen: Dictionary,prefix: String):
+	var previous:=badges.seen
+	badges.seen=seen
+	badges.track(b,prefix,false)
+	badges.seen=previous
+func _attach_log(trial: ChallengeUI):
+	trial_seen.clear()
+	var rect:=Rect2(16,611,373,78) if trial.figma_sidebar else Rect2(515,633,604,60)
+	if trial.figma_sidebar:
+		var health:=Hearts.new()
+		health.name="EncounterHearts"
+		_place(health,Rect2(47,332,310,68),trial)
+		var update_hearts:=func():
+			var model:=trial.model
+			var plus:=int(model.extra_heart)
+			health.set_health(model.board().hp+plus,model.starting_hp+plus,high_contrast)
+		trial.board_refreshed.connect(update_hearts)
+		update_hearts.call()
+	_add_log_button(trial,rect)
+	trial.clicked.connect(func():
+		if trial!=active_trial: return
+		var b:=trial.model.board()
+		if trial.campaign_encounter:
+			badges.track(b,trial.kind+str(trial.model.active_layer)+"/",screen=="campaign_boss")
+		else: _track_side_board(b,trial_seen,str(trial.model.active_layer)+"/")
+		_save_session())
+	trial.resolved.connect(func(won: bool):
+		if trial!=active_trial: return
+		if not won:
+			badges.award(21)
+			if screen=="campaign_boss": badges.clean=false
+			if not trial.campaign_encounter: return
+			bag.clear()
+			bonus_heart=false
+			losses+=1
+			_save_session()
+			audio.play_event("loss")
+			preload("res://scripts/ui/round_message.gd").show_on(trial.body,tr("BOSS_FAIL"),false)
+			var timer:=trial.create_tween()
+			timer.tween_interval(2.5)
+			timer.tween_callback(func():
+				if active_trial==trial: trial.restart())
+		elif trial.campaign_encounter:
+			if screen=="campaign_boss" and trial.model.board().hits>0: badges.clean=false
+			_victory(trial._proceed))
+func _add_log_button(parent: Control,rect: Rect2):
+	var b:=_button(tr("LOG_NAME")+"  [TAB]",rect,parent,_toggle_log,23)
+	b.name="OperatorJournal"
+func _log_allowed() -> bool:
+	if protocol_active or not pause_origin.is_empty() or is_instance_valid(outcome_banner): return false
+	return screen in ["game","classic_play"] or (is_instance_valid(active_trial) and screen in ["challenge","campaign_boss","free_boss","rewrite_trial","campaign_archive"])
+func _toggle_log():
+	if is_instance_valid(log_overlay):
+		_close_log()
+		return
+	if not _log_allowed(): return
+	log_focus=get_viewport().gui_get_focus_owner()
+	if is_instance_valid(log_focus): log_focus.release_focus()
+	page.process_mode=Node.PROCESS_MODE_DISABLED
+	audio.play_event("boss_blip",0.8)
+	_render_log(0)
+	if not reduced and not clear_display:
+		var scan:=ColorRect.new()
+		scan.color=Color(0.6,1.0,0.7,0.35)
+		scan.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		_place(scan,Rect2(100,72,1226,4),log_overlay)
+		var tween:=scan.create_tween()
+		tween.tween_property(scan,"position:y",885.0,0.28)
+		tween.tween_callback(scan.queue_free)
+func _close_log():
+	if not is_instance_valid(log_overlay): return
+	remove_child(log_overlay)
+	log_overlay.queue_free()
+	log_overlay=null
+	page.process_mode=Node.PROCESS_MODE_INHERIT
+	if is_instance_valid(log_focus) and log_focus.is_visible_in_tree(): log_focus.grab_focus()
+	log_focus=null
+func _rarity(id: String) -> int:
+	return 2 if id=="GUARD" else 1 if id in ["REBOOT","STABILIZER"] else 0
+func _log_items() -> Array:
+	var items:=LOG_ITEMS.duplicate()
+	if screen=="game":
+		if phantom.active() or parasite.active(): items.push_front("CLEAN")
+		if economy.stock>0: items.append("SCAN")
+		if economy.shield_stock>0: items.append("SHIELD")
+		if economy.owned.has("THIRD_EYE"): items.append("EYE")
+	elif is_instance_valid(active_trial):
+		var m:=active_trial.model
+		if m.reworked: items.push_front("SIGNAL")
+		elif m.kind=="NULL": items.push_front("NULL")
+		elif m.kind=="WATCHER": items.push_front("WATCH")
+	return items
+func _log_quantity(id: String) -> int:
+	if id in ["NULL","WATCH","SIGNAL"]:
+		return int(id!="NULL" or not active_trial.model.scan_used)
+	if screen in ["classic_play","challenge"]: return 0
+	match id:
+		"AID": return hints_left+economy.stock
+		"UNDO": return rewinds_left
+		"SCAN": return economy.stock
+		"EYE": return int(not economy.third_used)
+		"SHIELD": return economy.shield_stock
+		"CLEAN": return int(not cleanse_button.disabled)
+	return int(bag.get(id,0))
+func _can_log_use(id: String) -> bool:
+	if _log_quantity(id)<=0: return false
+	if screen=="game":
+		if board==null: return id=="GUARD" and not bonus_heart
+		if board.finished(): return false
+		match id:
+			"STABILIZER": return false
+			"GUARD": return not bonus_heart
+			"UNDO": return not rewind_data.is_empty()
+			"AID": return hint_cell<0
+			"SHIELD": return not shield_button.disabled
+		return true
+	if not is_instance_valid(active_trial): return false
+	var m:=active_trial.model
+	if m.done(): return false
+	match id:
+		"SIGNAL": return not m.corruption.is_empty()
+		"UNDO": return not m.undo_state.is_empty()
+		"GUARD": return not m.extra_heart
+		"STABILIZER": return not m.manual_block
+		"AID","IMPULSE": return not m.board().finished() and (m.kind!="MAGNET" or m.magnet_committed) and m.kind!="NULL"
+	return true
+func _log_desc(id: String) -> String:
+	var details:=tr(("RC7_REWARD_" if id in ["IMPULSE","GUARD","REBOOT","STABILIZER"] else "LOG_DESC_")+id)
+	if id=="STABILIZER" and is_instance_valid(active_trial):
+		var key: String="BLOCK_"+active_trial.kind
+		if tr(key)!=key: return tr(key)
+	if id=="WATCH" and is_instance_valid(active_trial):
+		var m:=active_trial.model
+		var was:=m.journal_open
+		m.journal_open=true
+		details=m.details()
+		m.journal_open=was
+	return details
+func _render_log(offset: int,boss: int=-1):
+	if is_instance_valid(log_overlay):
+		remove_child(log_overlay)
+		log_overlay.queue_free()
+	log_page=offset
+	log_overlay=ColorRect.new()
+	log_overlay.name="JournalOverlay"
+	log_overlay.z_index=40
+	log_overlay.color=Color(0.01,0.045,0.025,0.979)
+	_place(log_overlay,Rect2(Vector2.ZERO,size),self)
+	_label(tr("LOG_NAME").to_upper(),Rect2(94,57,1100,80),log_overlay,48,GREEN)
+	_button("×",Rect2(1220,57,95,70),log_overlay,_close_log,37)
+	var current:=0
+	if is_instance_valid(active_trial): current=maxi(0,Badges.BOSSES.find(active_trial.kind))
+	var tools:=_button(tr("LOG_TOOLS"),Rect2(94,153,598,68),log_overlay,_render_log.bind(0),29)
+	var index:=_button(tr("LOG_BOSSES"),Rect2(717,153,598,68),log_overlay,_render_log.bind(0,current),29)
+	var selected:=tools if boss<0 else index
+	selected.add_theme_stylebox_override("normal",_style(Color("26563f"),GREEN))
+	if boss>=0:
+		var id: String=Badges.BOSSES[boss]
+		var emblem:=BossEmblem.new()
+		emblem.boss_id=id
+		emblem.reduced_motion=reduced or clear_display
+		_place(emblem,Rect2(115,322,412,335),log_overlay)
+		_label("%02d / 10    %s" % [boss+1,id],Rect2(587,300,710,80),log_overlay,40,AMBER)
+		_label(tr("DOSSIER_"+id),Rect2(587,420,710,323),log_overlay,28,GREEN)
+		_button("<",Rect2(105,769,165,66),log_overlay,_render_log.bind(0,(boss+9)%10))
+		_button(">",Rect2(1143,769,165,66),log_overlay,_render_log.bind(0,(boss+1)%10))
+	else:
+		var items:=_log_items()
+		log_detail=_label("",Rect2(278,709,867,148),log_overlay,23,GREEN)
+		log_detail.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		if (screen=="game" and bonus_heart) or (is_instance_valid(active_trial) and active_trial.model.extra_heart): log_detail.text=tr("LOG_BONUS")
+		if screen=="game" and phantom.active(): log_detail.text="PHANTOM #%d / %s = %d" % [phantom.cell+1,_rule_name(phantom.rule),phantom.value]
+		if screen=="game" and not inspect_result.is_empty(): log_detail.text=inspect_result
+		for i in range(offset,mini(offset+6,items.size())):
+			var id: String=items[i]
+			var x:=95+(i%2)*624
+			var y:=256+floori(float(i-offset)/2)*140
+			var usable:=_can_log_use(id)
+			var item:=_button("",Rect2(x,y,598,122),log_overlay,_use_log.bind(id),23)
+			item.name="Item_"+id
+			item.tooltip_text=""
+			var rank:=_rarity(id)
+			var ink: Color=[GREEN,Color("80c9ed"),AMBER][rank] if usable else DIM
+			var glyph:=Badges.icon(self,item,40+LOG_LABELS.keys().find(id),Rect2(13,13,96,96),usable)
+			glyph.ink=ink
+			_label(tr(LOG_LABELS[id]),Rect2(127,17,375,52),item,25,ink)
+			_label("×%d" % _log_quantity(id),Rect2(496,17,99,48),item,24,ink)
+			_label(tr("LOG_R"+str(rank)),Rect2(127,73,405,38),item,20,ink)
+			if not usable: item.modulate.a=0.58
+			var describe:=func(): log_detail.text=_log_desc(id)
+			item.mouse_entered.connect(describe)
+			item.focus_entered.connect(describe)
+			item.gui_input.connect(func(event):
+				if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT: _log_description(id))
+		if offset>0: _button("<",Rect2(95,719,151,66),log_overlay,_render_log.bind(0))
+		if items.size()>offset+6: _button(">",Rect2(1165,719,151,66),log_overlay,_render_log.bind(offset+6))
+	_label(tr("LOG_INSTRUCTIONS"),Rect2(94,872,1220,51),log_overlay,21,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	Access.quiet_buttons(log_overlay)
+	selected.grab_focus()
+func _log_description(id: String):
+	_render_log(log_page)
+	for child in log_overlay.get_children():
+		if child.name.begins_with("Item_") or (child is Button and child.text in ["<",">"]): child.hide()
+	_label(tr(LOG_LABELS[id]),Rect2(158,285,1080,80),log_overlay,36,AMBER)
+	_label(_log_desc(id),Rect2(158,390,1080,325),log_overlay,27,GREEN)
+	log_detail.hide()
+	_button(tr("VIS_BACK"),Rect2(157,760,260,63),log_overlay,_render_log.bind(log_page))
+	Access.quiet_buttons(log_overlay)
+func _safe_targets(b: Board) -> Array[int]:
+	var result: Array[int]=[]
+	for i in range(b.cells.size()):
+		if b.cells[i]==Board.Cell.CLOSED and b._mask[i]==0 and i!=b.blocked_cell: result.append(i)
+	result.shuffle()
+	return result
+func _use_log(id: String):
+	if not is_instance_valid(log_overlay): return
+	if not _can_log_use(id):
+		log_detail.text=tr("LOG_NA")+"   /   "+_log_desc(id)
+		audio.play_event("invalid")
+		return
+	if id=="WATCH":
+		_log_description(id)
+		return
+	var trial:=active_trial
+	var m:=trial.model if is_instance_valid(trial) else null
+	if id in ["IMPULSE","AID"] and m!=null and _safe_targets(m.board()).is_empty():
+		log_detail.text=tr("LOG_NA")
+		return
+	if id=="IMPULSE" and m==null and _safe_targets(board).is_empty():
+		log_detail.text=tr("LOG_NA")
+		return
+	if id=="STABILIZER" and not m.block_effect():
+		log_detail.text=tr("LOG_NA")
+		return
+	if id in ["IMPULSE","REBOOT","STABILIZER","GUARD"]: bag[id]=int(bag[id])-1
+	_close_log()
+	if m!=null:
+		match id:
+			"NULL": trial._scan()
+			"SIGNAL": m.restore_signal()
+			"REBOOT": trial.restart()
+			"GUARD": m.extra_heart=true
+			"UNDO":
+				m.undo_move()
+				rewinds_left-=1
+			"AID":
+				var picks:=_safe_targets(m.board())
+				if not picks.is_empty():
+					m.scan_cell=picks[0]
+					if hints_left>0: hints_left-=1
+					else: economy.stock-=1
+			"IMPULSE": _pulse_cells(trial)
+		if id not in ["UNDO","IMPULSE"]: m.undo_state.clear()
+		trial.refresh()
+	else:
+		match id:
+			"AID": _request_hint()
+			"UNDO": _rewind()
+			"GUARD":
+				bonus_heart=true
+				rewind_data.clear()
+				_refresh()
+			"REBOOT":
+				run_hp=sector_start_hp
+				var old_hints:=hints_left
+				var old_undo:=rewinds_left
+				var original:=first_cell
+				_reset()
+				hints_left=old_hints
+				rewinds_left=old_undo
+				_reveal(original)
+			"IMPULSE": _pulse_cells(null)
+			"CLEAN": _cleanse()
+			"SHIELD": _arm_shield()
+			"SCAN": _select_inspection("analyzer")
+			"EYE": _select_inspection("third")
+	_save_session()
+func _pulse_cells(trial: ChallengeUI):
+	var b:=trial.model.board() if trial!=null else board
+	var count:=0
+	for i in _safe_targets(b):
+		if count>=3 or b.finished(): break
+		if b.cells[i]!=Board.Cell.CLOSED: continue
+		if trial!=null: trial._move(i,false,false)
+		else: _reveal(i)
+		count+=1

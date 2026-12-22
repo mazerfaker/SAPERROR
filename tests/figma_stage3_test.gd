@@ -62,7 +62,7 @@ func run() -> void:
 				var expected_slot: Rect2=preload("res://scripts/ui/boss_emblem.gd").CAMPAIGN_SLOTS[trial.boss_identity]
 				check(ui.header_emblem_slot.get_rect().is_equal_approx(expected_slot),"approved campaign emblem slot")
 				check(trial.emblem.size.is_equal_approx(expected_slot.size),"emblem fits native host")
-				if trial.figma_sidebar: check(trial.board_grid.size==Vector2.ONE*(726.0 if sector==10 else 708.0),"approved field slot")
+				if trial.figma_sidebar: check(trial.board_grid.size==Vector2.ONE*744.0,"approved field slot")
 				check(trial.proceed_button.disabled==not trial.model.won(),"real continue gate")
 				var model=trial.model
 				await layout(ui,lang+" boss "+str(sector))

@@ -1,4 +1,7 @@
 # Changelog
+## 1.2.6
+Operator journal, collectible boosts, 40 local achievements, campaign transitions, boss presentation, localized ending choices and simplified controls.
+
 ## 1.2.5
 Campaign records type out and save automatically. Route selection has two choices. DOUBLE advances after eight seconds. Encounters share the sidebar layout and a progress bar.
 

@@ -33,8 +33,8 @@ func run() -> void:
 			check(dialogue.text==TranslationServer.translate("CAM_END_"+id) and not dialogue.text.begins_with("CAM_END_"),"localized story")
 			check(plate.position.y+plate.size.y<=dialogue.position.y and dialogue.position.y+dialogue.size.y<825,"centered art separated from story and controls")
 			check(ui.campaign.snapshot()==before and ui.ending_gallery==gallery,"view cannot change progression")
-			var back_button:=ui.page.find_child("EndingBack",true,false) as Button
-			check(is_instance_valid(back_button),"back control")
+			var back_button:=ui.page.find_child("EndingGallery",true,false) as Button
+			check(is_instance_valid(back_button) and back_button.get_rect().get_center().x==713 and not ui.page.has_node("EndingBack"),"centered gallery only")
 			if is_instance_valid(back_button): back_button.pressed.emit()
 			check(ui.screen=="gallery","return to gallery")
 			await process_frame

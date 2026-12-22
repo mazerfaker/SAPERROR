@@ -18,6 +18,8 @@ var emblem: BossEmblem
 # Embedded terminal views provide a dedicated slot outside the challenge body.
 var emblem_host: Control
 signal back
+signal board_refreshed
+signal resolved(won: bool)
 signal clicked
 signal ui_clicked
 signal encounter_won
@@ -106,6 +108,7 @@ func restart(reset_model: bool=true) -> void:
 		remove_child(body)
 		body.queue_free()
 	body=Control.new()
+	body.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	body.size=size
 	add_child(body)
 	tiles.clear()
@@ -159,8 +162,7 @@ func restart(reset_model: bool=true) -> void:
 	var text_width: float=1060.0 if not identity.is_empty() and not is_instance_valid(emblem_host) else 1266.0
 	var title_label:=label((encounter_title if not encounter_title.is_empty() else kind)+" // "+tr("RC7_BOSS_TITLE" if uses_reworked_boss_mode else "CH_AUTHORED"), Vector2(0,0), Vector2(text_width,56), 36, "trial_standard/title_label")
 	intro_label=label(tr("RC7_BOSS_"+kind if uses_reworked_boss_mode else "CH_"+kind+"_INTRO"), Vector2(0,62), Vector2(text_width,92), 24 if not identity.is_empty() else 26, "trial_standard/intro_label")
-	if campaign_encounter and not player_name.strip_edges().is_empty():
-		intro_label.text += "  "+player_name.strip_edges()
+	if figma_sidebar and kind=="DOUBLE": intro_label.text=tr("DOSSIER_DOUBLE")
 	if figma_sidebar: title_label.hide()
 	elif figma_compact_lab: title_label.text=tr("CH_AUTHORED")
 	if BossEmblem.ART.has(identity) and (campaign_encounter or kind not in ["MIMIC","INSTABILITY","DOUBLE","LIAR","NULL"]):
@@ -185,8 +187,8 @@ func restart(reset_model: bool=true) -> void:
 		grid.position=Vector2(18,164)
 		var slot: float=450.0
 		if figma_sidebar:
-			slot=726.0 if identity=="ADMIN" else 708.0
-			grid.position=Vector2(458,5) if identity=="ADMIN" else (Vector2(448,19) if identity=="LOOP" else Vector2(483,23 if identity=="WATCHER" else 19))
+			slot=744.0
+			grid.position=Vector2(464,5)
 			grid.size=Vector2.ONE*slot
 		elif figma_compact_lab:
 			grid.position.y=116 if kind=="MIMIC" else (108 if kind=="NULL" else 118)
@@ -248,6 +250,8 @@ func restart(reset_model: bool=true) -> void:
 	if model.valid:
 		if figma_sidebar: _layout_figma_boss()
 		elif not campaign_encounter: _layout_authored_trial()
+		for extra in [scan_button,journal_button,signal_button,reward_hint_button]:
+			if is_instance_valid(extra): extra.hide()
 		refresh()
 	Access.quiet_buttons(body)
 	if not Access.focus_tiles(tiles): Access.focus_first(body)
@@ -316,6 +320,9 @@ func _layout_figma_boss() -> void:
 	_fit_button(retry_button, Rect2(x+16,668,373,62), "trial_campaign/retry_button")
 	# Approved screen has three rows; existing ESC pause retains the exit/back route.
 	back_button.hide()
+	proceed_button.hide()
+	retry_button.hide()
+	readout.hide()
 func _layout_authored_trial() -> void:
 	info.hide()
 	var left: float=557.0 if figma_compact_lab and kind=="NULL" else 515.0
@@ -363,7 +370,9 @@ func _move(i: int, flag: bool, chord: bool) -> void:
 	if not can_process(): return
 	var old_notice: String=model.notice
 	var old_hits: int=model.board().hits if model.valid else 0
+	var undo:=model.capture_move() if campaign_encounter else {}
 	if model.act(i,flag,chord):
+		model.undo_state=undo
 		clicked.emit()
 		if model.notice!=old_notice and model.notice in ["CH_INST_SWITCH","CH_LOOP_RESET","CH_WATCHER_CLOSED","RC7_WATCHER_EVENT","RC7_LIAR_EVENT","RC7_LOOP_EVENT","RC7_PHASE_CHANGED"]:
 			immersion_event.emit(Immersion.identity(kind))
@@ -376,7 +385,7 @@ func complete_with_protocol() -> bool:
 	if not can_protocol_complete(): return false
 	if not model.protocol_complete(): return false
 	refresh()
-	if campaign_encounter: _proceed()
+	if campaign_encounter and not resolved.has_connections(): _proceed()
 	return true
 func _proceed() -> void:
 	if campaign_encounter and model.won(): encounter_won.emit()
@@ -397,6 +406,7 @@ func _switch_layer() -> void:
 	if model.valid and (layer!=model.active_layer or portal!=model.board().portal_enabled or rule!=model.board().rule or committed!=model.magnet_committed): immersion_event.emit(Immersion.identity(kind))
 	refresh()
 func refresh() -> void:
+	board_refreshed.emit()
 	var b: Board = model.board()
 	info.text=("%s %d\n%s %d/%d\n%s %d" if figma_sidebar else "%s %d  |  %s %d/%d  |  %s %d") % [tr("CORE_HP"),b.hp,tr("CORE_OPEN"),b.opened,b.cells.size()-b.mine_total,tr("CH_ACTIONS"),model.actions]
 	info.add_theme_font_size_override("font_size",Access.fit_font(info.get_theme_font("font"),info.text,SceneLayout.point(info,26 if figma_sidebar else 29),text_scale,info.size,true))
@@ -416,7 +426,7 @@ func refresh() -> void:
 		elif model.lost(): key="BOSS_COACH_LOSS"
 		elif not uses_reworked_boss_mode and kind=="WATCHER" and model.journal_open: key="BOSS_COACH_WATCHER_OPEN"
 		elif kind=="DOUBLE" and b.won(): key="BOSS_COACH_DOUBLE_SWITCH"
-		coach.text=tr(key)+((" "+player_name.strip_edges()) if not player_name.strip_edges().is_empty() else "")
+		coach.text=tr(key)
 		coach.tooltip_text=coach.text
 		coach.add_theme_font_size_override("font_size",Access.fit_font(coach.get_theme_font("font"),coach.text,SceneLayout.point(coach,23),text_scale,coach.size,true))
 	if is_instance_valid(layer_button):
@@ -497,5 +507,9 @@ func refresh() -> void:
 		tile.tooltip_text=desc if not desc.is_empty() else tr("CORE_CELL")+" "+str(i+1)
 	if model.won() and not completion_reported:
 		completion_reported=true
-		preload("res://scripts/ui/round_message.gd").show_on(body,tr("CH_VICTORY"),victory_pulse and not reduced_motion)
+		if not campaign_encounter: preload("res://scripts/ui/round_message.gd").show_on(body,tr("CH_VICTORY"),victory_pulse and not reduced_motion)
 		if not campaign_encounter: trial_completed.emit(kind)
+		else: resolved.emit(true)
+	elif model.lost() and not completion_reported:
+		completion_reported=true
+		resolved.emit(false)

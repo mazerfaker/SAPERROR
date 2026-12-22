@@ -9,7 +9,7 @@ const SIMPLE_MODULES := ["ASSISTANT","CHRONOMANCER","SECOND_LIFE","THIRD_EYE","S
 var streamlined: bool=false
 var compact: bool=false
 # RC7 new runs use one temporary, free reward per incoming sector.
-const REWARD_POOL: Array[String]=["ASSISTANT","SECOND_LIFE","STABILIZER","REPAIR"]
+const REWARD_POOL: Array[String]=["ASSISTANT","SECOND_LIFE","STABILIZER","REPAIR","IMPULSE","REBOOT","GUARD"]
 var choice_mode: bool=false
 var reward_choices: Array[String]=[]
 var pending_reward: String="" # Editable selection, not an applied bonus.
@@ -53,6 +53,11 @@ func prepare_rewards(seed_value: int,can_repair: bool) -> void:
 	if not can_repair: pool.erase("REPAIR")
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=hash("%d:%d:RC7" % [seed_value,offer_sector])
+	# Independent rare rolls. Common items fill the remaining slots.
+	for id in ["GUARD","STABILIZER","REBOOT"]:
+		pool.erase(id)
+		if rng.randf() < (0.04 if id=="GUARD" else 0.14):
+			reward_choices.append(id)
 	while reward_choices.size()<3 and not pool.is_empty():
 		var i: int=rng.randi_range(0,pool.size()-1)
 		reward_choices.append(pool[i])
@@ -67,7 +72,7 @@ func claim_reward(id: String) -> bool:
 	chosen_reward=id
 	pending_reward=""
 	owned.clear()
-	if id!="REPAIR": owned.append(id)
+	if id in ["SECOND_LIFE","ASSISTANT"]: owned.append(id)
 	return true
 func skip_reward() -> bool:
 	if not choice_mode or offer_sector<=1 or not chosen_reward.is_empty() or reward_skipped: return false
@@ -264,7 +269,7 @@ func restore(data: Dictionary, sector: int, pending: bool) -> void:
 			if selected is String and reward_choices.has(selected):
 				reward_skipped=false
 				chosen_reward=selected
-				if selected!="REPAIR": owned.append(selected)
+				if selected in ["SECOND_LIFE","ASSISTANT"]: owned.append(selected)
 			elif not reward_skipped:
 				var draft: Variant=data.get("pending_reward","")
 				if draft is String and reward_choices.has(draft): pending_reward=draft

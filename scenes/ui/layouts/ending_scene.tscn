@@ -73,30 +73,15 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="gallery_button" type="Button" parent="."]
 layout_mode = 0
-offset_left = 844
+offset_left = 488
 offset_top = 825
-offset_right = 1294
+offset_right = 938
 offset_bottom = 885
 mouse_filter = 2
 text = "ENDING GALLERY"
 theme_override_font_sizes/font_size = 27
 text_overrun_behavior = 3
 metadata/layout_slot = "gallery_button"
-metadata/base_rect = Rect2(844, 825, 450, 60)
-metadata/base_font = 27
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="back_button" type="Button" parent="."]
-layout_mode = 0
-offset_left = 124
-offset_top = 825
-offset_right = 374
-offset_bottom = 885
-mouse_filter = 2
-text = "← Back"
-theme_override_font_sizes/font_size = 27
-text_overrun_behavior = 3
-metadata/layout_slot = "back_button"
-metadata/base_rect = Rect2(124, 825, 250, 60)
+metadata/base_rect = Rect2(488, 825, 450, 60)
 metadata/base_font = 27
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)

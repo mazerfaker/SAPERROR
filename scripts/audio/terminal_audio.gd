@@ -296,7 +296,7 @@ func _apply_levels() -> void:
 	elif not ambience.playing:
 		ambience.play()
 
-func play_event(kind: String) -> void:
+func play_event(kind: String, pitch: float=1.0) -> void:
 	if kind not in EVENTS and kind not in ["menu_click","admin_intro","power_on","boss_blip"]: return
 	last_event=kind
 	if kind=="menu_click":
@@ -317,6 +317,7 @@ func play_event(kind: String) -> void:
 	voice_priorities[selected]=priority(kind)
 	if voice.playing: voice.stop()
 	voice.stream=sounds[kind]
+	voice.pitch_scale=pitch
 	voice.volume_db=gain_db(sfx_level,master_level,enabled)
 	voice.play()
 

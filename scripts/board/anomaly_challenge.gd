@@ -45,6 +45,60 @@ var initial_open: PackedInt32Array
 var boost: String=""
 var shield_used: bool=false
 var stabilized: bool=false
+var manual_block:=false
+var extra_heart:=false
+var undo_state: Dictionary={}
+func capture_move() -> Dictionary:
+	var state: Dictionary={}
+	for key in ["actions","loop_done","notice","watcher_closed","instability_triggered","scan_cell","rework_phase","corruption_until","next_lie","shield_used","manual_block","extra_heart"]:
+		state[key]=get(key)
+	for key in ["corruption","reopened","mimic_hits"]:
+		state[key]=get(key).duplicate()
+	var b:=board()
+	state["field"]=[active_layer,b.cells.duplicate(),b.hp,b.hits,b.opened,b.rule,liar_rng.state]
+	return state
+func undo_move() -> void:
+	if undo_state.is_empty(): return
+	var f: Array=undo_state["field"]
+	active_layer=f[0]
+	var b:=board()
+	b.cells=f[1]
+	b.hp=f[2]
+	b.hits=f[3]
+	b.opened=f[4]
+	b.rule=f[5]
+	liar_rng.state=f[6]
+	undo_state.erase("field")
+	for key in undo_state: set(key,undo_state[key])
+	undo_state.clear()
+func block_effect() -> bool:
+	if done() or manual_block: return false
+	undo_state.clear()
+	if not corruption.is_empty(): corruption.clear()
+	elif kind=="MIMIC":
+		if mimic_decoys.is_empty() and mimic_hits.is_empty(): return false
+		mimic_decoys.clear()
+		mimic_hits.clear()
+	elif kind=="NULL":
+		if stabilized: return false
+		stabilized=true
+	elif kind=="MAGNET":
+		if magnet_committed: return false
+		magnet_committed=true
+	elif kind=="DOUBLE" or kind=="REWRITE":
+		if extra_heart: return false
+		extra_heart=true
+	elif kind=="INSTABILITY":
+		if instability_triggered and board().rule==Rules.Rule.CLASSIC: return false
+		instability_triggered=true
+		board().rule=Rules.Rule.CLASSIC
+	elif kind=="WATCHER" and not reworked:
+		if stabilized: return false
+		watcher_closed=false
+		stabilized=true
+	elif kind=="LOOP" and loop_done: return false
+	else: manual_block=true
+	return true
 var hints_remaining: int=0
 var liar_rng := RandomNumberGenerator.new()
 var next_lie: int = 1
@@ -225,6 +279,10 @@ func _seeded_mask(seed_value: int, salt: int, excluded: Array, fallback: Array) 
 	return fallback.duplicate()
 
 func start(next_kind: String, integrity: int=3, seed_value: int=-1, excluded: Array=[]) -> bool:
+	manual_block=false
+	extra_heart=false
+	stabilized=false
+	undo_state.clear()
 	reworked=false
 	mimic_hits.clear()
 	mimic_decoys.clear()
@@ -282,6 +340,10 @@ func start(next_kind: String, integrity: int=3, seed_value: int=-1, excluded: Ar
 	return true
 # New story encounters are certified CLASSIC boards, not authored sensor puzzles.
 func start_reworked(next_kind: String, integrity: int, profile: int, seed_value: int, reward_id: String) -> bool:
+	manual_block=false
+	extra_heart=false
+	stabilized=false
+	undo_state.clear()
 	reworked=true
 	hardcore=profile==3
 	_reset_lies(seed_value)
@@ -413,7 +475,8 @@ func _rework_act(index: int, flag: bool, chord: bool) -> bool:
 	if kind=="LIAR":
 		if actions<next_lie: return true
 	elif actions%4!=0 or (effect=="LOOP" and loop_done): return true
-	if boost=="STABILIZER" and not stabilized:
+	if manual_block or (boost=="STABILIZER" and not stabilized):
+		manual_block=false
 		stabilized=true
 		if kind=="LIAR": next_lie=actions+liar_rng.randi_range(1,4)
 		notice="RC7_STABILIZED"
@@ -455,6 +518,15 @@ func lost() -> bool:
 func done() -> bool:
 	return won() or lost()
 func act(index: int, flag: bool = false, chord: bool = false) -> bool:
+	if not valid or done() or not extra_heart: return _act(index,flag,chord)
+	var b:=board()
+	var hits:=b.hits
+	b.hp+=1
+	var changed:=_act(index,flag,chord)
+	if b.hits>hits: extra_heart=false
+	else: b.hp-=1
+	return changed
+func _act(index: int, flag: bool = false, chord: bool = false) -> bool:
 	if not valid or done() or board().finished() or index<0 or index>=board().cells.size(): return false
 	if reworked: return _rework_act(index,flag,chord)
 	if kind=="MAGNET" and not magnet_committed: return false
@@ -482,14 +554,21 @@ func act(index: int, flag: bool = false, chord: bool = false) -> bool:
 	if kind!="LIAR" or not flag: actions += 1
 	notice=""
 	scan_cell=-1
-	if kind=="LIAR" and not flag and not b.finished() and actions>=next_lie: _distort_pair()
+	if kind=="LIAR" and not flag and not b.finished() and actions>=next_lie:
+		if manual_block:
+			manual_block=false
+			next_lie=actions+liar_rng.randi_range(1,4)
+		else: _distort_pair()
 	if kind=="INSTABILITY" and not instability_triggered and actions>=3 and not b.finished():
 		instability_triggered=true
 		b.rule=Rules.Rule.CROSS
 		notice="CH_INST_SWITCH"
 	if kind in ["LOOP","LOOP_B"] and not loop_done and b.hp>0 and (actions>=3 or b.won()):
-		apply_loop()
-	if kind=="WATCHER" and not watcher_closed and actions>=5:
+		if manual_block:
+			manual_block=false
+			loop_done=true
+		else: apply_loop()
+	if kind=="WATCHER" and not stabilized and not watcher_closed and actions>=5:
 		watcher_closed=true
 		notice="CH_WATCHER_CLOSED"
 	return true
@@ -547,7 +626,7 @@ func optional_scan() -> bool:
 		notice="CH_SCAN_NONE"
 		return false
 	var index: int=int(proof["cell"])
-	if index in NULL_ZONE:
+	if index in NULL_ZONE and not stabilized:
 		notice="CH_NULL_BLOCKED"
 		return false
 	scan_used=true
@@ -559,7 +638,7 @@ func toggle_journal() -> void:
 func marker(index: int) -> String:
 	if reworked: return str(corruption.get(index,""))
 	if kind=="MIMIC" and not done() and (index in mimic_decoys or index in mimic_hits): return "MIMIC"
-	if kind=="NULL" and index in NULL_ZONE: return "NULL"
+	if kind=="NULL" and not stabilized and index in NULL_ZONE: return "NULL"
 	if kind=="MAGNET" and _is_magnet_cell(index): return "MAGNET"
 	if index==scan_cell: return "SCAN"
 	if kind=="WATCHER":

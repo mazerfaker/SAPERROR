@@ -1,4 +1,4 @@
-# SAPERROR 1.2.5
+# SAPERROR 1.2.6
 The numbers don't lie. Usually. / Числа не брешуть. Зазвичай.
 
 Offline Windows x64 analog-horror minesweeper roguelite. Godot 4.8 stable. This private-use UI refinement candidate is based on verified V2.5 version 1.1.0 (9ff4faf). The native terminal starts powered off; click the physical round power button. The first-launch safety notice is retained before BIOS. All gameplay and existing settings remain. It is not a public release or a manually accepted hardware build. Do not redistribute packages or source assets without rights clearance.

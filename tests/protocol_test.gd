@@ -138,8 +138,11 @@ func run() -> void:
 		ui.pending_sector=true
 		ui._show("campaign_boss")
 		send_window_code()
+		await create_timer(2.6).timeout
+		ui._process(5.0)
 		check(ui.campaign.loop_phase==1 and ui.screen=="campaign_boss","LOOP phase 1")
 		send_window_code()
+		await create_timer(2.6).timeout
 		check(ui.campaign.loop_phase==2 and ui.campaign.cleared.has(9),"LOOP phase 2")
 		ui.sector_number=10
 		ui.pending_sector=true
@@ -147,6 +150,8 @@ func run() -> void:
 		ui._show("campaign_boss")
 		for phase in range(3):
 			send_window_code()
+			await create_timer(2.6).timeout
+			if ui.screen=="boss_intro": ui._process(5.0)
 			check(ui.campaign.admin_phase==phase+1,"ADMIN phase "+str(phase+1))
 		check(ui.campaign.cleared.has(10) and ui.screen=="ending_choice","ADMIN completes through normal transition")
 		game.queue_free()

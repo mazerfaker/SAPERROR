@@ -72,8 +72,11 @@ func run():
 		ui.protocol.prepare(ui.board)
 		ui.protocol.advance(ui.board,ui.board.cells.size())
 		ui._after_action()
-		var stop:=ui.outcome_banner.find_child("EndRun",true,false) as Button
-		check(stop!=null and ui.next_button.position.x>stop.position.x,"end button")
+		ui._game_next()
+		ui._leave_reward_shop()
+		ui._open_pause()
+		var stop:=ui.page.find_child("EndRun",true,false) as Button
+		check(stop!=null and ui.screen=="pause","end button")
 		stop.pressed.emit()
 		check(ui.screen=="run_summary" and not ui._has_run() and ui.final_levels==1,"run ended")
 		ui.page.find_child("ShowRankings",true,false).pressed.emit()
@@ -98,7 +101,7 @@ func run():
 			ui._leave_reward_shop()
 			ui.seed_input.text="1701"
 			ui._reveal(0)
-			check(ui.anomaly_plan!=ui._sector_anomalies() and ui.message_key=="RC7_STABILIZED" and not ui.credit_label.visible,"stabilizer "+str(sector))
+			check(ui.anomaly_plan==ui._sector_anomalies() and ui.bag.get("STABILIZER")==1 and not ui.credit_label.visible,"stabilizer "+str(sector))
 			ui._begin_protocol()
 			ui._process(4.0)
 			check(ui.protocol_finished and not ui.next_button.visible,"K-30")

@@ -102,7 +102,7 @@ func run() -> void:
 	await layout(ui,"confirm")
 	var cancel:=ui.page.find_child("ConfirmCancel",true,false) as Button
 	var replace:=ui.page.find_child("ConfirmAction",true,false) as Button
-	check(cancel.position.x>replace.position.x and cancel.position.y==replace.position.y and cancel.size==replace.size and cancel.has_focus(),"horizontal safe confirmation")
+	check(cancel.position.x<replace.position.x and cancel.position.y==replace.position.y and cancel.size==replace.size and cancel.has_focus(),"horizontal safe confirmation")
 	press(ui,"ConfirmCancel")
 	check(ui._snapshot_board()==before,"cancel preserves board")
 	ui._show("game")
@@ -214,7 +214,7 @@ func run() -> void:
 	await layout(ui,"guided HUD before first move")
 	var hud:=ui.status.get_parent() as Control
 	var track:=ui.progress_fill.get_parent() as Control
-	check(hud.get_rect()==Rect2(80,88,405,742) and hud.get_rect().end.x+30<=ui.grid.position.x,"HUD inset and field gutter")
+	check(hud.position==Vector2(80,88) and hud.size.x==405 and hud.get_rect().end.y==ui.grid.get_rect().end.y and hud.get_rect().end.x+30<=ui.grid.position.x,"HUD inset and field gutter")
 	check(ui.guide_label.get_rect().end.y+16<=ui.recovered.position.y,"guide clears progress caption")
 	check(ui.recovered.get_rect().end.y<=track.position.y and track.position.y==386,"caption above lowered progress bar")
 	ui._reveal(0)

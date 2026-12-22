@@ -35,7 +35,7 @@ func mode_count(enabled:bool):
 func run():
 	load_game()
 	await process_frame
-	check(ProjectSettings.get_setting("application/config/version")=="1.2.5","version")
+	check(ProjectSettings.get_setting("application/config/version")=="1.2.6","version")
 	ui._show("modes")
 	check(mode_count(false)==2,"fresh locks")
 	type_code("SAPERRORALL")
