@@ -103,10 +103,28 @@ func _build_magnet_pairs(seed_value: int) -> bool:
 		certificates.append(proof)
 		return true
 	# Keep a certified fallback so an unlucky seed never makes the trial unavailable.
-	var fallback_proof: Dictionary=Validator.certify(SIZE,SIZE,make_mask(MAGNET_MASK),FIRST,[Rules.Rule.CLASSIC])
+	var fallback_mask: PackedByteArray=current._mask.duplicate()
+	var fallback_proof: Dictionary={}
+	magnet_pairs.clear()
+	var fallback_used: Dictionary={}
+	# Pick an actual certified mine/safe swap; additional pairs must be disjoint.
+	for candidate in candidates:
+		if fallback_mask[candidate.x]==fallback_mask[candidate.y]: continue
+		var trial_mask: PackedByteArray=fallback_mask.duplicate()
+		trial_mask[candidate.x]=fallback_mask[candidate.y]
+		trial_mask[candidate.y]=fallback_mask[candidate.x]
+		var proof: Dictionary=Validator.certify(SIZE,SIZE,trial_mask,FIRST,[Rules.Rule.CLASSIC])
+		if proof.is_empty(): continue
+		var alternate:=Board.new(SIZE,SIZE,trial_mask,starting_hp)
+		alternate.reveal(FIRST)
+		if alternate.finished(): continue
+		fallback_mask=trial_mask
+		fallback_proof=proof
+		magnet_pairs.append(PackedInt32Array([candidate.x,candidate.y]))
+		fallback_used[candidate.x]=true
+		fallback_used[candidate.y]=true
+		break
 	if fallback_proof.is_empty(): return false
-	magnet_pairs=[PackedInt32Array([1,2])]
-	var fallback_used: Dictionary={1:true,2:true}
 	var fallback_pool: Array[Vector2i]=candidates.duplicate()
 	for i in range(fallback_pool.size()-1,0,-1):
 		var j: int=rng.randi_range(0,i)
@@ -115,12 +133,13 @@ func _build_magnet_pairs(seed_value: int) -> bool:
 		fallback_pool[j]=swap
 	for candidate in fallback_pool:
 		if fallback_used.has(candidate.x) or fallback_used.has(candidate.y): continue
+		if fallback_mask[candidate.x]!=fallback_mask[candidate.y]: continue
 		magnet_pairs.append(PackedInt32Array([candidate.x,candidate.y]))
 		fallback_used[candidate.x]=true
 		fallback_used[candidate.y]=true
 		if magnet_pairs.size()>=6: break
 	if magnet_pairs.size()<2: return false
-	magnet_mask=make_mask(MAGNET_MASK)
+	magnet_mask=fallback_mask
 	certificates.append(fallback_proof)
 	return true
 func make_mask(mines: Array) -> PackedByteArray:
@@ -137,7 +156,37 @@ func add_board(mines: Array) -> bool:
 	boards.append(b)
 	certificates.append(proof)
 	return not b.finished()
-func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
+func _seeded_mask(seed_value: int, salt: int, excluded: Array, fallback: Array) -> Array:
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=hash("%d:%d:%s" % [seed_value,salt,kind])
+	var safe: Array[int]=Rules.neighbors(SIZE,SIZE,FIRST,Rules.Rule.CLASSIC)
+	safe.append(FIRST)
+	var allowed: Array[int]=[]
+	for i in range(SIZE*SIZE):
+		if not safe.has(i): allowed.append(i)
+	for attempt in range(256):
+		var pool: Array[int]=allowed.duplicate()
+		var mines: Array=[]
+		for j in range(4):
+			var k: int=rng.randi_range(j,pool.size()-1)
+			var swap: int=pool[j]
+			pool[j]=pool[k]
+			pool[k]=swap
+			mines.append(pool[j])
+		mines.sort()
+		if mines==excluded: continue
+		var mask: PackedByteArray=make_mask(mines)
+		var candidate:=Board.new(SIZE,SIZE,mask,starting_hp)
+		candidate.reveal(FIRST)
+		if candidate.finished(): continue
+		if kind=="WATCHER" and candidate.opened<6: continue
+		if kind=="DOUBLE" and (candidate.cells[11]!=Board.Cell.OPEN or candidate.cells[13]!=Board.Cell.OPEN): continue
+		if kind=="MAGNET" and candidate.opened>15: continue
+		if Validator.certify(SIZE,SIZE,mask,FIRST,[Rules.Rule.CLASSIC]).is_empty(): continue
+		return mines
+	return fallback.duplicate()
+
+func start(next_kind: String, integrity: int=3, seed_value: int=-1, excluded: Array=[]) -> bool:
 	reworked=false
 	kind = next_kind
 	starting_hp=clampi(integrity,1,5)
@@ -164,15 +213,12 @@ func start(next_kind: String, integrity: int=3, seed_value: int=-1) -> bool:
 	loop_zone.assign([15,16,17,18,19,20,21,22,23,24] if kind=="LOOP_B" else [0,1,2,3,4,5,6,7,8,9])
 	if kind not in KINDS and kind not in EXTRA_KINDS: return false
 	var selected_mask: Array=MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A
-	if seed_value>=0 and kind in ["LOOP","WATCHER","LIAR","MIMIC","NULL","INSTABILITY"]:
-		var layout_rng:=RandomNumberGenerator.new()
-		layout_rng.seed=seed_value
-		selected_mask=MASK_A if layout_rng.randi_range(0,1)==0 else MASK_B
+	if seed_value>=0 and kind in KINDS+["LOOP_B","REWRITE"]:
+		selected_mask=_seeded_mask(seed_value,0,excluded,selected_mask)
 	if kind=="DOUBLE":
 		var second_mask: Array=MASK_B
-		if seed_value>=0 and posmod(seed_value,2)==1:
-			selected_mask=MASK_B
-			second_mask=MASK_A
+		if seed_value>=0:
+			second_mask=_seeded_mask(seed_value,1,selected_mask,MASK_B)
 		if not add_board(selected_mask) or not add_board(second_mask): return false
 	else:
 		if not add_board(selected_mask): return false

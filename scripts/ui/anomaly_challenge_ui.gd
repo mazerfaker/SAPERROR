@@ -32,6 +32,8 @@ var uses_reworked_boss_mode: bool=false
 var encounter_profile: int=1
 var encounter_seed: int=1701
 var authored_seed: int=0
+static var last_authored_layouts: Dictionary={}
+static var last_authored_seeds: Dictionary={}
 var reward_id: String=""
 var signal_button: Button
 var reward_hint_button: Button
@@ -115,10 +117,22 @@ func restart(reset_model: bool=true) -> void:
 			if not campaign_encounter:
 				var seed_rng:=RandomNumberGenerator.new()
 				seed_rng.randomize()
-				var previous_seed:=authored_seed
-				authored_seed=seed_rng.randi()
-				while authored_seed==previous_seed: authored_seed=seed_rng.randi()
-			model.start(kind,encounter_hp if campaign_encounter else 3,encounter_seed if campaign_encounter else authored_seed)
+				var previous_seed: int=int(last_authored_seeds.get(kind,-1))
+				var previous_layout: Array=last_authored_layouts.get(kind,[])
+				for attempt in range(128):
+					authored_seed=seed_rng.randi()
+					if authored_seed==previous_seed: continue
+					if not model.start(kind,3,authored_seed,previous_layout): continue
+					var mines: Array=[]
+					for index in range(model.boards[0]._mask.size()):
+						if model.boards[0]._mask[index]==1: mines.append(index)
+					if mines==previous_layout and kind!="ADMIN_LINK": continue
+					last_authored_layouts[kind]=mines
+					last_authored_seeds[kind]=authored_seed
+					break
+				if int(last_authored_seeds.get(kind,-1))!=authored_seed: model.valid=false
+			else:
+				model.start(kind,encounter_hp,encounter_seed)
 	var identity: String=boss_identity if not boss_identity.is_empty() else BossEmblem.resolve(kind)
 	emblem=null
 	figma_sidebar=uses_reworked_boss_mode and is_instance_valid(emblem_host)

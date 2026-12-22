@@ -67,6 +67,12 @@ func run() -> void:
 		for mine in original: original_mines+=int(mine)
 		check(model.magnet_pairs.size()>=2 and model.magnet_pairs.size()<=6,"2–6 adjacent magnetic pairs generated")
 		check(not model.act(0,true),"moves blocked until acknowledged exchange")
+		var expected_mask: PackedByteArray=original.duplicate()
+		for pair in model.magnet_pairs:
+			var value: int=expected_mask[pair[0]]
+			expected_mask[pair[0]]=expected_mask[pair[1]]
+			expected_mask[pair[1]]=value
+		check(model.magnet_mask==expected_mask,"every marked pair matches exchange")
 		check(model.commit_magnet(),"explicit exchange")
 		check(model.board()._mask==model.magnet_mask and model.board().mine_total==original_mines,"certified generated exchange committed")
 		var changed: int=0
@@ -136,8 +142,12 @@ func run() -> void:
 			if kind=="LIAR":
 				view._select_sensor(1)
 				check(view.model.liar_solved,"real sensor selection")
+			var old_seed: int=view.authored_seed
+			var old_mask: PackedByteArray=view.model.boards[0]._mask.duplicate()
 			view.restart()
-			check(view.model.actions==0 and view.tiles.size()==25,"retry reconstructs UI")
+			check(view.model.valid and view.model.actions==0 and view.tiles.size()==25,"retry reconstructs UI")
+			if view.model.valid and kind in Challenge.KINDS+["LOOP_B","REWRITE"]:
+				check(view.authored_seed!=old_seed and view.model.boards[0]._mask!=old_mask,"retry uses new seed and layout")
 		view.queue_free()
 	print("CHALLENGE_QA checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)
