@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "VIS_BOOT"
-msgstr "ARCHIVE TERMINAL / SECTOR 01"
+msgstr "ARCHIVE TERMINAL"
 
 msgid "VIS_TAGLINE"
 msgstr "The numbers don't lie. Usually."
@@ -493,7 +493,7 @@ msgid "CH_DEFEAT"
 msgstr "SIGNAL LOST - RETRY"
 
 msgid "CH_DOUBLE_INTRO"
-msgstr "Clear both fields. Switch with the button. Matching letters identify paired clues from both fields."
+msgstr "Clear both fields. Use the field button to switch between them."
 
 msgid "CH_DOUBLE_LINKS"
 msgstr "Numbers at matching letters:"
@@ -511,7 +511,7 @@ msgid "CH_WATCHER_COUNT"
 msgstr "Moves until obscuration:"
 
 msgid "CH_LIAR_INTRO"
-msgstr "One sensor lies about mines in its marked row. Add the readings of two sensors and compare with the true total below. Choose the lying sensor."
+msgstr "Every 1–4 moves LIAR changes two numbers. The mines stay in place."
 
 msgid "CH_LIAR_SELECT"
 msgstr "Choose the sensor shared by the two mismatching totals."
@@ -604,7 +604,7 @@ msgid "CH_REWRITE_INTRO"
 msgstr "Open all safe cells in this final memory field."
 
 msgid "CAM_ADMIN_INTRO"
-msgstr "ADMIN: You have reached the end of your assignment. Three tests remain: linked corners, two fields and a lying sensor. Complete them to gain control.\n\nECHO: Then choose for yourself."
+msgstr "ADMIN: You have reached the end of your assignment. Three tests remain: linked corners, two fields and shifting numbers. Complete them to gain control.\n\nECHO: Then choose for yourself."
 
 msgid "CAM_FINAL_CHOICE"
 msgstr "FINAL AUTHORIZATION"
@@ -649,10 +649,10 @@ msgid "CAM_LOCKED"
 msgstr "LOCKED"
 
 msgid "CH_MIMIC_INTRO"
-msgstr "MIMIC distorts marked closed cells. The tilde is cosmetic, not evidence of a mine. Ordinary clues and flags remain unchanged."
+msgstr "MIMIC disguises open cells with false numbers. Even a mine can look like a number."
 
 msgid "CH_MIMIC_STATUS"
-msgstr "The ~ symbol is visual only, not a mine clue."
+msgstr "If you open a disguised mine, you will only find out that you lost at the end of the round."
 
 msgid "CH_NULL_INTRO"
 msgstr "NULL blocks the optional scanner in the marked zone. Manual deduction, reveal and flag remain available."
@@ -676,10 +676,10 @@ msgid "CH_SCAN_READY"
 msgstr "One optional scan available."
 
 msgid "CH_INSTABILITY_INTRO"
-msgstr "After three actions, the rule changes to CROSS. After the change you may freely switch back to CLASSIC."
+msgstr "After three moves, CROSS stays active for the rest of the round."
 
 msgid "CH_INST_SWITCH"
-msgstr "The rule changed. You can return to CLASSIC."
+msgstr "CROSS stays active until the round ends."
 
 msgid "CH_INST_COUNT"
 msgstr "Moves to CROSS:"
@@ -706,7 +706,7 @@ msgid "MODE_FREE_TEN"
 msgstr "FREE RUN // RANDOM BOSS EVERY 10 SECTORS"
 
 msgid "MODE_ENDLESS"
-msgstr "ENDLESS [UNBOUNDED]"
+msgstr "ENDLESS"
 
 msgid "MODE_FREE_COMPLETE"
 msgstr "FREE RUN COMPLETE"
@@ -964,7 +964,7 @@ msgid "NARR_SECTOR_05"
 msgstr "ADMIN: Some records are dangerous. Leave them sealed."
 
 msgid "NARR_SECTOR_06"
-msgstr "ECHO: The numbers are real. The sensors can lie."
+msgstr "ECHO: Some numbers can lie."
 
 msgid "NARR_SECTOR_07"
 msgstr "ECHO: I remember this room. Do you?"
@@ -994,7 +994,7 @@ msgid "NARR_CLEAR_05"
 msgstr "ECHO: The next record may explain why."
 
 msgid "NARR_CLEAR_06"
-msgstr "ADMIN: Sensor verification required."
+msgstr "ADMIN: Clue verification required."
 
 msgid "NARR_CLEAR_07"
 msgstr "ECHO: Something survived the last reset."
@@ -1087,7 +1087,7 @@ msgid "BOSS_COACH_WATCHER_OPEN"
 msgstr "Use the stored numbers as clues and clear the safe cells."
 
 msgid "BOSS_COACH_LIAR"
-msgstr "Compare reported sums with true totals. The same letter in both mismatches is the liar."
+msgstr "A ! marks a false clue."
 
 msgid "BOSS_COACH_LIAR_DONE"
 msgstr "Sensor identified. Now clear the safe cells as usual."
@@ -1265,7 +1265,7 @@ msgid "RC7_REWARD_SECOND_LIFE"
 msgstr "The first mine hit in the next sector costs no health."
 
 msgid "RC7_REWARD_STABILIZER"
-msgstr "Protection from anomalies in the next sector."
+msgstr "Blocks the next sector’s first anomaly or the first boss attack."
 
 msgid "RC7_ARCHIVE_DESC"
 msgstr "Keep the optional record to unlock more endings, or continue. No extra puzzle."
@@ -1277,7 +1277,7 @@ msgid "RC7_BOSS_WATCHER"
 msgstr "Open safe cells as in normal Minesweeper. WATCHER briefly hides some opened numbers every four moves."
 
 msgid "RC7_BOSS_LIAR"
-msgstr "LIAR temporarily changes some visible numbers. Amber ! means unreliable; wait two moves or restore the signal."
+msgstr "Every 1–4 moves LIAR changes two clues. Restore the signal to see the real numbers."
 
 msgid "RC7_BOSS_LOOP"
 msgstr "LOOP closes two previously opened safe cells once. Reopen the marked cells. Mines never move."
@@ -1316,7 +1316,7 @@ msgid "RC7_SHIELD_USED"
 msgstr "Second life absorbed a mine hit."
 
 msgid "RC7_STABILIZED"
-msgstr "Stabilizer blocked the anomaly."
+msgstr "Anomaly blocked"
 
 msgid "RC7_ADMIN_INTRO"
 msgstr "ADMIN: One final field. Twelve by twelve. I will change the signal as you progress. The mines will stay where they are.\n\nECHO: Clear the field. Then choose for yourself."
@@ -1581,3 +1581,51 @@ msgstr "FREE RUN"
 
 msgid "MODE_FREE_BOSS"
 msgstr "RANDOM BOSS"
+
+msgid "MIMIC_LOST"
+msgstr "You opened a disguised mine. Round lost."
+
+msgid "LIAR_STATUS"
+msgstr "A ! marks a false clue. The previous clues return to normal when the next pair changes."
+
+msgid "LIAR_HARD"
+msgstr "Hardcore. One open clue and one hidden clue change. A hidden change appears when you open that cell."
+
+msgid "SIGNAL_LOST"
+msgstr "Signal lost :("
+
+msgid "MODE_CLASSIC"
+msgstr "CLASSIC"
+
+msgid "RULE_NORMAL"
+msgstr "CLASSIC"
+
+msgid "FREE_TITLE"
+msgstr "FREE RUN"
+
+msgid "ENDLESS_TITLE"
+msgstr "ENDLESS"
+
+msgid "EASY_TITLE"
+msgstr "Easy"
+
+msgid "SUMMARY_TITLE"
+msgstr "RUN SUMMARY"
+
+msgid "END_RUN"
+msgstr "End game"
+
+msgid "SHOW_RANKINGS"
+msgstr "Show leaderboard"
+
+msgid "SECTORS_CLEARED"
+msgstr "Sectors cleared"
+
+msgid "LAST_OPEN"
+msgstr "Cells opened in the last sector"
+
+msgid "STABLE_SECTOR"
+msgstr "No anomaly to block in this sector."
+
+msgid "ALL_MODES_READY"
+msgstr "All modes unlocked."

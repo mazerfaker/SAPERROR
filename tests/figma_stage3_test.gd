@@ -56,7 +56,7 @@ func run() -> void:
 				var trial=ui.active_trial
 				check(is_instance_valid(trial) and trial.model.valid,"real campaign trial sector="+str(sector)+" boss="+ui.campaign.boss_pending(sector)+" kind="+trial.kind+" notice="+trial.model.notice)
 				if not is_instance_valid(trial) or not trial.model.valid: continue
-				check(trial.figma_sidebar==trial.uses_reworked_boss_mode,"boss presentation matches encounter type")
+				check(trial.figma_sidebar,"boss presentation matches encounter type")
 				check(trial.tiles.size()==(144 if trial.uses_reworked_boss_mode and sector==10 else (64 if trial.uses_reworked_boss_mode else 25)),"real boss field size")
 				if trial.figma_sidebar: check(trial.sidebar.size==Vector2(405,743),"sidebar dimensions")
 				var expected_slot: Rect2=preload("res://scripts/ui/boss_emblem.gd").CAMPAIGN_SLOTS[trial.boss_identity]

@@ -44,7 +44,7 @@ func run() -> void:
 	ui.sector_number=10
 	ui.pending_sector=true
 	ui._advance_sector()
-	check(ui.screen=="free_complete" and ui.sector_number==10,"finite run ends at ten")
+	check(ui.screen=="free_boss" and ui.sector_number==10 and ui.free_boss_kind in ui.Challenge.KINDS,"Free Run reaches a boss at ten")
 	var before: Dictionary=ui.economy.snapshot()
 	ui._show("classic")
 	check(ui.screen=="classic" and ui.economy.snapshot()==before and ui.sector_number==10,"classic does not mutate run")

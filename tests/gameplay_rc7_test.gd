@@ -40,7 +40,7 @@ func run() -> void:
 	check(ui.economy.pending_reward=="REPAIR" and ui.economy.chosen_reward.is_empty() and ui.run_hp==hp,"repair selection is not applied")
 	for option in ui.economy.reward_choices:
 		var b:=ui.page.find_child("Reward_"+option,true,false) as Button
-		check(is_instance_valid(b) and not b.disabled,"all choices remain enabled")
+		check(is_instance_valid(b) and b.disabled==(option=="STABILIZER"),"sector without anomalies cannot waste the stabilizer")
 	var assistant:=ui.page.find_child("Reward_ASSISTANT",true,false) as Button
 	assistant.pressed.emit()
 	check(ui.economy.pending_reward=="ASSISTANT" and ui.economy.owned.is_empty() and ui.run_hp==hp and ui.hints_left==hints,"switch without applying either boost")
@@ -96,6 +96,7 @@ func run() -> void:
 	cam.streamlined=true
 	cam.compact=true
 	cam.reworked=true
+	cam.boss_choices={3:"WATCHER",6:"LIAR",9:"LOOP"}
 	check(cam.advance_phase(3,"WATCHER") and cam.advance_phase(6,"LIAR") and cam.advance_phase(9,"LOOP") and cam.advance_phase(10,"ADMIN"),"one encounter per boss")
 	check(cam.loop_phase==2 and cam.admin_phase==3 and cam.can_end("SHUTDOWN"),"final gate on single ADMIN board")
 	print("GAMEPLAY_RC7_QA checks=",checks," failures=",failures)

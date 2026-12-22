@@ -32,7 +32,7 @@ func run() -> void:
 		var before: PackedInt32Array=a.cells.duplicate()
 		model.switch_layer()
 		check(model.active_layer==1 and model.board()!=a,"layer switch")
-		check(model.marker(13)=="PARALLEL" and model.badge(13)=="A" and model.details().contains(TranslationServer.translate("CH_FIELD_NUMBER") % 2),"explicit links")
+		check(model.marker(13)=="" and model.badge(13)=="" and model.details().contains(TranslationServer.translate("CH_FIELD_NUMBER") % 2),"field number without letters")
 		model.act(0,true)
 		check(a.cells==before,"other layer unchanged")
 		model.switch_layer()
@@ -49,17 +49,13 @@ func run() -> void:
 		check(model.board().clue(target,0)==recorded,"no false ordinary clue")
 	check(model.start("LIAR"),"LIAR certificate")
 	if model.valid:
-		var decoded: Array[int]=model.decoded_sensors()
-		var wrong: int=0
-		for i in range(3):
-			var truth: int=0
-			for column in range(Challenge.SIZE): truth+=int(model.board()._mask[int(Challenge.LIAR_ROWS[i])*Challenge.SIZE+column])
-			check(decoded[i]==truth,"checksum resolves true row count")
-			if model.sensor_values[i]!=decoded[i]: wrong+=1
-		check(wrong==1,"exactly one false special sensor")
-		check(not model.submit_sensor(0) and not model.liar_solved,"wrong sensor rejected")
-		check(model.submit_sensor(1) and model.liar_solved,"correct sensor decoded")
-		check(not model.won(),"sensor alone is not victory")
+		check(model.next_lie in [1,2,3,4],"random interval")
+		model.next_lie=1
+		var safe:=Tools.safe_hint(model.board().observation([0]))
+		model.act(safe["cell"])
+		check(model.corruption.size()==2,"two altered clues")
+		for cell in model.corruption:
+			check(model.board().cells[cell]==Board.Cell.OPEN and model.display_clue(cell)!=str(model.board().clue(cell,0)),"false open clue")
 	check(model.start("MAGNET"),"both MAGNET states certified")
 	if model.valid:
 		var original: PackedByteArray=model.board()._mask.duplicate()
@@ -86,7 +82,7 @@ func run() -> void:
 	check(model.start("MIMIC"),"MIMIC setup")
 	if model.valid:
 		var obs: Dictionary=model.board().observation([0])
-		check(model.marker(0)=="MIMIC" and model.board().observation([0])==obs,"purely cosmetic closed cell")
+		check(model.marker(0)=="" and model.mimic_decoys.size()==2 and model.board().observation([0])==obs,"MIMIC only on exposed cells")
 	check(model.start("NULL"),"NULL setup")
 	if model.valid:
 		var proof: Dictionary=Tools.safe_hint(model.board().observation([0]))
@@ -98,7 +94,7 @@ func run() -> void:
 		for i in range(3): model.act(0,true)
 		check(model.instability_triggered and model.board().rule==Rules.Rule.CROSS,"announced third action switch")
 		model.switch_layer()
-		check(model.board().rule==Rules.Rule.CLASSIC,"free return to certified topology")
+		check(model.board().rule==Rules.Rule.CROSS,"no rollback")
 	# Replay public safe deductions through the actual challenge action path.
 	# No mine mask used to select moves. Every authored puzzle must remain finishable.
 	for kind in Challenge.KINDS+Challenge.EXTRA_KINDS:
@@ -106,15 +102,10 @@ func run() -> void:
 		if not model.valid: continue
 		if kind=="WATCHER": model.toggle_journal()
 		if kind=="ADMIN_LINK" or kind=="MAGNET": model.switch_layer()
-		if kind=="LIAR":
-			var truth: Array[int]=model.decoded_sensors()
-			for i in range(3):
-				if truth[i]!=model.sensor_values[i]: model.submit_sensor(i)
 		for step in range(120):
 			if model.done(): break
 			if model.board().won() and kind=="DOUBLE": model.switch_layer()
-			if kind=="INSTABILITY" and model.board().rule!=Rules.Rule.CLASSIC: model.switch_layer()
-			var proof: Dictionary=Tools.safe_hint(model.board().observation([0]))
+			var proof: Dictionary=Tools.safe_hint(model.board().observation([model.board().rule]))
 			if proof.is_empty(): break
 			if not model.act(int(proof["cell"])): break
 		check(model.won() and not model.lost(),"public deductions complete "+kind)
@@ -140,8 +131,7 @@ func run() -> void:
 				view._journal()
 				check(view.model.journal_open,"real journal switch")
 			if kind=="LIAR":
-				view._select_sensor(1)
-				check(view.model.liar_solved,"real sensor selection")
+				check(view.model.next_lie in [1,2,3,4],"LIAR active without sensor buttons")
 			var old_seed: int=view.authored_seed
 			var old_mask: PackedByteArray=view.model.boards[0]._mask.duplicate()
 			view.restart()

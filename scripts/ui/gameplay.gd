@@ -128,6 +128,7 @@ func _ready() -> void:
 	ui.connect("resolution_requested", _apply_window_settings)
 	ui.connect("shutdown_requested", _shutdown)
 	ui.connect("warning_accepted", _after_warning)
+	ui.startup_language_accepted.connect(_focus_operator_name, CONNECT_DEFERRED)
 	ui.connect("outcome_triggered", _on_outcome)
 	ui.connect("protocol_triggered", _on_protocol)
 	ui.connect("immersion_triggered", _on_immersion)
@@ -233,6 +234,11 @@ func _start_power_on() -> void:
 		# BIOS is the only visible source from the first illuminated line onward.
 		ui.begin_boot()
 	_apply_lifecycle()
+	_focus_operator_name.call_deferred()
+func _focus_operator_name() -> void:
+	if ui.screen != "name_prompt" or not is_instance_valid(ui.name_entry): return
+	ui.name_entry.grab_focus()
+	ui.name_entry.edit()
 func _after_warning() -> void:
 	if not _power_animation_allowed(): return
 	_start_power_on()
@@ -410,6 +416,13 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not event.echo: ui.back_shortcut()
 		get_viewport().set_input_as_handled()
 		return
+	# The nested LineEdit can own focus even when the outer CRT has lost it.
+	if ui.screen == "name_prompt" and is_instance_valid(ui.name_entry) and event.keycode != KEY_F11:
+		if raster.gui_get_focus_owner() == null:
+			_focus_operator_name()
+		raster.push_input(event.duplicate(), true)
+		get_viewport().set_input_as_handled()
+		return
 	if not is_instance_valid(display) or not display.has_focus(): return
 	if event.pressed and not event.echo:
 		if event.keycode==KEY_F11:
@@ -425,6 +438,7 @@ func _notification(what: int) -> void:
 		if is_instance_valid(ui) and is_instance_valid(ui.audio): ui._save_session()
 		_release_mouse_cursor()
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_instance_valid(ui):
+		ui.unlock_prefix=""
 		ui.protocol.reset_input()
 func _crt_input(event: InputEvent) -> void:
 	if not lifecycle.accepts_input():

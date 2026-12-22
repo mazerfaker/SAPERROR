@@ -95,10 +95,6 @@ func solve_trial(trial: ChallengeUI) -> bool:
 	if not trial.model.valid: return false
 	if trial.kind in ["ADMIN_LINK","MAGNET"]: trial._switch_layer()
 	if trial.kind=="WATCHER": trial._journal()
-	if trial.kind=="LIAR":
-		var truth: Array[int]=trial.model.decoded_sensors()
-		for index in range(3):
-			if truth[index]!=trial.model.sensor_values[index]: trial._select_sensor(index)
 	for step in range(150):
 		if trial.model.done(): break
 		if trial.kind=="DOUBLE" and trial.model.board().won(): trial._switch_layer()
@@ -164,10 +160,9 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 				confirm.pressed.emit()
 			else: ui._show("campaign_archive")
 		elif ui.screen=="campaign_archive" and compact:
-			var record_button:=ui.page.find_child("KeepRecord",true,false) as Button
-			check(is_instance_valid(record_button) and not is_instance_valid(ui.active_trial),"archive has no repeated puzzle")
-			if not is_instance_valid(record_button): break
-			record_button.pressed.emit()
+			check(is_instance_valid(ui.archive_body) and not is_instance_valid(ui.active_trial),"archive has no repeated puzzle")
+			ui._process(120.0)
+			check(ui.screen!="campaign_archive","auto advance after reading")
 		elif ui.screen=="boss_intro":
 			var before: Dictionary=ui.campaign.snapshot()
 			var pending: bool=ui.pending_sector

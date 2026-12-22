@@ -112,7 +112,7 @@ func _build() -> void:
 	hint = _label("", Vector2(530,180), Vector2(680,236), 28, "tutorial/hint")
 	tool_button = null
 	if step in [6,8]:
-		tool_button = _button("CLASSIC" if step==6 else tr("VIS_JOURNAL"), Vector2(530,426), Vector2(680,64), _lesson_tool, "tutorial/tool_button")
+		tool_button = _button(tr("RULE_NORMAL") if step==6 else tr("VIS_JOURNAL"), Vector2(530,426), Vector2(680,64), _lesson_tool, "tutorial/tool_button")
 	if step==7:
 		practice.reset(1)
 		practice.choice_mode=true

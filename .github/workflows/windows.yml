@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 45
     env:
       GODOT_VERSION: '4.8-stable'
-      GAME_VERSION: '1.2.0'
+      GAME_VERSION: '1.2.5'
     steps:
       - name: Windows prerequisites
         shell: pwsh
@@ -316,7 +316,7 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $expected = @{
             "SAPERROR_v${env:GAME_VERSION}_Windows_x64.zip" = @('SAPERROR.exe','SAPERROR.pck','README.md','LICENSES.md','FINAL_BETA_QA.md','SAPERROR.ico','licenses/godot/LICENSE.txt','licenses/godot/COPYRIGHT.txt','RELEASE_CANDIDATE.md','RELEASE_NOTES.md','HOTFIX_NOTES.md','LIVE_V25_NOTES.md','UI_REFINEMENT_NOTES.md')
-            "SAPERROR_v${env:GAME_VERSION}_Source.zip" = @('project.godot','export_presets.cfg','docs/SAPERROR_GDD.md','assets/art/terminal_original.png','assets/live_v25/config.json','assets/live_v25/approved-sha256.json','assets/live_v25/assets/lamp_on.png','assets/live_v25/assets/lamp_off.png','assets/live_v25/assets/01_Old_Ballast(3).wav','assets/live_v25/reference/off.png','assets/audio/finntastico-old-computer-click-152513.mp3','assets/audio/dragon-studio-glitch-effect-1-397982.mp3','assets/narrative/bosses/watcher.svg','assets/narrative/bosses/liar.svg','assets/narrative/bosses/loop.svg','assets/narrative/bosses/admin.svg','assets/narrative/acts/boot.svg','assets/narrative/acts/corruption.svg','assets/narrative/acts/echo.svg','assets/narrative/acts/admin.svg','assets/narrative/endings/shutdown.svg','assets/narrative/endings/containment.svg','assets/narrative/endings/rewrite.svg')
+            "SAPERROR_v${env:GAME_VERSION}_Source.zip" = @('project.godot','export_presets.cfg','docs/SAPERROR_GDD.md','assets/art/terminal_original.png','assets/live_v25/config.json','assets/live_v25/approved-sha256.json','assets/live_v25/assets/lamp_on.png','assets/live_v25/assets/lamp_off.png','assets/live_v25/assets/01_Old_Ballast(3).wav','assets/live_v25/reference/off.png','assets/audio/finntastico-old-computer-click-152513.mp3','assets/audio/dragon-studio-glitch-effect-1-397982.mp3','assets/narrative/bosses/watcher.svg','assets/narrative/bosses/liar.svg','assets/narrative/bosses/loop.svg','assets/narrative/bosses/admin.svg','assets/narrative/acts/boot.svg','assets/narrative/acts/corruption.svg','assets/narrative/acts/echo.svg','assets/narrative/acts/admin.svg','assets/narrative/shutdown_ascii/00.png','assets/ui/new_ui/generated/frames/ENDING_CONTAINMENT/00.png','assets/ui/new_ui/generated/frames/ENDING_REWRITE/00.png','assets/ui/new_ui/generated/controls/gallery_arrow.svg','assets/ui/new_ui/generated/controls/flag.svg')
           }
           $expected["SAPERROR_v${env:GAME_VERSION}_Patch.zip"] = @('changes.patch','patch-base.txt')
           foreach ($name in $expected.Keys) {

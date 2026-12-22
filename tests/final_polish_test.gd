@@ -130,7 +130,7 @@ func run() -> void:
 	for scale in [0.75,1.0,1.25,1.5]:
 		ui.text_scale=scale
 		ui.theme=ui._terminal_theme()
-		ui._start_challenge("LIAR")
+		ui._start_challenge("WATCHER")
 		var slot: Control=ui.header_emblem_slot
 		check(slot.position==Vector2(1236,44),"Figma right header emblem slot")
 		check(ui.header_cursor.get_rect().end.x<=slot.position.x and slot.get_rect().end.x<=1346.0 and slot.get_rect().end.y<153.0,"emblem clear of title, version and divider")

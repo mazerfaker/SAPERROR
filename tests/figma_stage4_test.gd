@@ -75,12 +75,12 @@ func run() -> void:
 				check(is_instance_valid(mine_icon)==(ui.board.cells[i]==2+1 and not ui.high_contrast),"review shows only revealed mines")
 			var hearts=ui.outcome_banner.find_child("RoundHealth",true,false)
 			check(hearts.current==ui.board.hp and hearts.maximum==ui._max_hp(),"actual health")
-			check(ui.next_button.get_rect()==Rect2(740,650,550,70),"primary action geometry")
+			check(ui.next_button.get_rect()==(Rect2(980,814,314,70) if won else Rect2(740,650,550,70)),"primary action geometry")
 			var before: Dictionary=ui._snapshot_board()
 			if won:
 				var preview:=ui.outcome_banner.find_child("RoundPreview",true,false) as Button
-				preview.pressed.emit()
-				check(ui._snapshot_board()==before and ui.sector_number==1,"preview read only")
+				check(preview==null and ui.outcome_banner.find_child("EndRun",true,false)!=null,"End Run replaces preview")
+				check(ui._snapshot_board()==before and ui.sector_number==1,"result leaves board intact")
 				ui.next_button.pressed.emit()
 				check(ui.sector_number==2,"primary advances through existing route")
 			else:

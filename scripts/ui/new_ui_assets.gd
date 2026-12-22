@@ -5,6 +5,8 @@ const FRAME_SECONDS: float = 0.14
 const FRAME_COUNT: int = 6
 
 static func texture(name: String) -> Texture2D:
+	if name=="flag": return preload("res://assets/ui/new_ui/generated/controls/flag.svg")
+	if name=="gallery_arrow": return preload("res://assets/ui/new_ui/generated/controls/gallery_arrow.svg")
 	var path: String=ROOT+"controls/"+name+".svg"
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
