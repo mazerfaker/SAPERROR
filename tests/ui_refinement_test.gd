@@ -31,7 +31,7 @@ func layout(ui: UI,name: String) -> void:
 			check(not rect.intersects(ui.recovered.get_global_rect()) and not rect.intersects(ui.progress_fill.get_parent().get_global_rect()),"controls clear progress "+name)
 		check(safe.encloses(rect),"safe CRT bounds "+name+" "+str(controls[i].name))
 		for j in range(i):
-			check(not rect.intersects(controls[j].get_global_rect()),"no control overlap "+name)
+			check(not rect.intersects(controls[j].get_global_rect()),"no control overlap "+name+" "+str(controls[i].name)+" "+str(rect)+" / "+str(controls[j].name)+" "+str(controls[j].get_global_rect()))
 func run() -> void:
 	var ui:=UI.new()
 	ui.size=Vector2(1426,962)

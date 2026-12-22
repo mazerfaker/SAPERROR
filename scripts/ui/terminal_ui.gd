@@ -1160,7 +1160,7 @@ func _settings() -> void:
 		_apply()
 		_show("settings"),27,"settings_video/colorblind_button")
 	cvd.name="ColorblindSetting"
-	var records_button:=_button(tr("LEADERBOARD_BUTTON"),Rect2(124,772,1170,50),page,func(): _show("leaderboards"),26,"settings_video/leaderboards")
+	var records_button:=_button(tr("LEADERBOARD_BUTTON"),Rect2(744,835,550,57),page,func(): _show("leaderboards"),26,"settings_video/leaderboards")
 	records_button.name="LeaderboardButton"
 	cvd.tooltip_text=tr("ACC_COLORBLIND_HELP")
 	var restricted: bool=pause_origin=="game" and _simple_campaign()
