@@ -88,7 +88,7 @@ func run() -> void:
 	check(tutorial.practice.pending_reward.is_empty() and tutorial.next_button.disabled and not tutorial.skip_button.disabled,"lesson 8 clear choice")
 	tutorial._choose_practice("STABILIZER")
 	tutorial._next()
-	check(tutorial.practice.credits==0 and tutorial.practice.chosen_reward=="STABILIZER" and tutorial.practice.owned==["STABILIZER"],"lesson 8 confirm only final choice")
+	check(tutorial.practice.credits==0 and tutorial.practice.chosen_reward=="STABILIZER" and tutorial.practice.owned.is_empty() and tutorial.practice.pending_reward.is_empty(),"lesson 8 confirm only final choice")
 	check(tutorial.phantom.active() and tutorial.tiles[1].text=="?","lesson 9 phantom hidden")
 	tutorial._lesson_tool()
 	check(tutorial.phase==1 and not tutorial.solved,"lesson 9 journal")

@@ -61,7 +61,7 @@ func run() -> void:
 	check(ui.guide_label.text==TranslationServer.translate("GUIDE_FIRST"),"first safe click explained")
 	ui._reveal(0)
 	check(ui.board!=null and ui.board.hp==Profiles.HP[0],"guided first move safe")
-	check(ui.guide_label.visible and ui.hint_button.visible,"in-field guidance available")
+	check(ui.guide_label.visible and not ui.hint_button.visible and ui.page.find_child("OperatorJournal",true,false).visible,"in-field guidance available")
 	ui._start_profile(1)
 	check(not is_instance_valid(ui.guide_label) and not ui.seed_input.visible and ui.seed_input.focus_mode==Control.FOCUS_NONE and ui.page.find_child("NeighborRuleSetting",true,false)==null,"no rule selector on advanced HUD")
 	for lang in ["en","uk"]:
@@ -130,7 +130,7 @@ func run() -> void:
 	for scale in [0.75,1.0,1.25,1.5]:
 		ui.text_scale=scale
 		ui.theme=ui._terminal_theme()
-		ui._start_challenge("LIAR")
+		ui._start_challenge("WATCHER")
 		var slot: Control=ui.header_emblem_slot
 		check(slot.position==Vector2(1236,44),"Figma right header emblem slot")
 		check(ui.header_cursor.get_rect().end.x<=slot.position.x and slot.get_rect().end.x<=1346.0 and slot.get_rect().end.y<153.0,"emblem clear of title, version and divider")

@@ -112,12 +112,13 @@ func _build() -> void:
 	hint = _label("", Vector2(530,180), Vector2(680,236), 28, "tutorial/hint")
 	tool_button = null
 	if step in [6,8]:
-		tool_button = _button("CLASSIC" if step==6 else tr("VIS_JOURNAL"), Vector2(530,426), Vector2(680,64), _lesson_tool, "tutorial/tool_button")
+		tool_button = _button(tr("RULE_NORMAL") if step==6 else tr("VIS_JOURNAL"), Vector2(530,426), Vector2(680,64), _lesson_tool, "tutorial/tool_button")
 	if step==7:
 		practice.reset(1)
 		practice.choice_mode=true
 		practice.begin_sector(2)
-		practice.prepare_rewards(1702,false)
+		# Keep the lesson independent of random reward rarity.
+		practice.reward_choices.assign(["ASSISTANT","SECOND_LIFE","STABILIZER"])
 		for i in range(practice.reward_choices.size()):
 			var id: String=practice.reward_choices[i]
 			var b:=_button(tr("MOD_"+id), Vector2(44,175+i*100), Vector2(396,80), _choose_practice.bind(id), "tutorial/b")
@@ -262,9 +263,9 @@ func _refresh() -> void:
 	for i in range(tiles.size()):
 		var state: int = board.cells[i]
 		var b: Button = tiles[i]
-		b.text = ("" if board.clue(i,board.rule)==0 else str(board.clue(i,board.rule))) if state == Board.Cell.OPEN else ("P" if state == Board.Cell.FLAG else ("×" if state==Board.Cell.NEUTRALIZED else "·"))
+		b.text = ("" if board.clue(i,board.rule)==0 else str(board.clue(i,board.rule))) if state == Board.Cell.OPEN else ("⚑" if state == Board.Cell.FLAG else ("×" if state==Board.Cell.NEUTRALIZED else "·"))
 		if step==8 and phantom.hidden(i,board.rule): b.text = "?"
-		var show_flag: bool=flag_tex!=null and state==Board.Cell.FLAG and b.text=="P"
+		var show_flag: bool=flag_tex!=null and state==Board.Cell.FLAG and b.text=="⚑"
 		var show_mine: bool=mine_tex!=null and state==Board.Cell.NEUTRALIZED and b.text=="×"
 		if show_flag: b.text=""
 		NewUIAssets.cell_icon(b,flag_tex,mine_tex,show_flag,show_mine)

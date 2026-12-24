@@ -10,13 +10,11 @@ const FIRST := 12
 const MASK_A := [0,1,14,21]
 const MASK_B := [0,2,10,19]
 const KINDS := ["LOOP","DOUBLE","WATCHER","LIAR","MIMIC","NULL","INSTABILITY","MAGNET"]
-const MIMIC_ZONE := [0,2,4,14,20,22,24]
+
 const NULL_ZONE := [0,1,2,3,4,9,14,19,20,21,22,23,24]
 const MAGNET_SWAP := Vector2i(1,2)
 const MAGNET_MASK := [0,2,14,21]
 const EXTRA_KINDS := ["LOOP_B","ADMIN_LINK","REWRITE"]
-const LIAR_ROWS := [0,2,4]
-const DOUBLE_LINKS := [Vector2i(11,13),Vector2i(13,11)]
 var kind: String = "LOOP"
 var starting_hp: int=3
 var boards: Array[Board] = []
@@ -32,11 +30,9 @@ var watcher_groups: Array[PackedInt32Array] = []
 var watcher_log: Dictionary = {}
 var watcher_closed: bool = false
 var journal_open: bool = false
-var sensor_values: Array[int] = []
-var checksum_values: Array[int] = []
-var liar_solved: bool = false
-var liar_bad: int = 1
 var magnet_committed: bool = false
+var magnet_pairs: Array[PackedInt32Array]=[]
+var magnet_mask: PackedByteArray
 var instability_triggered: bool = false
 var scan_used: bool = false
 var scan_cell: int = -1
@@ -49,7 +45,183 @@ var initial_open: PackedInt32Array
 var boost: String=""
 var shield_used: bool=false
 var stabilized: bool=false
+var manual_block:=false
+var extra_heart:=false
+var undo_state: Dictionary={}
+func capture_move() -> Dictionary:
+	var state: Dictionary={}
+	for key in ["actions","loop_done","notice","watcher_closed","instability_triggered","scan_cell","rework_phase","corruption_until","next_lie","shield_used","manual_block","extra_heart"]:
+		state[key]=get(key)
+	for key in ["corruption","reopened","mimic_hits"]:
+		state[key]=get(key).duplicate()
+	var b:=board()
+	state["field"]=[active_layer,b.cells.duplicate(),b.hp,b.hits,b.opened,b.rule,liar_rng.state]
+	return state
+func undo_move() -> void:
+	if undo_state.is_empty(): return
+	var f: Array=undo_state["field"]
+	active_layer=f[0]
+	var b:=board()
+	b.cells=f[1]
+	b.hp=f[2]
+	b.hits=f[3]
+	b.opened=f[4]
+	b.rule=f[5]
+	liar_rng.state=f[6]
+	undo_state.erase("field")
+	for key in undo_state: set(key,undo_state[key])
+	undo_state.clear()
+func block_effect() -> bool:
+	if done() or manual_block: return false
+	undo_state.clear()
+	if not corruption.is_empty(): corruption.clear()
+	elif kind=="MIMIC":
+		if mimic_decoys.is_empty() and mimic_hits.is_empty(): return false
+		mimic_decoys.clear()
+		mimic_hits.clear()
+	elif kind=="NULL":
+		if stabilized: return false
+		stabilized=true
+	elif kind=="MAGNET":
+		if magnet_committed: return false
+		magnet_committed=true
+	elif kind=="DOUBLE" or kind=="REWRITE":
+		if extra_heart: return false
+		extra_heart=true
+	elif kind=="INSTABILITY":
+		if instability_triggered and board().rule==Rules.Rule.CLASSIC: return false
+		instability_triggered=true
+		board().rule=Rules.Rule.CLASSIC
+	elif kind=="WATCHER" and not reworked:
+		if stabilized: return false
+		watcher_closed=false
+		stabilized=true
+	elif kind=="LOOP" and loop_done: return false
+	else: manual_block=true
+	return true
 var hints_remaining: int=0
+var liar_rng := RandomNumberGenerator.new()
+var next_lie: int = 1
+var hardcore: bool = false
+var mimic_hits: Array[int] = []
+var mimic_decoys: Array[int] = []
+
+func _reset_lies(seed_value: int) -> void:
+	corruption.clear()
+	liar_rng.seed=hash("LIAR:%d" % seed_value)
+	next_lie=liar_rng.randi_range(1,4)
+
+func _distort_pair() -> void:
+	next_lie=actions+liar_rng.randi_range(1,4)
+	var b:=board()
+	var exposed: Array[int]=[]
+	var covered: Array[int]=[]
+	for i in range(b.cells.size()):
+		if b.cells[i]==Board.Cell.OPEN: exposed.append(i)
+		elif hardcore and b.cells[i]==Board.Cell.CLOSED and b._mask[i]==0: covered.append(i)
+	var previous:=corruption.keys()
+	corruption.clear()
+	# Replace the previous pair. Hidden distortions become visible on reveal.
+	for j in range(2):
+		var pool: Array[int]=covered if j==1 and not covered.is_empty() else exposed
+		if pool.is_empty(): break
+		var choices:=pool.filter(func(i): return not previous.has(i))
+		if choices.is_empty(): choices=pool
+		var pick: int=choices[liar_rng.randi_range(0,choices.size()-1)]
+		pool.erase(pick)
+		corruption[pick]="LIAR"
+	notice="RC7_LIAR_EVENT"
+
+func _is_magnet_cell(index: int) -> bool:
+	for pair in magnet_pairs:
+		if pair.has(index): return true
+	return false
+func _build_magnet_pairs(seed_value: int) -> bool:
+	var current: Board=board()
+	var candidates: Array[Vector2i]=[]
+	for index in range(current.cells.size()):
+		if current.cells[index]!=Board.Cell.CLOSED: continue
+		if index%SIZE<SIZE-1 and current.cells[index+1]==Board.Cell.CLOSED: candidates.append(Vector2i(index,index+1))
+		if index/SIZE<SIZE-1 and current.cells[index+SIZE]==Board.Cell.CLOSED: candidates.append(Vector2i(index,index+SIZE))
+	if candidates.size()<2: return false
+	var rng:=RandomNumberGenerator.new()
+	if seed_value<0: rng.randomize()
+	else: rng.seed=seed_value
+	for attempt in range(256):
+		var pool: Array[Vector2i]=candidates.duplicate()
+		for i in range(pool.size()-1,0,-1):
+			var j: int=rng.randi_range(0,i)
+			var swap: Vector2i=pool[i]
+			pool[i]=pool[j]
+			pool[j]=swap
+		var target: int=rng.randi_range(2,6)
+		var chosen: Array[PackedInt32Array]=[]
+		var used: Dictionary={}
+		for candidate in pool:
+			if used.has(candidate.x) or used.has(candidate.y): continue
+			chosen.append(PackedInt32Array([candidate.x,candidate.y]))
+			used[candidate.x]=true
+			used[candidate.y]=true
+			if chosen.size()>=target: break
+		if chosen.size()!=target: continue
+		var alternate_mask: PackedByteArray=current._mask.duplicate()
+		var changed: bool=false
+		for pair in chosen:
+			var mine_a: int=alternate_mask[pair[0]]
+			var mine_b: int=alternate_mask[pair[1]]
+			alternate_mask[pair[0]]=mine_b
+			alternate_mask[pair[1]]=mine_a
+			if mine_a!=mine_b: changed=true
+		if not changed: continue
+		var alternate:=Board.new(SIZE,SIZE,alternate_mask,starting_hp)
+		alternate.reveal(FIRST)
+		if alternate.finished(): continue
+		var proof: Dictionary=Validator.certify(SIZE,SIZE,alternate_mask,FIRST,[Rules.Rule.CLASSIC])
+		if proof.is_empty(): continue
+		magnet_pairs=chosen
+		magnet_mask=alternate_mask
+		certificates.append(proof)
+		return true
+	# Keep a certified fallback so an unlucky seed never makes the trial unavailable.
+	var fallback_mask: PackedByteArray=current._mask.duplicate()
+	var fallback_proof: Dictionary={}
+	magnet_pairs.clear()
+	var fallback_used: Dictionary={}
+	# Pick an actual certified mine/safe swap; additional pairs must be disjoint.
+	for candidate in candidates:
+		if fallback_mask[candidate.x]==fallback_mask[candidate.y]: continue
+		var trial_mask: PackedByteArray=fallback_mask.duplicate()
+		trial_mask[candidate.x]=fallback_mask[candidate.y]
+		trial_mask[candidate.y]=fallback_mask[candidate.x]
+		var proof: Dictionary=Validator.certify(SIZE,SIZE,trial_mask,FIRST,[Rules.Rule.CLASSIC])
+		if proof.is_empty(): continue
+		var alternate:=Board.new(SIZE,SIZE,trial_mask,starting_hp)
+		alternate.reveal(FIRST)
+		if alternate.finished(): continue
+		fallback_mask=trial_mask
+		fallback_proof=proof
+		magnet_pairs.append(PackedInt32Array([candidate.x,candidate.y]))
+		fallback_used[candidate.x]=true
+		fallback_used[candidate.y]=true
+		break
+	if fallback_proof.is_empty(): return false
+	var fallback_pool: Array[Vector2i]=candidates.duplicate()
+	for i in range(fallback_pool.size()-1,0,-1):
+		var j: int=rng.randi_range(0,i)
+		var swap: Vector2i=fallback_pool[i]
+		fallback_pool[i]=fallback_pool[j]
+		fallback_pool[j]=swap
+	for candidate in fallback_pool:
+		if fallback_used.has(candidate.x) or fallback_used.has(candidate.y): continue
+		if fallback_mask[candidate.x]!=fallback_mask[candidate.y]: continue
+		magnet_pairs.append(PackedInt32Array([candidate.x,candidate.y]))
+		fallback_used[candidate.x]=true
+		fallback_used[candidate.y]=true
+		if magnet_pairs.size()>=6: break
+	if magnet_pairs.size()<2: return false
+	magnet_mask=fallback_mask
+	certificates.append(fallback_proof)
+	return true
 func make_mask(mines: Array) -> PackedByteArray:
 	var mask := PackedByteArray()
 	mask.resize(SIZE*SIZE)
@@ -64,8 +236,57 @@ func add_board(mines: Array) -> bool:
 	boards.append(b)
 	certificates.append(proof)
 	return not b.finished()
-func start(next_kind: String, integrity: int=3) -> bool:
+# Once CROSS is permanent, the initial open area must support a CROSS-only solve.
+func _cross_solvable(mask: PackedByteArray) -> bool:
+	var probe:=Board.new(SIZE,SIZE,mask,1)
+	probe.reveal(FIRST)
+	probe.rule=Rules.Rule.CROSS
+	for step in range(SIZE*SIZE):
+		if probe.won(): return true
+		var proof:=Tools.safe_hint(probe.observation([Rules.Rule.CROSS]))
+		if proof.is_empty(): return false
+		probe.reveal(proof["cell"])
+	return false
+
+func _seeded_mask(seed_value: int, salt: int, excluded: Array, fallback: Array) -> Array:
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=hash("%d:%d:%s" % [seed_value,salt,kind])
+	var safe: Array[int]=Rules.neighbors(SIZE,SIZE,FIRST,Rules.Rule.CLASSIC)
+	safe.append(FIRST)
+	var allowed: Array[int]=[]
+	for i in range(SIZE*SIZE):
+		if not safe.has(i): allowed.append(i)
+	for attempt in range(256):
+		var pool: Array[int]=allowed.duplicate()
+		var mines: Array=[]
+		for j in range(4):
+			var k: int=rng.randi_range(j,pool.size()-1)
+			var swap: int=pool[j]
+			pool[j]=pool[k]
+			pool[k]=swap
+			mines.append(pool[j])
+		mines.sort()
+		if mines==excluded: continue
+		var mask: PackedByteArray=make_mask(mines)
+		var candidate:=Board.new(SIZE,SIZE,mask,starting_hp)
+		candidate.reveal(FIRST)
+		if candidate.finished(): continue
+		if kind=="WATCHER" and candidate.opened<6: continue
+		if kind=="INSTABILITY" and not _cross_solvable(mask): continue
+		if kind=="MAGNET" and candidate.opened>15: continue
+		if Validator.certify(SIZE,SIZE,mask,FIRST,[Rules.Rule.CLASSIC]).is_empty(): continue
+		return mines
+	return fallback.duplicate()
+
+func start(next_kind: String, integrity: int=3, seed_value: int=-1, excluded: Array=[]) -> bool:
+	manual_block=false
+	extra_heart=false
+	stabilized=false
+	undo_state.clear()
 	reworked=false
+	mimic_hits.clear()
+	mimic_decoys.clear()
+	_reset_lies(seed_value)
 	kind = next_kind
 	starting_hp=clampi(integrity,1,5)
 	boards.clear()
@@ -78,30 +299,28 @@ func start(next_kind: String, integrity: int=3) -> bool:
 	watcher_log.clear()
 	watcher_closed=false
 	journal_open=false
-	sensor_values.clear()
-	checksum_values.clear()
-	liar_solved=false
 	magnet_committed=false
+	magnet_pairs.clear()
+	magnet_mask.clear()
 	instability_triggered=false
 	scan_used=false
 	scan_cell=-1
 	valid=false
 	loop_zone.assign([15,16,17,18,19,20,21,22,23,24] if kind=="LOOP_B" else [0,1,2,3,4,5,6,7,8,9])
 	if kind not in KINDS and kind not in EXTRA_KINDS: return false
-	if not add_board(MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A): return false
-	if kind=="ADMIN_LINK": board().configure_portal(0,24)
+	var selected_mask: Array=MASK_B if kind in ["LOOP_B","REWRITE"] else MASK_A
+	if seed_value>=0 and kind in KINDS+["LOOP_B","REWRITE"]:
+		selected_mask=_seeded_mask(seed_value,0,excluded,selected_mask)
 	if kind=="DOUBLE":
-		if not add_board(MASK_B): return false
-		for link in DOUBLE_LINKS:
-			if boards[0].cells[link.x]!=Board.Cell.OPEN or boards[1].cells[link.y]!=Board.Cell.OPEN: return false
+		var second_mask: Array=MASK_B
+		if seed_value>=0:
+			second_mask=_seeded_mask(seed_value,1,selected_mask,MASK_B)
+		if not add_board(selected_mask) or not add_board(second_mask): return false
+	else:
+		if not add_board(selected_mask): return false
+	if kind=="ADMIN_LINK": board().configure_portal(0,24)
 	if kind=="MAGNET":
-		var alternate: PackedByteArray=make_mask(MAGNET_MASK)
-		var proof: Dictionary=Validator.certify(SIZE,SIZE,alternate,FIRST,[Rules.Rule.CLASSIC])
-		if proof.is_empty(): return false
-		var preview := Board.new(SIZE,SIZE,alternate,starting_hp)
-		preview.reveal(FIRST)
-		if preview.cells!=board().cells or preview.finished(): return false
-		certificates.append(proof)
+		if not _build_magnet_pairs(seed_value): return false
 	checkpoint=board().cells.duplicate()
 	if kind=="WATCHER":
 		var open_ids: Array[int] = []
@@ -112,20 +331,22 @@ func start(next_kind: String, integrity: int=3) -> bool:
 			var pair := PackedInt32Array([open_ids[group*2],open_ids[group*2+1]])
 			watcher_groups.append(pair)
 			for index in pair: watcher_log[index]=board().clue(index,0)
-	if kind=="LIAR":
-		var truth: Array[int] = []
-		for row in LIAR_ROWS:
-			var total: int = 0
-			for column in range(SIZE): total += int(board()._mask[int(row)*SIZE+column])
-			truth.append(total)
-		sensor_values=truth.duplicate()
-		sensor_values[liar_bad]+=1
-		checksum_values.assign([truth[0]+truth[1],truth[1]+truth[2],truth[0]+truth[2]])
+	if kind=="MIMIC":
+		for i in range(board().cells.size()):
+			if board().cells[i]==Board.Cell.OPEN and board().clue(i,0)>0:
+				mimic_decoys.append(i)
+				if mimic_decoys.size()==2: break
 	valid=true
 	return true
 # New story encounters are certified CLASSIC boards, not authored sensor puzzles.
 func start_reworked(next_kind: String, integrity: int, profile: int, seed_value: int, reward_id: String) -> bool:
+	manual_block=false
+	extra_heart=false
+	stabilized=false
+	undo_state.clear()
 	reworked=true
+	hardcore=profile==3
+	_reset_lies(seed_value)
 	kind=next_kind
 	starting_hp=clampi(integrity,1,5)
 	boards.clear()
@@ -217,7 +438,8 @@ func reward_hint() -> bool:
 	return true
 func display_clue(index: int) -> String:
 	var number: int=board().clue(index,board().rule)
-	if reworked and corruption.get(index,"")=="LIAR": return str((number+1)%9)+"!"
+	if corruption.get(index,"")=="LIAR" or (kind=="MIMIC" and index in mimic_decoys and not done()):
+		return str((number+1)%(board().neighbors(index,board().rule).size()+1))
 	return str(number)
 func _rework_act(index: int, flag: bool, chord: bool) -> bool:
 	var b: Board=board()
@@ -241,7 +463,7 @@ func _rework_act(index: int, flag: bool, chord: bool) -> bool:
 	if b.finished():
 		corruption.clear()
 		return true
-	if actions>=corruption_until: corruption.clear()
+	if kind!="LIAR" and actions>=corruption_until: corruption.clear()
 	if kind=="ADMIN":
 		var fraction: float=float(b.opened)/maxi(1,b.cells.size()-b.mine_total)
 		var next_phase: int=mini(rework_phase+1,mini(2,floori(fraction*3.0)))
@@ -250,12 +472,18 @@ func _rework_act(index: int, flag: bool, chord: bool) -> bool:
 			corruption.clear()
 			notice="RC7_PHASE_CHANGED"
 	var effect: String=effect_kind()
-	if actions%4!=0 or (effect=="LOOP" and loop_done): return true
-	if boost=="STABILIZER" and not stabilized:
+	if kind=="LIAR":
+		if actions<next_lie: return true
+	elif actions%4!=0 or (effect=="LOOP" and loop_done): return true
+	if manual_block or (boost=="STABILIZER" and not stabilized):
+		manual_block=false
 		stabilized=true
+		if kind=="LIAR": next_lie=actions+liar_rng.randi_range(1,4)
 		notice="RC7_STABILIZED"
 		return true
-	if effect=="LOOP":
+	if kind=="LIAR":
+		_distort_pair()
+	elif effect=="LOOP":
 		for i in range(b.cells.size()-1,-1,-1):
 			if reopened.size()>=2: break
 			if b.cells[i]==Board.Cell.OPEN and initial_open[i]!=Board.Cell.OPEN:
@@ -278,7 +506,7 @@ func _rework_act(index: int, flag: bool, chord: bool) -> bool:
 func board() -> Board:
 	return boards[active_layer]
 func won() -> bool:
-	if not valid or (not reworked and kind=="LIAR" and not liar_solved): return false
+	if not valid: return false
 	for b in boards:
 		if not b.won(): return false
 	return true
@@ -290,25 +518,57 @@ func lost() -> bool:
 func done() -> bool:
 	return won() or lost()
 func act(index: int, flag: bool = false, chord: bool = false) -> bool:
+	if not valid or done() or not extra_heart: return _act(index,flag,chord)
+	var b:=board()
+	var hits:=b.hits
+	b.hp+=1
+	var changed:=_act(index,flag,chord)
+	if b.hits>hits: extra_heart=false
+	else: b.hp-=1
+	return changed
+func _act(index: int, flag: bool = false, chord: bool = false) -> bool:
 	if not valid or done() or board().finished() or index<0 or index>=board().cells.size(): return false
 	if reworked: return _rework_act(index,flag,chord)
 	if kind=="MAGNET" and not magnet_committed: return false
 	var b: Board = board()
 	var before: PackedInt32Array = b.cells.duplicate()
 	if flag: b.flag(index)
+	elif kind=="MIMIC":
+		# A chord can expose multiple mines. Delay all damage until the round ends.
+		var hp_before:=b.hp
+		var hits_before:=b.hits
+		b.hp+=b.mine_total
+		if chord: b.chord(index)
+		else: b.reveal(index)
+		for i in range(b.cells.size()):
+			if before[i]==Board.Cell.CLOSED and b.cells[i]==Board.Cell.NEUTRALIZED:
+				mimic_hits.append(i)
+		b.hp=hp_before
+		b.hits=hits_before
+		if b.won() and not mimic_hits.is_empty():
+			b.hp=0
+			b.hits=mimic_hits.size()
 	elif chord: b.chord(index)
 	else: b.reveal(index)
 	if b.cells==before: return false
-	actions += 1
+	if kind!="LIAR" or not flag: actions += 1
 	notice=""
 	scan_cell=-1
+	if kind=="LIAR" and not flag and not b.finished() and actions>=next_lie:
+		if manual_block:
+			manual_block=false
+			next_lie=actions+liar_rng.randi_range(1,4)
+		else: _distort_pair()
 	if kind=="INSTABILITY" and not instability_triggered and actions>=3 and not b.finished():
 		instability_triggered=true
 		b.rule=Rules.Rule.CROSS
 		notice="CH_INST_SWITCH"
 	if kind in ["LOOP","LOOP_B"] and not loop_done and b.hp>0 and (actions>=3 or b.won()):
-		apply_loop()
-	if kind=="WATCHER" and not watcher_closed and actions>=5:
+		if manual_block:
+			manual_block=false
+			loop_done=true
+		else: apply_loop()
+	if kind=="WATCHER" and not stabilized and not watcher_closed and actions>=5:
 		watcher_closed=true
 		notice="CH_WATCHER_CLOSED"
 	return true
@@ -316,7 +576,7 @@ func act(index: int, flag: bool = false, chord: bool = false) -> bool:
 func protocol_complete() -> bool:
 	if not valid or lost(): return false
 	if kind=="MAGNET" and not magnet_committed and not commit_magnet(): return false
-	if not reworked and kind=="LIAR" and not liar_solved and not submit_sensor(liar_bad): return false
+	if kind=="MIMIC": mimic_hits.clear()
 	if reworked: corruption.clear()
 	if kind in ["LOOP","LOOP_B"]: loop_done=true
 	var override:=Protocol.new()
@@ -342,18 +602,20 @@ func switch_layer() -> void:
 	if not valid or done(): return
 	if kind=="DOUBLE": active_layer=1-active_layer
 	elif kind=="ADMIN_LINK": board().portal_enabled=not board().portal_enabled
-	elif kind=="INSTABILITY" and instability_triggered:
-		board().rule=Rules.Rule.CLASSIC if board().rule==Rules.Rule.CROSS else Rules.Rule.CROSS
 	elif kind=="MAGNET": commit_magnet()
 func commit_magnet() -> bool:
 	# Explicit one-shot exchange before any action. Both endpoint cells are closed.
 	if not valid or kind!="MAGNET" or magnet_committed or actions!=0: return false
 	var b: Board=board()
-	if b.cells[MAGNET_SWAP.x]!=Board.Cell.CLOSED or b.cells[MAGNET_SWAP.y]!=Board.Cell.CLOSED: return false
-	var alternate := Board.new(SIZE,SIZE,make_mask(MAGNET_MASK),b.hp)
+	if magnet_pairs.size()<2 or magnet_pairs.size()>6: return false
+	for pair in magnet_pairs:
+		if pair.size()!=2 or b.cells[pair[0]]!=Board.Cell.CLOSED or b.cells[pair[1]]!=Board.Cell.CLOSED: return false
+	if magnet_mask.size()!=SIZE*SIZE: return false
+	var alternate := Board.new(SIZE,SIZE,magnet_mask,b.hp)
 	alternate.reveal(FIRST)
-	if alternate.cells!=b.cells or alternate.mine_total!=b.mine_total: return false
+	if alternate.finished() or alternate.mine_total!=b.mine_total: return false
 	boards[0]=alternate
+	checkpoint=alternate.cells.duplicate()
 	magnet_committed=true
 	notice="CH_MAGNET_COMMITTED"
 	return true
@@ -364,43 +626,24 @@ func optional_scan() -> bool:
 		notice="CH_SCAN_NONE"
 		return false
 	var index: int=int(proof["cell"])
-	if index in NULL_ZONE:
+	if index in NULL_ZONE and not stabilized:
 		notice="CH_NULL_BLOCKED"
 		return false
 	scan_used=true
 	scan_cell=index
 	notice="CH_SCAN_FOUND"
 	return true
-func decoded_sensors() -> Array[int]:
-	if checksum_values.size()!=3: return []
-	var a: int = (checksum_values[0]+checksum_values[2]-checksum_values[1])/2
-	return [a,checksum_values[0]-a,checksum_values[2]-a]
-func submit_sensor(index: int) -> bool:
-	if not valid or kind!="LIAR" or lost() or liar_solved or index<0 or index>=3: return false
-	var decoded: Array[int] = decoded_sensors()
-	if sensor_values[index]==decoded[index]:
-		notice="CH_LIAR_WRONG"
-		return false
-	liar_solved=true
-	notice="CH_LIAR_CORRECT"
-	return true
 func toggle_journal() -> void:
 	if kind=="WATCHER": journal_open=not journal_open
 func marker(index: int) -> String:
 	if reworked: return str(corruption.get(index,""))
-	if kind=="MIMIC" and index in MIMIC_ZONE and board().cells[index]==Board.Cell.CLOSED: return "MIMIC"
-	if kind=="NULL" and index in NULL_ZONE: return "NULL"
-	if kind=="MAGNET" and index in [MAGNET_SWAP.x,MAGNET_SWAP.y]: return "MAGNET"
+	if kind=="MIMIC" and not done() and (index in mimic_decoys or index in mimic_hits): return "MIMIC"
+	if kind=="NULL" and not stabilized and index in NULL_ZONE: return "NULL"
+	if kind=="MAGNET" and _is_magnet_cell(index): return "MAGNET"
 	if index==scan_cell: return "SCAN"
-	if kind=="LIAR":
-		var row: int = index/SIZE
-		if LIAR_ROWS.has(row): return "S%d" % (LIAR_ROWS.find(row)+1)
 	if kind=="WATCHER":
 		for g in range(watcher_groups.size()):
 			if watcher_groups[g].has(index): return "WATCHER G%d" % (g+1)
-	if kind=="DOUBLE":
-		for link in DOUBLE_LINKS:
-			if index==(link.x if active_layer==0 else link.y): return "PARALLEL"
 	if kind=="ADMIN_LINK" and index in [0,24]: return "PORTAL"
 	return "LOOP" if kind in ["LOOP","LOOP_B"] and not loop_done and index in loop_zone else ""
 func hidden(index: int) -> bool:
@@ -410,22 +653,16 @@ func hidden(index: int) -> bool:
 func badge(index: int) -> String:
 	if reworked:
 		if index==scan_cell: return "✓"
-		if corruption.has(index): return "!"
+		if corruption.has(index) and board().cells[index]==Board.Cell.OPEN: return "!"
 		if reopened.has(index): return "↺"
 		return ""
-	if kind=="ADMIN_LINK" and index in [0,24]: return "P"
-	if kind=="MAGNET" and index in [MAGNET_SWAP.x,MAGNET_SWAP.y]: return "M"
+	if kind=="ADMIN_LINK" and index in [0,24]: return "⚑"
+	if kind=="MAGNET" and _is_magnet_cell(index): return "M"
 	if kind=="WATCHER":
 		for g in range(watcher_groups.size()):
 			for j in range(watcher_groups[g].size()):
 				if watcher_groups[g][j]==index: return "ABCDEF".substr(g*2+j,1)
-	if kind=="DOUBLE":
-		for j in range(DOUBLE_LINKS.size()):
-			var link: Vector2i=DOUBLE_LINKS[j]
-			if index==(link.x if active_layer==0 else link.y): return "AB".substr(j,1)
-	if kind=="LIAR":
-		var row: int=index/SIZE
-		if LIAR_ROWS.has(row): return "ABC".substr(LIAR_ROWS.find(row),1)
+	if kind=="LIAR" and corruption.has(index) and board().cells[index]==Board.Cell.OPEN: return "!"
 	if index==scan_cell: return "✓"
 	if not marker(index).is_empty():
 		if kind=="NULL": return "N"
@@ -439,12 +676,11 @@ func cell_description(index: int) -> String:
 		if index==scan_cell: return tr("CH_SCAN_FOUND")
 		return ""
 	var tag: String=badge(index)
-	if kind=="ADMIN_LINK" and tag=="P": return tr("PORTAL_EXPLAIN_ON" if board().portal_enabled else "PORTAL_EXPLAIN_OFF")
+	if kind=="ADMIN_LINK" and tag=="⚑": return tr("PORTAL_EXPLAIN_ON" if board().portal_enabled else "PORTAL_EXPLAIN_OFF")
 	if kind=="MAGNET" and tag=="M": return tr("CH_MAGNET_COMMITTED" if magnet_committed else "CH_MAGNET_WARNING")
 	if kind=="WATCHER" and not tag.is_empty():
 		return tr("CH_WATCHER_SAVED") % [tag,watcher_log[index]] if journal_open else tr("CH_WATCHER_MARK") % tag
-	if kind=="DOUBLE" and not tag.is_empty(): return tr("CH_PAIR_MARK") % tag
-	if kind=="LIAR" and not tag.is_empty(): return tr("CH_SENSOR_NAME") % tag
+	if kind=="LIAR" and tag=="!": return tr("LIAR_STATUS")
 	if index==scan_cell: return tr("CH_SCAN_FOUND")
 	if not tag.is_empty():
 		if kind=="NULL": return tr("CH_NULL_STATUS")
@@ -453,15 +689,14 @@ func cell_description(index: int) -> String:
 	return ""
 func details() -> String:
 	if reworked:
+		if kind=="LIAR": return tr("LIAR_HARD" if hardcore else "LIAR_STATUS")
 		var prefix: String=tr("RC7_PHASE") % [rework_phase+1,effect_kind()]+"\n" if kind=="ADMIN" else ""
 		return prefix+tr("RC7_BOSS_"+effect_kind())
-	if kind=="MIMIC": return tr("CH_MIMIC_STATUS")
+	if kind=="MIMIC": return tr("MIMIC_LOST" if lost() else "CH_MIMIC_STATUS")
 	if kind=="NULL": return tr("CH_NULL_STATUS")+"\n"+(tr("CH_SCAN_HIGHLIGHT") if scan_cell>=0 else tr("CH_SCAN_SPENT" if scan_used else "CH_SCAN_READY"))
 	if kind=="INSTABILITY": return tr("CH_RULE_CLASSIC" if board().rule==Rules.Rule.CLASSIC else "CH_RULE_CROSS")+"\n"+(tr("CH_INST_SWITCH") if instability_triggered else tr("CH_INST_COUNT")+" "+str(maxi(0,3-actions)))
 	if kind=="MAGNET": return tr("CH_MAGNET_COMMITTED" if magnet_committed else "CH_MAGNET_WARNING")
-	if kind=="LIAR":
-		var readings: Array[int] = decoded_sensors() if liar_solved else sensor_values
-		return tr("CH_SENSOR_READINGS") % [readings[0],readings[1],readings[2]]+"\n"+tr("CH_SENSOR_SUMS") % [checksum_values[0],checksum_values[1],checksum_values[2]]+"\n"+tr("CH_LIAR_CORRECT" if liar_solved else "CH_LIAR_SELECT")
+	if kind=="LIAR": return tr("LIAR_HARD" if hardcore else "LIAR_STATUS")
 	if kind=="WATCHER":
 		var status: String = tr("CH_WATCHER_CLOSED") if watcher_closed else tr("CH_WATCHER_COUNT")+" "+str(maxi(0,5-actions))
 		if not journal_open: return status+"\n"+tr("CH_WATCHER_MARKS")
@@ -473,10 +708,7 @@ func details() -> String:
 			lines.append("   ".join(pair))
 		return "\n".join(lines)
 	if kind=="DOUBLE":
-		var lines := PackedStringArray([tr("CH_FIELD_NUMBER") % (active_layer+1),tr("CH_DOUBLE_LINKS")])
-		for j in range(DOUBLE_LINKS.size()):
-			var link: Vector2i=DOUBLE_LINKS[j]
-			lines.append(tr("CH_PAIR_VALUES") % ["AB".substr(j,1),boards[0].clue(link.x,0),boards[1].clue(link.y,0)])
+		var lines := PackedStringArray([tr("CH_FIELD_NUMBER") % (active_layer+1)])
 		lines.append(tr("CH_FIELDS_PROGRESS") % [boards[0].opened,boards[0].cells.size()-boards[0].mine_total,boards[1].opened,boards[1].cells.size()-boards[1].mine_total])
 		return "\n".join(lines)
 	if kind=="ADMIN_LINK": return tr("PORTAL_EXPLAIN_ON" if board().portal_enabled else "PORTAL_EXPLAIN_OFF")

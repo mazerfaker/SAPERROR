@@ -6,10 +6,53 @@ const Rules = preload("res://scripts/board/rules.gd")
 const Phantom = preload("res://scripts/board/phantom.gd")
 const Parasite = preload("res://scripts/board/parasite.gd")
 const Synergy=preload("res://scripts/board/anomaly_synergy.gd")
-const PATH := "user://saperror_session.cfg"
+const FILE_NAME := "saperror_session.cfg"
+const PATH := "user://" + FILE_NAME
 const VERSION := 1
 const SEAL := "; SAPERROR-SHA256 "
 const MAX_BYTES := 4*1024*1024
+# Resolve the OS Documents folder, including redirected Windows folders.
+static func player_path() -> String:
+	return migrate_to_documents(OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS),PATH)
+
+static func migrate_to_documents(documents: String, legacy: String) -> String:
+	var marker:=legacy+".migrated"
+	var migrated:=FileAccess.file_exists(marker)
+	if documents.is_empty() or not documents.is_absolute_path():
+		return "" if migrated else legacy
+	var folder:=documents.path_join("SAPERROR")
+	var target:=folder.path_join(FILE_NAME)
+	if DirAccess.make_dir_recursive_absolute(folder)!=OK:
+		return "" if migrated else legacy
+	# Renaming the Documents folder after import must allow a clean profile.
+	if migrated: return target
+	var existing:=load_report(target)
+	if existing.source=="invalid": return target
+	if existing.source=="new":
+		var old:=load_report(legacy)
+		if old.source=="new": return target
+		if old.source=="invalid": return legacy
+		var suffix: String={"primary":"","backup":".bak","staged":".tmp"}[old.source]
+		if not _copy_save(legacy+suffix,target): return legacy
+		if suffix=="" and not _read(legacy+".bak").is_empty():
+			_copy_save(legacy+".bak",target+".bak")
+	# Only mark a completed migration after a verified save exists in Documents.
+	if FileAccess.file_exists(legacy) or FileAccess.file_exists(legacy+".bak") or FileAccess.file_exists(legacy+".tmp"):
+		var stamp:=FileAccess.open(marker,FileAccess.WRITE)
+		if stamp!=null:
+			stamp.store_line("1.2.4")
+			stamp.close()
+	return target
+
+static func _copy_save(source: String, destination: String) -> bool:
+	var stage:=destination+".importing"
+	if DirAccess.copy_absolute(ProjectSettings.globalize_path(source),stage)!=OK: return false
+	if _read(stage).is_empty() or FileAccess.get_sha256(stage)!=FileAccess.get_sha256(source):
+		DirAccess.remove_absolute(stage)
+		return false
+	if FileAccess.file_exists(destination): return false
+	return DirAccess.rename_absolute(stage,destination)==OK
+
 # Seal covers exact UTF-8 payload, not a reserialized ConfigFile.
 # Existing version-1 files without the seal remain readable.
 static func _read(path: String) -> Dictionary:

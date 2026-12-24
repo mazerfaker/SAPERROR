@@ -54,14 +54,15 @@ func run() -> void:
 				ui.pending_sector=true
 				ui._show("campaign_boss")
 				var trial=ui.active_trial
-				check(is_instance_valid(trial) and trial.model.valid,"real campaign trial")
+				check(is_instance_valid(trial) and trial.model.valid,"real campaign trial sector="+str(sector)+" boss="+ui.campaign.boss_pending(sector)+" kind="+trial.kind+" notice="+trial.model.notice)
 				if not is_instance_valid(trial) or not trial.model.valid: continue
-				check(trial.figma_sidebar and trial.tiles.size()==(144 if sector==10 else 64),"real boss field size")
-				check(trial.sidebar.size==Vector2(405,743),"sidebar dimensions")
+				check(trial.figma_sidebar,"boss presentation matches encounter type")
+				check(trial.tiles.size()==(144 if trial.uses_reworked_boss_mode and sector==10 else (64 if trial.uses_reworked_boss_mode else 25)),"real boss field size")
+				if trial.figma_sidebar: check(trial.sidebar.size==Vector2(405,743),"sidebar dimensions")
 				var expected_slot: Rect2=preload("res://scripts/ui/boss_emblem.gd").CAMPAIGN_SLOTS[trial.boss_identity]
 				check(ui.header_emblem_slot.get_rect().is_equal_approx(expected_slot),"approved campaign emblem slot")
 				check(trial.emblem.size.is_equal_approx(expected_slot.size),"emblem fits native host")
-				check(trial.board_grid.size==Vector2.ONE*(726.0 if sector==10 else 708.0),"approved field slot")
+				if trial.figma_sidebar: check(trial.board_grid.size==Vector2.ONE*744.0,"approved field slot")
 				check(trial.proceed_button.disabled==not trial.model.won(),"real continue gate")
 				var model=trial.model
 				await layout(ui,lang+" boss "+str(sector))

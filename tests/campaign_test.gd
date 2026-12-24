@@ -58,9 +58,16 @@ func run() -> void:
 	ui.sector_number=3
 	ui.pending_sector=true
 	ui._advance_sector()
+	check(ui.screen=="boss_intro","mandatory boss intro")
+	ui._process(5.0)
 	check(ui.screen=="campaign_boss" and ui.sector_number==3,"mandatory boss")
 	check(not ui._reward_claimed_on_resume(),"unfinished compact boss reward not claimed on resume")
-	ui.campaign.complete_boss(3,"WATCHER")
+	var first_boss: String=ui.campaign.boss_pending(3)
+	if first_boss=="LOOP":
+		ui.campaign.advance_phase(3,"LOOP")
+		ui.campaign.advance_phase(3,"LOOP_B")
+	else:
+		ui.campaign.complete_boss(3,first_boss)
 	check(ui._reward_claimed_on_resume(),"cleared compact boss reward claimed on resume")
 	ui._advance_sector()
 	check(ui.screen=="campaign_intro" and ui.sector_number==4,"next act")
@@ -88,15 +95,12 @@ func run() -> void:
 
 func solve_trial(trial: ChallengeUI) -> bool:
 	if not trial.model.valid: return false
-	if trial.kind=="ADMIN_LINK": trial._switch_layer()
+	if trial.kind in ["ADMIN_LINK","MAGNET"]: trial._switch_layer()
 	if trial.kind=="WATCHER": trial._journal()
-	if trial.kind=="LIAR":
-		var truth: Array[int]=trial.model.decoded_sensors()
-		for index in range(3):
-			if truth[index]!=trial.model.sensor_values[index]: trial._select_sensor(index)
 	for step in range(150):
 		if trial.model.done(): break
 		if trial.kind=="DOUBLE" and trial.model.board().won(): trial._switch_layer()
+		if trial.kind=="INSTABILITY" and trial.model.instability_triggered and trial.model.board().rule!=0: trial._switch_layer()
 		var proof: Dictionary=Tools.safe_hint(trial.model.board().observation([0]))
 		if proof.is_empty(): break
 		trial._move(int(proof["cell"]),false,false)
@@ -135,8 +139,8 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 				if not ui.board.won(): break
 				completed+=1
 			check(ui.page.find_child("CampaignMemoryIndicator",true,false)==null,"memory indicator absent on round result")
-			check(ui.next_button.visible,"continue is visible after ordinary sector victory")
-			ui.next_button.pressed.emit()
+			check(not ui.next_button.visible and ui.outcome_banner.name=="Victory","full screen victory")
+			ui._game_next()
 		elif ui.screen=="campaign_route":
 			if route==0:
 				var before_skip: Dictionary=ui.campaign.snapshot()
@@ -158,10 +162,9 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 				confirm.pressed.emit()
 			else: ui._show("campaign_archive")
 		elif ui.screen=="campaign_archive" and compact:
-			var record_button:=ui.page.find_child("KeepRecord",true,false) as Button
-			check(is_instance_valid(record_button) and not is_instance_valid(ui.active_trial),"archive has no repeated puzzle")
-			if not is_instance_valid(record_button): break
-			record_button.pressed.emit()
+			check(is_instance_valid(ui.archive_body) and not is_instance_valid(ui.active_trial),"archive has no repeated puzzle")
+			ui._process(120.0)
+			check(ui.screen!="campaign_archive","auto advance after reading")
 		elif ui.screen=="boss_intro":
 			var before: Dictionary=ui.campaign.snapshot()
 			var pending: bool=ui.pending_sector
@@ -186,15 +189,13 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 			trial._proceed()
 		elif ui.screen=="admin_intro":
 			check(ui.campaign.admin_intro_seen,"ADMIN intro marked once")
-			var enter:=ui.page.find_child("AdminIntroContinue",true,false) as Button
-			check(is_instance_valid(enter),"ADMIN intro continue")
-			if not is_instance_valid(enter): break
-			enter.pressed.emit()
+			check(ui.page.find_children("*","Button",true,false).is_empty(),"ADMIN auto speech")
+			ui._process(90)
 		elif ui.screen=="ending_choice":
 			var final_id: String=Campaign.ENDINGS[route]
 			if route==2 and not ui.campaign.rewrite_done:
 				check(not ui.campaign.can_end("REWRITE"),"rewrite gated")
-				var enter:=ui.page.find_child("EndingRewriteTrial",true,false) as Button
+				var enter:=ui.page.find_child("EndingChoice_REWRITE",true,false) as Button
 				check(is_instance_valid(enter) and not enter.disabled,"rewrite intro available only when unlocked")
 				if not is_instance_valid(enter) or enter.disabled: break
 				enter.pressed.emit()
@@ -205,24 +206,27 @@ func full_campaign(route: int, difficulty: int=1, compact: bool=true) -> void:
 		else: break
 		await process_frame
 	check(entered==(6 if compact else 10) and completed==entered,"expected ordinary sectors route "+str(route))
-	check(boss_phases==7,"all seven boss phases retained")
+	var expected_boss_phases: int=6
+	for selected_boss in ui.campaign.boss_choices.values():
+		if selected_boss=="LOOP": expected_boss_phases+=1
+	check(boss_phases==expected_boss_phases,"random act bosses and fixed three-phase ADMIN retained")
 	check(ui.campaign.ending==Campaign.ENDINGS[route] and ui.screen=="ending_scene","correct ending "+str(route))
 	check(ui.ending_gallery.has(Campaign.ENDINGS[route]),"gallery records ending")
-	check(ui.campaign.cleared.size()==4 and ui.campaign.loop_phase==2 and ui.campaign.admin_phase==3,"all boss phases")
+	check(ui.campaign.cleared.size()==4 and ui.campaign.loop_phase==(2 if ui.campaign.boss_choices.values().has("LOOP") else 0) and ui.campaign.admin_phase==3,"all boss phases")
 	check(ui.campaign.records.size()==(0 if route==0 else 3),"route records")
 	var resumed := Campaign.new()
 	check(resumed.restore(ui.campaign.snapshot(),10),"final save validation")
 	check(not resumed.choose_ending("SHUTDOWN"),"ending immutable")
 	var gallery_button:=ui.page.find_child("EndingGallery",true,false) as Button
 	var back_button:=ui.page.find_child("EndingBack",true,false) as Button
-	check(is_instance_valid(gallery_button) and is_instance_valid(back_button),"ending links directly to gallery and menu")
+	check(is_instance_valid(gallery_button) and not is_instance_valid(back_button),"ending links to gallery only")
 	if is_instance_valid(gallery_button): gallery_button.pressed.emit()
 	check(ui.screen=="gallery","direct gallery navigation")
 	if ui.screen!="gallery": ui._show("gallery")
 	ui._show_gallery_ending(Campaign.ENDINGS[route])
 	check(ui.screen=="gallery_preview","ending replay")
-	check(ui.page.find_child("EndingGallery",true,false)==null,"replay only needs back")
-	var replay_back:=ui.page.find_child("EndingBack",true,false) as Button
+	check(ui.page.find_child("EndingBack",true,false)==null,"replay only needs gallery")
+	var replay_back:=ui.page.find_child("EndingGallery",true,false) as Button
 	check(is_instance_valid(replay_back),"replay back available")
 	if is_instance_valid(replay_back): replay_back.pressed.emit()
 	check(ui.screen=="gallery","replay returns to gallery")

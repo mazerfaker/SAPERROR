@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "VIS_BOOT"
-msgstr "ARCHIVE TERMINAL / SECTOR 01"
+msgstr "ARCHIVE TERMINAL"
 
 msgid "VIS_TAGLINE"
 msgstr "The numbers don't lie. Usually."
@@ -33,7 +33,7 @@ msgid "VIS_HELP_TEXT"
 msgstr "Left click: reveal. Right click or F: flag. Middle click or Space on an open number: chord.\n\nNumbers count adjacent mines. First reveal is safe. Open every safe cell to win. Each mine costs one integrity point. Flags are hypotheses, not proof."
 
 msgid "VIS_BACK"
-msgstr "← Back"
+msgstr "Back"
 
 msgid "VIS_FULLSCREEN"
 msgstr "Toggle fullscreen"
@@ -493,7 +493,7 @@ msgid "CH_DEFEAT"
 msgstr "SIGNAL LOST - RETRY"
 
 msgid "CH_DOUBLE_INTRO"
-msgstr "Clear both fields. Switch with the button. Matching letters identify paired clues from both fields."
+msgstr "Clear both fields. Use the field button to switch between them."
 
 msgid "CH_DOUBLE_LINKS"
 msgstr "Numbers at matching letters:"
@@ -511,7 +511,7 @@ msgid "CH_WATCHER_COUNT"
 msgstr "Moves until obscuration:"
 
 msgid "CH_LIAR_INTRO"
-msgstr "One sensor lies about mines in its marked row. Add the readings of two sensors and compare with the true total below. Choose the lying sensor."
+msgstr "Every 1–4 moves LIAR changes two numbers. The mines stay in place."
 
 msgid "CH_LIAR_SELECT"
 msgstr "Choose the sensor shared by the two mismatching totals."
@@ -595,7 +595,7 @@ msgid "CH_LOOP_B_INTRO"
 msgstr "Second temporal state: the marked lower region resets after three moves. Recover the second field."
 
 msgid "CH_ADMIN_LINK_INTRO"
-msgstr "Cells P count as neighbors even far apart. Turn off the link to play normally. Open all safe cells."
+msgstr "The two ⚑ cells count as neighbors even far apart. Turn off the link to play normally. Open all safe cells."
 
 msgid "CH_ADMIN_LINK_STATUS"
 msgstr "LINK TOPOLOGY"
@@ -604,7 +604,7 @@ msgid "CH_REWRITE_INTRO"
 msgstr "Open all safe cells in this final memory field."
 
 msgid "CAM_ADMIN_INTRO"
-msgstr "ADMIN: You have reached the end of your assignment. Three tests remain: linked corners, two fields and a lying sensor. Complete them to gain control.\n\nECHO: Then choose for yourself."
+msgstr "ADMIN: You have reached the end of your assignment. Three tests remain: linked corners, two fields and shifting numbers. Complete them to gain control.\n\nECHO: Then choose for yourself."
 
 msgid "CAM_FINAL_CHOICE"
 msgstr "FINAL AUTHORIZATION"
@@ -649,10 +649,10 @@ msgid "CAM_LOCKED"
 msgstr "LOCKED"
 
 msgid "CH_MIMIC_INTRO"
-msgstr "MIMIC distorts marked closed cells. The tilde is cosmetic, not evidence of a mine. Ordinary clues and flags remain unchanged."
+msgstr "MIMIC disguises open cells with false numbers. Even a mine can look like a number."
 
 msgid "CH_MIMIC_STATUS"
-msgstr "The ~ symbol is visual only, not a mine clue."
+msgstr "If you open a disguised mine, you will only find out that you lost at the end of the round."
 
 msgid "CH_NULL_INTRO"
 msgstr "NULL blocks the optional scanner in the marked zone. Manual deduction, reveal and flag remain available."
@@ -676,10 +676,10 @@ msgid "CH_SCAN_READY"
 msgstr "One optional scan available."
 
 msgid "CH_INSTABILITY_INTRO"
-msgstr "After three actions, the rule changes to CROSS. After the change you may freely switch back to CLASSIC."
+msgstr "After three moves, CROSS stays active for the rest of the round."
 
 msgid "CH_INST_SWITCH"
-msgstr "The rule changed. You can return to CLASSIC."
+msgstr "CROSS stays active until the round ends."
 
 msgid "CH_INST_COUNT"
 msgstr "Moves to CROSS:"
@@ -688,25 +688,25 @@ msgid "CH_INST_RULE"
 msgstr "RULE"
 
 msgid "CH_MAGNET_INTRO"
-msgstr "The two closed M cells swap contents once. Confirm the swap before playing; the mine total stays the same."
+msgstr "2–6 adjacent pairs of closed cells are magnetically linked. Confirm the exchange before playing; the total mine count stays the same."
 
 msgid "CH_MAGNET_WARNING"
-msgstr "The M cells will swap. Confirm to begin."
+msgstr "The marked adjacent pairs will exchange contents. Confirm to begin."
 
 msgid "CH_MAGNET_COMMITTED"
-msgstr "Swap complete. Play normally."
+msgstr "Magnetic exchange complete. The field has shifted; continue carefully."
 
 msgid "CH_MAGNET_APPLY"
 msgstr "APPLY EXCHANGE"
 
 msgid "MODE_DESC"
-msgstr "Campaign and run modes replace the current run. Free Run unlocks after any ending. Classic is independent."
+msgstr "Campaign, Free Run and Endless replace the current run. Free Run unlocks after one ending; Endless unlocks after all three. Classic is independent."
 
 msgid "MODE_FREE_TEN"
-msgstr "FREE RUN [10 SECTORS]"
+msgstr "FREE RUN // RANDOM BOSS EVERY 10 SECTORS"
 
 msgid "MODE_ENDLESS"
-msgstr "ENDLESS [UNBOUNDED]"
+msgstr "ENDLESS"
 
 msgid "MODE_FREE_COMPLETE"
 msgstr "FREE RUN COMPLETE"
@@ -784,19 +784,19 @@ msgid "COL_TITLE_MEMORY_02"
 msgstr "INCIDENT 17"
 
 msgid "COL_BODY_MEMORY_02"
-msgstr "MINE / INCIDENT REPORT 17\n\nThe damaged archive contains an operator signature identical to the current session. The previous clearance log predates today's authorization.\n\nADMIN: Duplicate signature classified as corrupted data.\nECHO: Compare the signatures. The operator never left."
+msgstr "MINE / INCIDENT REPORT 17\n\nThe archive is still warm. Someone signed this report with the operator's hand — but the authorization belongs to a session that ended long before this one.\n\nADMIN: The duplicate is a recording. Discard it.\nECHO: Then why does it remember the way home?\n\nA second signature appears beneath the first. The ink is dated tomorrow."
 
 msgid "COL_TITLE_MEMORY_05"
 msgstr "CONTAINMENT LOG"
 
 msgid "COL_BODY_MEMORY_05"
-msgstr "MINE / INTERNAL SECURITY LOG\n\nADMIN isolated fragments of operator memory to preserve the experiment. The deletion command was rejected: archived records are required for recovery.\n\nECHO: What the system calls corruption may be the only record of what happened."
+msgstr "MINE / INTERNAL SECURITY LOG\n\nADMIN sealed fragments of the operator memory behind a containment wall. The order was signed before the operator entered the facility. The wall is now answering requests from inside.\n\nWATCHER kept the first fragment. LIAR rewrote its timestamp. Neither was created by ADMIN; both were already listening when the infection arrived.\n\nADMIN: Isolation is preservation. Do not open the partition.\nECHO: I can hear the operator counting from the other side. There are more voices than there were people."
 
 msgid "COL_TITLE_MEMORY_08"
 msgstr "OPERATOR ECHO"
 
 msgid "COL_BODY_MEMORY_08"
-msgstr "MINE / RECOVERED OPERATOR RECORD\n\nThe same clearance procedure has been repeated under different authorization numbers. A voice persists between resets. Its origin matches the operator archive.\n\nECHO: Stop the cycle, or rewrite the instruction that keeps it running."
+msgstr "MINE / RECOVERED OPERATOR RECORD\n\nThe recovery log begins halfway through a sentence. The operator's voice is present, though no microphone was active. Every reset returns the same unfinished words. LOOP is not restarting the system; it is replaying the last moment before the operator disappeared. MIMIC has learned the voice.\n\nECHO: You keep calling this a recovery. I remember the first time you left me here.\n\nThe final line is written in the operator's own signature: DO NOT RESTORE THE ORIGINAL."
 
 msgid "VIS_SAVE_RECOVERED"
 msgstr "Recovered a previous valid save. Some recent actions may be lost."
@@ -880,7 +880,7 @@ msgid "POLISH_REPLACE_BODY"
 msgstr "Starting a new run replaces the current run and its checkpoint. Your unlocked collection and settings remain."
 
 msgid "POLISH_REPLACE_CONFIRM"
-msgstr "Replace and start"
+msgstr "Start"
 
 msgid "POLISH_CANCEL"
 msgstr "Cancel"
@@ -964,7 +964,7 @@ msgid "NARR_SECTOR_05"
 msgstr "ADMIN: Some records are dangerous. Leave them sealed."
 
 msgid "NARR_SECTOR_06"
-msgstr "ECHO: The numbers are real. The sensors can lie."
+msgstr "ECHO: Some numbers can lie."
 
 msgid "NARR_SECTOR_07"
 msgstr "ECHO: I remember this room. Do you?"
@@ -994,7 +994,7 @@ msgid "NARR_CLEAR_05"
 msgstr "ECHO: The next record may explain why."
 
 msgid "NARR_CLEAR_06"
-msgstr "ADMIN: Sensor verification required."
+msgstr "ADMIN: Clue verification required."
 
 msgid "NARR_CLEAR_07"
 msgstr "ECHO: Something survived the last reset."
@@ -1087,7 +1087,7 @@ msgid "BOSS_COACH_WATCHER_OPEN"
 msgstr "Use the stored numbers as clues and clear the safe cells."
 
 msgid "BOSS_COACH_LIAR"
-msgstr "Compare reported sums with true totals. The same letter in both mismatches is the liar."
+msgstr "A ! marks a false clue."
 
 msgid "BOSS_COACH_LIAR_DONE"
 msgstr "Sensor identified. Now clear the safe cells as usual."
@@ -1132,10 +1132,10 @@ msgid "TUT_TRY_MARKED"
 msgstr "Try the highlighted cell or the indicated action."
 
 msgid "PORTAL_EXPLAIN_ON"
-msgstr "Both P cells count as neighbors even far apart. You can disable the link."
+msgstr "Both ⚑ cells count as neighbors even far apart. You can disable the link."
 
 msgid "PORTAL_EXPLAIN_OFF"
-msgstr "The P cells are no longer linked. Normal neighbor rules apply."
+msgstr "The ⚑ cells are no longer linked. Normal neighbor rules apply."
 
 msgid "PORTAL_DISABLE"
 msgstr "Disable link"
@@ -1265,7 +1265,7 @@ msgid "RC7_REWARD_SECOND_LIFE"
 msgstr "The first mine hit in the next sector costs no health."
 
 msgid "RC7_REWARD_STABILIZER"
-msgstr "Protection from anomalies in the next sector."
+msgstr "Store a charge in the journal. Block a boss attack or clear interference during an encounter."
 
 msgid "RC7_ARCHIVE_DESC"
 msgstr "Keep the optional record to unlock more endings, or continue. No extra puzzle."
@@ -1277,7 +1277,7 @@ msgid "RC7_BOSS_WATCHER"
 msgstr "Open safe cells as in normal Minesweeper. WATCHER briefly hides some opened numbers every four moves."
 
 msgid "RC7_BOSS_LIAR"
-msgstr "LIAR temporarily changes some visible numbers. Amber ! means unreliable; wait two moves or restore the signal."
+msgstr "Every 1–4 moves LIAR changes two clues. Restore the signal to see the real numbers."
 
 msgid "RC7_BOSS_LOOP"
 msgstr "LOOP closes two previously opened safe cells once. Reopen the marked cells. Mines never move."
@@ -1316,7 +1316,7 @@ msgid "RC7_SHIELD_USED"
 msgstr "Second life absorbed a mine hit."
 
 msgid "RC7_STABILIZED"
-msgstr "Stabilizer blocked the anomaly."
+msgstr "Anomaly blocked"
 
 msgid "RC7_ADMIN_INTRO"
 msgstr "ADMIN: One final field. Twelve by twelve. I will change the signal as you progress. The mines will stay where they are.\n\nECHO: Clear the field. Then choose for yourself."
@@ -1436,7 +1436,7 @@ msgid "ACC_COLORBLIND"
 msgstr "Colorblind mode"
 
 msgid "ACC_COLORBLIND_HELP"
-msgstr "Cool cyan CRT and room, blue flags, amber mines, and distinct P / × symbols. L marks linked cells."
+msgstr "All icons and symbols use monochrome CRT green. Flags and × share the same phosphor-green palette; L marks linked cells."
 
 msgid "MEMORY_STATUS_GUIDE"
 msgstr "Save all three records to unlock alternative endings."
@@ -1463,91 +1463,586 @@ msgid "NEIGHBOR_LOCKED"
 msgstr "Other rules unlock in sector 04."
 
 msgid "BOSS_LINE_WATCHER_0"
-msgstr "I saw where you hesitated."
+msgstr "{name}, I see every move."
 
 msgid "BOSS_LINE_WATCHER_1"
-msgstr "Your cursor is shaking."
+msgstr "Remember the numbers, {name}. They will fade."
 
 msgid "BOSS_LINE_WATCHER_2"
-msgstr "Don’t look away."
+msgstr "Do not blink, {name}."
 
 msgid "BOSS_LINE_LIAR_0"
-msgstr "I’d trust that number."
+msgstr "{name}, which number lies?"
 
 msgid "BOSS_LINE_LIAR_1"
-msgstr "Only one of us is lying."
+msgstr "You trust me, {name}? A mistake."
 
 msgid "BOSS_LINE_LIAR_2"
-msgstr "I checked. Honest."
+msgstr "Look again, {name}."
 
 msgid "BOSS_LINE_LOOP_0"
-msgstr "You again. Me again."
+msgstr "{name}, we have been here before."
 
 msgid "BOSS_LINE_LOOP_1"
-msgstr "I’ve seen that move before."
+msgstr "One more loop, {name}. Ready?"
 
 msgid "BOSS_LINE_LOOP_2"
-msgstr "Shall we start at the end?"
+msgstr "Start again, {name}."
 
 msgid "BOSS_LINE_ADMIN_0"
-msgstr "Who granted you access?"
+msgstr "{name}, your session has ended."
 
 msgid "BOSS_LINE_ADMIN_1"
-msgstr "Your session has expired."
+msgstr "Listen, {name}. The archive is silent. Hear it?"
 
 msgid "BOSS_LINE_ADMIN_2"
-msgstr "I revoke your privileges."
+msgstr "Access denied, {name}."
 
 msgid "BOSS_LINE_DOUBLE_0"
-msgstr "What did your double pick?"
+msgstr "{name}, your double already moved."
 
 msgid "BOSS_LINE_DOUBLE_1"
-msgstr "Two fields. One choice."
+msgstr "I see two of you, {name}. Which one is real?"
 
 msgid "BOSS_LINE_DOUBLE_2"
-msgstr "Your other self moved first."
+msgstr "Pick a board, {name}."
 
 msgid "BOSS_LINE_MIMIC_0"
-msgstr "I know your signature."
+msgstr "{name}, I know your voice."
 
 msgid "BOSS_LINE_MIMIC_1"
-msgstr "I can be you, too."
+msgstr "Look, {name}, I could pass for a number."
 
 msgid "BOSS_LINE_MIMIC_2"
-msgstr "Recognize your voice?"
+msgstr "Are you sure that is a number, {name}?"
 
 msgid "BOSS_LINE_NULL_0"
-msgstr "Not even zero lives here."
+msgstr "{name}, the signal dies here."
 
 msgid "BOSS_LINE_NULL_1"
-msgstr "I erased your clue."
+msgstr "In this zone, {name}, you are alone."
 
 msgid "BOSS_LINE_NULL_2"
-msgstr "Silence counts, too."
+msgstr "The scanner is silent, {name}."
 
 msgid "BOSS_LINE_INSTABILITY_0"
-msgstr "Don’t get used to those numbers."
+msgstr "{name}, the rules will change."
 
 msgid "BOSS_LINE_INSTABILITY_1"
-msgstr "One more tick and it all shifts."
+msgstr "Three moves, {name}. Then it changes."
 
 msgid "BOSS_LINE_INSTABILITY_2"
-msgstr "The grid is shaking again."
+msgstr "Forget the diagonals, {name}."
 
 msgid "BOSS_LINE_MAGNET_0"
-msgstr "Feel the pull?"
+msgstr "{name}, the poles have shifted."
 
 msgid "BOSS_LINE_MAGNET_1"
-msgstr "Closer. A little closer."
+msgstr "Those pairs, {name}, attract each other."
 
 msgid "BOSS_LINE_MAGNET_2"
-msgstr "Try reversing the poles."
+msgstr "Confirm the swap, {name}."
 
 msgid "BOSS_LINE_REWRITE_0"
-msgstr "I changed your ending."
+msgstr "{name}, the order can be changed."
 
 msgid "BOSS_LINE_REWRITE_1"
-msgstr "Who do we erase first?"
+msgstr "One line, {name}, will change everything."
 
 msgid "BOSS_LINE_REWRITE_2"
-msgstr "Your memory is writable."
+msgstr "Leave your signature, {name}."
+
+msgid "PLAYER_NAME_TITLE"
+msgstr "OPERATOR // IDENTIFICATION"
+
+msgid "PLAYER_NAME_DESC"
+msgstr "ENTER YOUR CALLSIGN IN ANY LANGUAGE EXCEPT RUSSIAN. SYSTEM ENTITIES WILL ADDRESS YOU BY THIS NAME."
+
+msgid "PLAYER_NAME_CONFIRM"
+msgstr "CONFIRM"
+
+msgid "PLAYER_NAME_PLACEHOLDER"
+msgstr "OPERATOR"
+
+msgid "PLAYER_NAME_INVALID"
+msgstr "INVALID CALLSIGN // TRY AGAIN"
+
+msgid "LEADERBOARD_TITLE"
+msgstr "RECORDS // LEADERBOARDS"
+
+msgid "LEADERBOARD_BUTTON"
+msgstr "RECORDS // LEADERBOARDS"
+
+msgid "LEADERBOARD_ENDLESS"
+msgstr "ENDLESS"
+
+msgid "LEADERBOARD_FREE"
+msgstr "FREE RUN"
+
+msgid "MODE_FREE_BOSS"
+msgstr "RANDOM BOSS"
+
+msgid "MIMIC_LOST"
+msgstr "You opened a disguised mine. Round lost."
+
+msgid "LIAR_STATUS"
+msgstr "A ! marks a false clue. The previous clues return to normal when the next pair changes."
+
+msgid "LIAR_HARD"
+msgstr "Hardcore. One open clue and one hidden clue change. A hidden change appears when you open that cell."
+
+msgid "SIGNAL_LOST"
+msgstr "Signal lost :("
+
+msgid "MODE_CLASSIC"
+msgstr "CLASSIC"
+
+msgid "RULE_NORMAL"
+msgstr "CLASSIC"
+
+msgid "FREE_TITLE"
+msgstr "FREE RUN"
+
+msgid "ENDLESS_TITLE"
+msgstr "ENDLESS"
+
+msgid "EASY_TITLE"
+msgstr "Easy"
+
+msgid "SUMMARY_TITLE"
+msgstr "RUN SUMMARY"
+
+msgid "END_RUN"
+msgstr "End game"
+
+msgid "SHOW_RANKINGS"
+msgstr "Show leaderboard"
+
+msgid "SECTORS_CLEARED"
+msgstr "Sectors cleared"
+
+msgid "LAST_OPEN"
+msgstr "Cells opened in the last sector"
+
+msgid "STABLE_SECTOR"
+msgstr "No anomaly to block in this sector."
+
+msgid "ALL_MODES_READY"
+msgstr "All modes unlocked."
+
+msgid "WIN_126"
+msgstr "Victory!"
+
+msgid "FIN_SHUTDOWN"
+msgstr "Shutdown"
+
+msgid "FIN_CONTAINMENT"
+msgstr "Containment"
+
+msgid "FIN_REWRITE"
+msgstr "Rewrite"
+
+msgid "FINAL_ACTION_SHUTDOWN"
+msgstr "Shut down the station and end the experiment."
+
+msgid "FINAL_ACTION_CONTAINMENT"
+msgstr "Isolate ADMIN. Requires three records."
+
+msgid "FINAL_ACTION_REWRITE"
+msgstr "Rewrite the order. Collect three records and beat the final trial."
+
+msgid "MOD_IMPULSE"
+msgstr "Pulse"
+
+msgid "MOD_REBOOT"
+msgstr "Reboot"
+
+msgid "MOD_GUARD"
+msgstr "Protection protocol"
+
+msgid "RC7_REWARD_IMPULSE"
+msgstr "Open three random safe cells."
+
+msgid "RC7_REWARD_REBOOT"
+msgstr "Restart this sector with your starting health."
+
+msgid "RC7_REWARD_GUARD"
+msgstr "Gain an extra heart until the sector ends, even at full health."
+
+msgid "LOG_NAME"
+msgstr "Operator journal"
+
+msgid "LOG_TOOLS"
+msgstr "Boosts"
+
+msgid "LOG_BOSSES"
+msgstr "Bosses"
+
+msgid "LOG_AID"
+msgstr "Hint"
+
+msgid "LOG_UNDO"
+msgstr "Undo move"
+
+msgid "LOG_DESC_AID"
+msgstr "Mark a safe cell or clear interference."
+
+msgid "LOG_DESC_UNDO"
+msgstr "Restore the board to its state before the last move."
+
+msgid "LOG_DESC_CLEAN"
+msgstr "Remove an infection from the board."
+
+msgid "LOG_DESC_SHIELD"
+msgstr "Protect against one explosion."
+
+msgid "LOG_DESC_SCAN"
+msgstr "Select a cell on the board to inspect it."
+
+msgid "LOG_DESC_EYE"
+msgstr "Inspect a hidden area of the board."
+
+msgid "LOG_DESC_SIGNAL"
+msgstr "Restore the true values on the board."
+
+msgid "LOG_DESC_NULL"
+msgstr "Mark a safe cell outside the NULL zone once."
+
+msgid "LOG_DESC_WATCH"
+msgstr "Review the numbers hidden by WATCHER."
+
+msgid "LOG_INSTRUCTIONS"
+msgstr "Left click to use    Right click for details    TAB / ESC to close"
+
+msgid "LOG_R0"
+msgstr "Common"
+
+msgid "LOG_R1"
+msgstr "Rare"
+
+msgid "LOG_R2"
+msgstr "Legendary"
+
+msgid "LOG_NA"
+msgstr "Unavailable right now"
+
+msgid "LOG_BONUS"
+msgstr "Extra heart active"
+
+msgid "ACH_TITLE"
+msgstr "Achievements"
+
+msgid "ACH_HIDDEN"
+msgstr "Hidden achievement"
+
+msgid "ACH_NEW"
+msgstr "SYSTEM // ACHIEVEMENT UNLOCKED"
+
+msgid "ACH_0"
+msgstr "Story"
+
+msgid "ACH_1"
+msgstr "Bosses"
+
+msgid "ACH_2"
+msgstr "Player mastery"
+
+msgid "ACH_3"
+msgstr "Game modes"
+
+msgid "ACH_4"
+msgstr "Endings"
+
+msgid "ACH_5"
+msgstr "Secrets"
+
+msgid "BOSS_FAIL"
+msgstr "Signal lost :("
+
+msgid "DOSSIER_WATCHER"
+msgstr "Hides revealed clues. Memorize them or restore the signal in your journal."
+
+msgid "DOSSIER_LIAR"
+msgstr "Alters two clues every 1–4 moves. Mines stay put. On Hardcore a false clue can be waiting under a closed tile."
+
+msgid "DOSSIER_LOOP"
+msgstr "Rolls back part of the board. Open those cells again. Lost health stays lost."
+
+msgid "DOSSIER_DOUBLE"
+msgstr "Clear both boards. Switch with the button beneath the bar. Progress covers both boards."
+
+msgid "DOSSIER_MIMIC"
+msgstr "Disguises revealed clues. Even a mine can look like a number. A hidden hit is revealed at the end."
+
+msgid "DOSSIER_NULL"
+msgstr "Blocks scanning in the marked area. Use logic and flags there. Find the scanner in the journal."
+
+msgid "DOSSIER_INSTABILITY"
+msgstr "After three moves only the four orthogonal neighbors count. Ignore diagonals."
+
+msgid "DOSSIER_MAGNET"
+msgstr "Links cells in pairs. Confirm the swap before playing. The total mine count stays the same."
+
+msgid "DOSSIER_REWRITE"
+msgstr "Collect all three records and clear the final memory board to unlock the rewrite ending."
+
+msgid "DOSSIER_ADMIN"
+msgstr "Changes interference as you clear the 12×12 field. Watch the clues and restore the signal in the journal."
+
+msgid "BADGE_0"
+msgstr "First Contact"
+
+msgid "GOAL_0"
+msgstr "Power on the terminal for the first time."
+
+msgid "BADGE_1"
+msgstr "Access Granted"
+
+msgid "GOAL_1"
+msgstr "Finish the tutorial."
+
+msgid "BADGE_2"
+msgstr "System Online"
+
+msgid "GOAL_2"
+msgstr "Complete BOOT."
+
+msgid "BADGE_3"
+msgstr "Data Corruption"
+
+msgid "GOAL_3"
+msgstr "Complete CORRUPTION."
+
+msgid "BADGE_4"
+msgstr "Familiar Voice"
+
+msgid "GOAL_4"
+msgstr "Complete ECHO."
+
+msgid "BADGE_5"
+msgstr "Root Access"
+
+msgid "GOAL_5"
+msgstr "Complete ADMIN."
+
+msgid "BADGE_6"
+msgstr "Incident 17"
+
+msgid "GOAL_6"
+msgstr "Finish the campaign for the first time."
+
+msgid "BADGE_7"
+msgstr "Memory Restored"
+
+msgid "GOAL_7"
+msgstr "Collect every story memory."
+
+msgid "BADGE_8"
+msgstr "Blind Spot"
+
+msgid "GOAL_8"
+msgstr "Defeat WATCHER."
+
+msgid "BADGE_9"
+msgstr "Lie Detected"
+
+msgid "GOAL_9"
+msgstr "Defeat LIAR."
+
+msgid "BADGE_10"
+msgstr "Break the Loop"
+
+msgid "GOAL_10"
+msgstr "Defeat LOOP."
+
+msgid "BADGE_11"
+msgstr "The Original"
+
+msgid "GOAL_11"
+msgstr "Defeat DOUBLE."
+
+msgid "BADGE_12"
+msgstr "False Identity"
+
+msgid "GOAL_12"
+msgstr "Defeat MIMIC."
+
+msgid "BADGE_13"
+msgstr "Null Pointer"
+
+msgid "GOAL_13"
+msgstr "Defeat NULL."
+
+msgid "BADGE_14"
+msgstr "Signal Stabilized"
+
+msgid "GOAL_14"
+msgstr "Defeat INSTABILITY."
+
+msgid "BADGE_15"
+msgstr "No Attraction"
+
+msgid "GOAL_15"
+msgstr "Defeat MAGNET."
+
+msgid "BADGE_16"
+msgstr "Read Only"
+
+msgid "GOAL_16"
+msgstr "Defeat REWRITE."
+
+msgid "BADGE_17"
+msgstr "Access Denied"
+
+msgid "GOAL_17"
+msgstr "Defeat ADMIN."
+
+msgid "BADGE_18"
+msgstr "Flawless Operator"
+
+msgid "GOAL_18"
+msgstr "Clear a sector without losing health."
+
+msgid "BADGE_19"
+msgstr "Pure Logic"
+
+msgid "GOAL_19"
+msgstr "Clear a sector without hints or undo."
+
+msgid "BADGE_20"
+msgstr "On the Edge"
+
+msgid "GOAL_20"
+msgstr "Finish a sector with one heart left."
+
+msgid "BADGE_21"
+msgstr "Fatal Error"
+
+msgid "GOAL_21"
+msgstr "Lose for the first time."
+
+msgid "BADGE_22"
+msgstr "Under Control"
+
+msgid "GOAL_22"
+msgstr "Correctly flag 100 mines."
+
+msgid "BADGE_23"
+msgstr "Experienced Operator"
+
+msgid "GOAL_23"
+msgstr "Open 1,000 safe cells."
+
+msgid "BADGE_24"
+msgstr "Faster Than the System"
+
+msgid "GOAL_24"
+msgstr "Clear an 8×8 Classic board in under 60 seconds."
+
+msgid "BADGE_25"
+msgstr "No Room for Error"
+
+msgid "GOAL_25"
+msgstr "Finish the campaign on Hardcore."
+
+msgid "BADGE_26"
+msgstr "100% Integrity"
+
+msgid "GOAL_26"
+msgstr "Finish the campaign without hitting a mine."
+
+msgid "BADGE_27"
+msgstr "Protocol Master"
+
+msgid "GOAL_27"
+msgstr "Defeat all 10 bosses."
+
+msgid "BADGE_28"
+msgstr "Old School"
+
+msgid "GOAL_28"
+msgstr "Win a Classic game."
+
+msgid "BADGE_29"
+msgstr "Free Operator"
+
+msgid "GOAL_29"
+msgstr "Complete a Free Run."
+
+msgid "BADGE_30"
+msgstr "Endless Cycle"
+
+msgid "GOAL_30"
+msgstr "Reach sector 25 in Endless."
+
+msgid "BADGE_31"
+msgstr "Test Subject"
+
+msgid "GOAL_31"
+msgstr "Complete all anomaly lab trials."
+
+msgid "BADGE_32"
+msgstr "Complete Archive"
+
+msgid "GOAL_32"
+msgstr "Complete the collection."
+
+msgid "BADGE_33"
+msgstr "Last Signal"
+
+msgid "GOAL_33"
+msgstr "Get the Shutdown ending."
+
+msgid "BADGE_34"
+msgstr "Threat Contained"
+
+msgid "GOAL_34"
+msgstr "Get the Containment ending."
+
+msgid "BADGE_35"
+msgstr "New Reality"
+
+msgid "GOAL_35"
+msgstr "Get the Rewrite ending."
+
+msgid "BADGE_36"
+msgstr "All Possible Realities"
+
+msgid "GOAL_36"
+msgstr "Unlock all three endings."
+
+msgid "BADGE_37"
+msgstr "Unauthorized Access"
+
+msgid "GOAL_37"
+msgstr "Activate secret protocol K-30."
+
+msgid "BADGE_38"
+msgstr "Coffee Got Cold"
+
+msgid "GOAL_38"
+msgstr "Leave the powered terminal idle for five minutes."
+
+msgid "BADGE_39"
+msgstr "The System Remembers You"
+
+msgid "GOAL_39"
+msgstr "Return after finishing the campaign and begin another."
+
+msgid "BLOCK_DOUBLE"
+msgstr "On the double board a charge absorbs one explosion."
+
+msgid "BLOCK_REWRITE"
+msgstr "On the final board a charge absorbs one explosion."
+
+msgid "BLOCK_NULL"
+msgstr "Remove the scanner restriction in the NULL zone."
+
+msgid "BLOCK_MIMIC"
+msgstr "Restore real clues and neutralize hidden hits."
+
+msgid "BLOCK_MAGNET"
+msgstr "Cancel the swap before the first move."
+
+msgid "BLOCK_INSTABILITY"
+msgstr "Keep or restore the classic rule."

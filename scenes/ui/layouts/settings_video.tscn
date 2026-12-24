@@ -117,6 +117,21 @@ metadata/base_rect = Rect2(124, 716, 1170, 62)
 metadata/base_font = 26
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
+[node name="leaderboards" type="Button" parent="."]
+layout_mode = 0
+offset_left = 744
+offset_top = 835
+offset_right = 1294
+offset_bottom = 892
+mouse_filter = 2
+text = "Таблиці рекордів"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+metadata/layout_slot = "leaderboards"
+metadata/base_rect = Rect2(744, 835, 550, 57)
+metadata/base_font = 26
+metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
+
 [node name="back" type="Button" parent="."]
 layout_mode = 0
 offset_left = 124

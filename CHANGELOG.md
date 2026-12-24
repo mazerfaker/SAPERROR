@@ -1,4 +1,22 @@
 # Changelog
+## 1.2.6
+Operator journal, collectible boosts, 40 local achievements, campaign transitions, boss presentation, localized ending choices and simplified controls.
+
+## 1.2.5
+Campaign records type out and save automatically. Route selection has two choices. DOUBLE advances after eight seconds. Encounters share the sidebar layout and a progress bar.
+
+## 1.2.4
+Player data now lives in Documents/SAPERROR. Existing profiles migrate once with the original retained.
+
+## 1.2.3
+Added a main menu code for profile-wide mode access. Story progress and ending unlocks stay separate.
+
+## 1.2.2
+Updated the six lab challenges, completion messages, gallery art, flags, archive navigation and Ukrainian mode labels. Endless now supports finishing a run with a summary and a local leaderboard. Stabilizer blocks the first scheduled anomaly. K-30 advances automatically without a redundant control.
+
+## 1.2.1
+Restored text input in the operator identification field and preserved the first-launch sequence.
+
 ## 1.2.0 — Gameplay & UI Refinement candidate
 Implement the twelve owner-requested UI changes: settings tabs and contextual Back; main menu shortcuts and removal of lesson count; expanded protocol selector; separate Classic setup and active field, Start and Restart; two-column difficulty preview; safe horizontal replacement confirmation; swapped act actions; state-preserving ESC overlay; top system status; drawn pixel hearts and eased progress; health and optional skip on free reward draft. Retain V2.5 assets, geometry and environment clocks, offline gameplay and consent. Add headless UI and native bilingual screenshot gates; delivery via private draft release. CI pending.
 

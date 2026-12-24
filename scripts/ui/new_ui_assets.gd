@@ -5,6 +5,8 @@ const FRAME_SECONDS: float = 0.14
 const FRAME_COUNT: int = 6
 
 static func texture(name: String) -> Texture2D:
+	if name=="flag": return preload("res://assets/ui/new_ui/generated/controls/flag.svg")
+	if name=="gallery_arrow": return preload("res://assets/ui/new_ui/generated/controls/gallery_arrow.svg")
 	var path: String=ROOT+"controls/"+name+".svg"
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
@@ -40,6 +42,10 @@ static func flag(button: Button,tex: Texture2D,marked: bool) -> void:
 	var desired: Texture2D=tex if marked else null
 	if button.icon!=desired: button.icon=desired
 	if desired!=null:
+		button.add_theme_color_override("icon_normal_color",Color("b6edb1"))
+		button.add_theme_color_override("icon_hover_color",Color("b6edb1"))
+		button.add_theme_color_override("icon_pressed_color",Color("b6edb1"))
+		button.add_theme_color_override("icon_disabled_color",Color("729b79"))
 		button.text=""
 		button.expand_icon=true
 		button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -60,6 +66,7 @@ static func review_mine(parent: Control,extent: Vector2) -> void:
 	var icon:=TextureRect.new()
 	icon.name="MineIcon"
 	icon.texture=mine_texture()
+	icon.modulate=Color("b6edb1")
 	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE

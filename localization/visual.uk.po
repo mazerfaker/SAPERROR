@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "VIS_BOOT"
-msgstr "АРХІВНИЙ ТЕРМІНАЛ / СЕКТОР 01"
+msgstr "АРХІВНИЙ ТЕРМІНАЛ"
 
 msgid "VIS_TAGLINE"
 msgstr "Числа не брешуть. Зазвичай."
@@ -27,13 +27,13 @@ msgid "VIS_EXIT"
 msgstr "Вимкнути"
 
 msgid "VIS_CORE_ONLY"
-msgstr "ВІЗУАЛЬНА АЛЬФА\nCLASSIC / 8 × 8\nКампанія ще недоступна"
+msgstr "ВІЗУАЛЬНА АЛЬФА\nКласичне правило / 8 × 8\nКампанія ще недоступна"
 
 msgid "VIS_HELP_TEXT"
 msgstr "ЛКМ: відкрити. ПКМ або F: прапорець. СКМ або пробіл на відкритому числі: відкрити сусідів.\n\nЧисла показують кількість сусідніх мін. Перший хід безпечний. Відкрийте всі безпечні клітинки. Міна забирає одиницю цілісності. Прапорець — припущення, не доказ."
 
 msgid "VIS_BACK"
-msgstr "← Назад"
+msgstr "Назад"
 
 msgid "VIS_FULLSCREEN"
 msgstr "Повноекранний режим"
@@ -273,7 +273,7 @@ msgid "TUT_HINT_5_1"
 msgstr "Натисни на позначену міну ще раз, щоб скасувати хід і повернути здоров’я."
 
 msgid "TUT_HINT_6_0"
-msgstr "CLASSIC рахує всіх вісьмох сусідів. Натисни «Перейти до CROSS», щоб рахувати лише сусідів по сторонах."
+msgstr "Класичне правило рахує всіх вісьмох сусідів. Натисни «Перейти до CROSS», щоб рахувати лише сусідів по сторонах."
 
 msgid "TUT_HINT_6_1"
 msgstr "CROSS показує 2: враховуються лише сусіди зверху, знизу, зліва та справа."
@@ -430,7 +430,7 @@ msgid "TUT_HINT_8_0"
 msgstr "Число у виділеній клітинці приховано. Відкрий Журнал: система зберегла справжнє значення."
 
 msgid "TUT_HINT_8_1"
-msgstr "Журнал: клітинка 2, CLASSIC = %d. Натисни Очищення, щоб повернути число."
+msgstr "Журнал: клітинка 2, Класичне правило = %d. Натисни Очищення, щоб повернути число."
 
 msgid "VIS_LANGUAGE"
 msgstr "Мова"
@@ -493,7 +493,7 @@ msgid "CH_DEFEAT"
 msgstr "СИГНАЛ ВТРАЧЕНО — ПОВТОРИ"
 
 msgid "CH_DOUBLE_INTRO"
-msgstr "Очисти обидва поля. Перемикайся кнопкою. Однакові літери позначають пари чисел на двох полях."
+msgstr "Відкрий усі безпечні клітинки на обох полях. Перемикай поля кнопкою «До поля»."
 
 msgid "CH_DOUBLE_LINKS"
 msgstr "Числа біля однакових літер:"
@@ -511,7 +511,7 @@ msgid "CH_WATCHER_COUNT"
 msgstr "Ходів до приховування:"
 
 msgid "CH_LIAR_INTRO"
-msgstr "Один датчик бреше про міни у своєму позначеному ряду. Додай показники двох датчиків і порівняй зі справжньою сумою нижче. Обери брехуна."
+msgstr "Кожні 1–4 ходи LIAR підміняє два числа. Міни залишаються на місці."
 
 msgid "CH_LIAR_SELECT"
 msgstr "Обери датчик, який входить до обох неправильних сум."
@@ -595,7 +595,7 @@ msgid "CH_LOOP_B_INTRO"
 msgstr "Другий часовий стан: позначена нижня зона відкотиться через три ходи. Віднови друге поле."
 
 msgid "CH_ADMIN_LINK_INTRO"
-msgstr "Клітинки P вважаються сусідами навіть на відстані. Вимкни зв’язок, щоб грати за звичайними правилами."
+msgstr "Два прапорці вважаються сусідами навіть на відстані. Вимкни зв’язок, щоб грати за звичайними правилами."
 
 msgid "CH_ADMIN_LINK_STATUS"
 msgstr "ТОПОЛОГІЯ ЗВ'ЯЗКУ"
@@ -604,7 +604,7 @@ msgid "CH_REWRITE_INTRO"
 msgstr "Відкрий усі безпечні клітинки на фінальному полі пам’яті."
 
 msgid "CAM_ADMIN_INTRO"
-msgstr "ADMIN: Ви майже завершили завдання. Залишилися три тести: з'єднані кути, два поля й датчик, що бреше. Пройдіть їх, щоб отримати контроль.\n\nECHO: А потім обирай сам."
+msgstr "ADMIN: Ви майже завершили завдання. Залишилися три тести: з'єднані кути, два поля й числа, що змінюються. Пройдіть їх, щоб отримати контроль.\n\nECHO: А потім обирай сам."
 
 msgid "CAM_FINAL_CHOICE"
 msgstr "ФІНАЛЬНА АВТОРИЗАЦІЯ"
@@ -649,10 +649,10 @@ msgid "CAM_LOCKED"
 msgstr "ЗАБЛОКОВАНО"
 
 msgid "CH_MIMIC_INTRO"
-msgstr "MIMIC спотворює позначені закриті клітинки. Тильда — лише вигляд, не доказ міни. Числа й прапорці незмінні."
+msgstr "MIMIC підміняє числа у відкритих клітинках. Навіть міна може виглядати як число."
 
 msgid "CH_MIMIC_STATUS"
-msgstr "Символ ~ — лише спотворення вигляду, не ознака міни."
+msgstr "Якщо відкриєш замасковану міну, дізнаєшся про поразку лише наприкінці раунду."
 
 msgid "CH_NULL_INTRO"
 msgstr "NULL блокує добровільний сканер у позначеній зоні. Логічне відкриття й прапорці доступні."
@@ -676,10 +676,10 @@ msgid "CH_SCAN_READY"
 msgstr "Доступний один добровільний скан."
 
 msgid "CH_INSTABILITY_INTRO"
-msgstr "Через три дії правило зміниться на CROSS. Після зміни можна безкоштовно повернути CLASSIC."
+msgstr "Після трьох ходів правило зміниться на CROSS до кінця раунду."
 
 msgid "CH_INST_SWITCH"
-msgstr "Правило змінилося. Можна повернути CLASSIC."
+msgstr "CROSS діє до кінця раунду."
 
 msgid "CH_INST_COUNT"
 msgstr "Ходів до CROSS:"
@@ -688,28 +688,28 @@ msgid "CH_INST_RULE"
 msgstr "ПРАВИЛО"
 
 msgid "CH_MAGNET_INTRO"
-msgstr "Дві закриті клітинки M один раз міняються вмістом. Підтвердь обмін перед грою. Кількість мін не зміниться."
+msgstr "Від 2 до 6 пар сусідніх закритих клітинок пов’язані магнітним полем. Підтвердь обмін перед грою. Загальна кількість мін не зміниться."
 
 msgid "CH_MAGNET_WARNING"
-msgstr "Клітинки M поміняються вмістом. Підтвердь, щоб почати."
+msgstr "Позначені сусідні пари поміняються вмістом. Підтвердь, щоб почати."
 
 msgid "CH_MAGNET_COMMITTED"
-msgstr "Обмін завершено. Грай як звичайно."
+msgstr "Магнітний обмін завершено. Поле змінилося — будь уважним."
 
 msgid "CH_MAGNET_APPLY"
 msgstr "ПІДТВЕРДИТИ ОБМІН"
 
 msgid "MODE_DESC"
-msgstr "Кампанія та забіги замінюють поточний забіг. Free Run відкривається після будь-якої кінцівки. Classic незалежний."
+msgstr "Вільна гра відкривається після першої кінцівки, нескінченний режим — після всіх трьох. Новий забіг замінить поточний. Класичний режим незалежний."
 
 msgid "MODE_FREE_TEN"
-msgstr "FREE RUN [10 СЕКТОРІВ]"
+msgstr "ВІЛЬНА ГРА // ВИПАДКОВИЙ БОС КОЖНІ 10 СЕКТОРІВ"
 
 msgid "MODE_ENDLESS"
-msgstr "ENDLESS [БЕЗ МЕЖІ]"
+msgstr "НЕСКІНЧЕННИЙ РЕЖИМ"
 
 msgid "MODE_FREE_COMPLETE"
-msgstr "ВІЛЬНИЙ ЗАБІГ ЗАВЕРШЕНО"
+msgstr "ВІЛЬНУ ГРУ ЗАВЕРШЕНО"
 
 msgid "MODE_FREE_RESULT"
 msgstr "Усі десять секторів відновлено."
@@ -784,19 +784,19 @@ msgid "COL_TITLE_MEMORY_02"
 msgstr "ІНЦИДЕНТ 17"
 
 msgid "COL_BODY_MEMORY_02"
-msgstr "MINE / ЗВІТ ПРО ІНЦИДЕНТ 17\n\nПошкоджений архів містить підпис оператора, ідентичний поточному сеансу. Попередній журнал очищення старіший за сьогоднішню авторизацію.\n\nADMIN: Дублікат підпису класифіковано як пошкоджені дані.\nECHO: Порівняй підписи. Оператор так і не пішов."
+msgstr "MINE / ЗВІТ ПРО ІНЦИДЕНТ 17\n\nАрхів досі теплий. Хтось підписав цей звіт рукою оператора — але авторизація належить сеансу, що завершився задовго до цього.\n\nADMIN: Це лише запис. Відкинь його.\nECHO: Тоді чому він пам'ятає дорогу додому?\n\nПід першим з'являється другий підпис. Дата чорнила — завтрашній день."
 
 msgid "COL_TITLE_MEMORY_05"
 msgstr "ЖУРНАЛ ІЗОЛЯЦІЇ"
 
 msgid "COL_BODY_MEMORY_05"
-msgstr "MINE / ВНУТРІШНІЙ ЖУРНАЛ БЕЗПЕКИ\n\nADMIN ізолював фрагменти пам'яті операторів задля збереження експерименту. Команду видалення відхилено: записи потрібні для відновлення.\n\nECHO: Те, що система називає пошкодженням, може бути єдиним свідченням того, що сталося."
+msgstr "MINE / ВНУТРІШНІЙ ЖУРНАЛ БЕЗПЕКИ\n\nADMIN замкнув фрагменти пам'яті оператора за стіною ізоляції. Наказ підписано ще до того, як оператор увійшов до комплексу. Тепер стіна відповідає на запити зсередини.\n\nWATCHER зберіг перший фрагмент. LIAR переписав його часову мітку. Жодного з них не створив ADMIN — обидва вже слухали, коли прийшло зараження.\n\nADMIN: Ізоляція — це збереження. Не відкривай розділ.\nECHO: Я чую, як оператор рахує по той бік. Голосів більше, ніж було людей."
 
 msgid "COL_TITLE_MEMORY_08"
 msgstr "ВІДЛУННЯ ОПЕРАТОРА"
 
 msgid "COL_BODY_MEMORY_08"
-msgstr "MINE / ВІДНОВЛЕНИЙ ЗАПИС ОПЕРАТОРА\n\nТу саму процедуру очищення повторювали під різними номерами авторизації. Голос зберігається між перезапусками. Його походження збігається з архівом оператора.\n\nECHO: Зупини цикл або перепиши інструкцію, яка змушує його тривати."
+msgstr "MINE / ВІДНОВЛЕНИЙ ЗАПИС ОПЕРАТОРА\n\nЖурнал відновлення починається посеред речення. Голос оператора присутній, хоча мікрофон не був активний. Після кожного перезапуску повертаються ті самі незавершені слова. LOOP не перезапускає систему — він відтворює мить перед зникненням оператора. MIMIC навчився копіювати голос.\n\nECHO: Ти знову називаєш це відновленням. Я пам'ятаю перший раз, коли ти залишив мене тут.\n\nОстанній рядок написаний підписом самого оператора: НЕ ВІДНОВЛЮЙ ОРИГІНАЛ."
 
 msgid "VIS_SAVE_RECOVERED"
 msgstr "Відновлено попереднє справне збереження. Останні дії могли бути втрачені."
@@ -880,7 +880,7 @@ msgid "POLISH_REPLACE_BODY"
 msgstr "Новий забіг замінить поточний забіг і його контрольну точку. Відкрита колекція та налаштування збережуться."
 
 msgid "POLISH_REPLACE_CONFIRM"
-msgstr "Замінити й почати"
+msgstr "Почати"
 
 msgid "POLISH_CANCEL"
 msgstr "Скасувати"
@@ -964,7 +964,7 @@ msgid "NARR_SECTOR_05"
 msgstr "ADMIN: Деякі записи небезпечні. Не відкривайте їх."
 
 msgid "NARR_SECTOR_06"
-msgstr "ECHO: Числа правдиві. Датчики можуть брехати."
+msgstr "ECHO: Не довіряй кожному числу."
 
 msgid "NARR_SECTOR_07"
 msgstr "ECHO: Я пам'ятаю цю кімнату. А ти?"
@@ -994,7 +994,7 @@ msgid "NARR_CLEAR_05"
 msgstr "ECHO: Наступний запис може пояснити чому."
 
 msgid "NARR_CLEAR_06"
-msgstr "ADMIN: Потрібна перевірка датчиків."
+msgstr "ADMIN: Потрібна перевірка чисел."
 
 msgid "NARR_CLEAR_07"
 msgstr "ECHO: Щось пережило останній перезапуск."
@@ -1087,7 +1087,7 @@ msgid "BOSS_COACH_WATCHER_OPEN"
 msgstr "Використай записані числа як підказки й відкрий безпечні клітинки."
 
 msgid "BOSS_COACH_LIAR"
-msgstr "Порівняй суми показників зі справжніми сумами. Спільна літера у двох розбіжностях — брехун."
+msgstr "Знак ! попереджає про хибне число."
 
 msgid "BOSS_COACH_LIAR_DONE"
 msgstr "Датчик знайдено. Тепер відкрий безпечні клітинки як завжди."
@@ -1132,10 +1132,10 @@ msgid "TUT_TRY_MARKED"
 msgstr "Спробуй позначену клітинку або виконай вказану дію."
 
 msgid "PORTAL_EXPLAIN_ON"
-msgstr "Клітинки P вважаються сусідами навіть на відстані. Зв’язок можна вимкнути."
+msgstr "Два прапорці вважаються сусідами навіть на відстані. Зв’язок можна вимкнути."
 
 msgid "PORTAL_EXPLAIN_OFF"
-msgstr "Зв’язок між клітинками P вимкнено. Діють звичайні правила."
+msgstr "Зв’язок між прапорцями вимкнено. Діють звичайні правила."
 
 msgid "PORTAL_DISABLE"
 msgstr "Вимкнути зв’язок"
@@ -1168,7 +1168,7 @@ msgid "CH_FIELDS_PROGRESS"
 msgstr "Відкрито: поле 1 %d/%d; поле 2 %d/%d"
 
 msgid "CH_SWITCH_FIELD"
-msgstr "Перейти до поля %d"
+msgstr "До поля %d"
 
 msgid "CH_SENSOR_NAME"
 msgstr "Датчик %s"
@@ -1180,7 +1180,7 @@ msgid "CH_SENSOR_SUMS"
 msgstr "Справжня кількість мін у двох рядах:\\nA і B: %d; B і C: %d; A і C: %d."
 
 msgid "CH_RULE_CLASSIC"
-msgstr "CLASSIC: усі 8 сусідів."
+msgstr "Класичне правило: усі 8 сусідів."
 
 msgid "CH_RULE_CROSS"
 msgstr "CROSS: лише сусіди зверху, знизу, зліва і справа."
@@ -1189,7 +1189,7 @@ msgid "CH_SWITCH_CROSS"
 msgstr "Перейти на CROSS"
 
 msgid "CH_SWITCH_CLASSIC"
-msgstr "Повернути CLASSIC"
+msgstr "Повернути Класичне правило"
 
 msgid "CH_OPEN_JOURNAL"
 msgstr "Відкрити журнал"
@@ -1265,7 +1265,7 @@ msgid "RC7_REWARD_SECOND_LIFE"
 msgstr "Перша міна наступного сектора не забирає здоров’я."
 
 msgid "RC7_REWARD_STABILIZER"
-msgstr "Захист від аномалій у наступному секторі."
+msgstr "Збережи заряд у журналі. Під час зустрічі він блокує атаку боса або знімає перешкоду."
 
 msgid "RC7_ARCHIVE_DESC"
 msgstr "Збережи необов’язковий запис, щоб відкрити інші кінцівки, або продовжуй. Без додаткової головоломки."
@@ -1277,7 +1277,7 @@ msgid "RC7_BOSS_WATCHER"
 msgstr "Відкривай безпечні клітинки як у звичайному сапері. WATCHER тимчасово приховує кілька чисел кожні чотири ходи."
 
 msgid "RC7_BOSS_LIAR"
-msgstr "LIAR тимчасово спотворює числа. Бурштиновий ! означає недостовірне число; зачекай два ходи або віднови сигнал."
+msgstr "Кожні 1–4 ходи LIAR змінює два числа. Віднови сигнал, щоб побачити справжні числа."
 
 msgid "RC7_BOSS_LOOP"
 msgstr "LOOP один раз закриває дві раніше відкриті безпечні клітинки. Відкрий позначені клітинки знову. Міни не рухаються."
@@ -1316,7 +1316,7 @@ msgid "RC7_SHIELD_USED"
 msgstr "Друге життя поглинуло удар міни."
 
 msgid "RC7_STABILIZED"
-msgstr "Стабілізатор заблокував аномалію."
+msgstr "Аномалію заблоковано"
 
 msgid "RC7_ADMIN_INTRO"
 msgstr "ADMIN: Одне останнє поле. Дванадцять на дванадцять. Я змінюватиму сигнал у міру проходження. Міни залишаться на місці.\n\nECHO: Очисти поле. А потім обирай сам."
@@ -1436,7 +1436,7 @@ msgid "ACC_COLORBLIND"
 msgstr "Режим для дальтонізму"
 
 msgid "ACC_COLORBLIND_HELP"
-msgstr "Блакитна палітра CRT і кімнати, сині прапорці, жовті міни та символи P / ×. L позначає зв’язані клітинки."
+msgstr "Усі іконки та символи — монохромні зелені в стилі CRT. Прапорці й × використовують той самий зелений фосфор; L позначає зв’язані клітинки."
 
 msgid "MEMORY_STATUS_GUIDE"
 msgstr "Збережи всі три записи для альтернативних кінцівок."
@@ -1463,91 +1463,586 @@ msgid "NEIGHBOR_LOCKED"
 msgstr "Інші правила доступні з сектора 04."
 
 msgid "BOSS_LINE_WATCHER_0"
-msgstr "Я бачив, де ти вагався."
+msgstr "{name}, я бачу кожен хід."
 
 msgid "BOSS_LINE_WATCHER_1"
-msgstr "Твій курсор тремтить."
+msgstr "Запам’ятай числа, {name}. Вони зникнуть."
 
 msgid "BOSS_LINE_WATCHER_2"
-msgstr "Не відводь погляду."
+msgstr "Не кліпай, {name}."
 
 msgid "BOSS_LINE_LIAR_0"
-msgstr "Я б довірився цій цифрі."
+msgstr "{name}, яке число бреше?"
 
 msgid "BOSS_LINE_LIAR_1"
-msgstr "Лише один із нас бреше."
+msgstr "Ти віриш мені, {name}? Дарма."
 
 msgid "BOSS_LINE_LIAR_2"
-msgstr "Я вже перевірив. Чесно."
+msgstr "Перевір ще раз, {name}."
 
 msgid "BOSS_LINE_LOOP_0"
-msgstr "Знову ти. Знову я."
+msgstr "{name}, ми вже тут були."
 
 msgid "BOSS_LINE_LOOP_1"
-msgstr "Цей хід я вже бачив."
+msgstr "Ще одне коло, {name}. Готовий?"
 
 msgid "BOSS_LINE_LOOP_2"
-msgstr "Почнемо з кінця?"
+msgstr "Почни спочатку, {name}."
 
 msgid "BOSS_LINE_ADMIN_0"
-msgstr "Хто надав тобі доступ?"
+msgstr "{name}, твій сеанс завершено."
 
 msgid "BOSS_LINE_ADMIN_1"
-msgstr "Твій сеанс завершено."
+msgstr "Послухай, {name}. Архів мовчить. Чуєш?"
 
 msgid "BOSS_LINE_ADMIN_2"
-msgstr "Я відкликаю твої права."
+msgstr "Доступ заборонено, {name}."
 
 msgid "BOSS_LINE_DOUBLE_0"
-msgstr "А що обрав твій двійник?"
+msgstr "{name}, твій двійник уже зробив хід."
 
 msgid "BOSS_LINE_DOUBLE_1"
-msgstr "Два поля. Один вибір."
+msgstr "Я бачу двох, {name}. Хто справжній?"
 
 msgid "BOSS_LINE_DOUBLE_2"
-msgstr "Інший ти вже зробив хід."
+msgstr "Обери поле, {name}."
 
 msgid "BOSS_LINE_MIMIC_0"
-msgstr "Я вивчив твій почерк."
+msgstr "{name}, я знаю твій голос."
 
 msgid "BOSS_LINE_MIMIC_1"
-msgstr "Я теж умію бути тобою."
+msgstr "Поглянь, {name}, як легко мене сплутати з числом."
 
 msgid "BOSS_LINE_MIMIC_2"
-msgstr "Упізнаєш власний голос?"
+msgstr "Ти точно бачиш число, {name}?"
 
 msgid "BOSS_LINE_NULL_0"
-msgstr "Тут навіть нуля немає."
+msgstr "{name}, тут сигнал зникає."
 
 msgid "BOSS_LINE_NULL_1"
-msgstr "Я стер твою підказку."
+msgstr "У цій зоні, {name}, ти сам."
 
 msgid "BOSS_LINE_NULL_2"
-msgstr "Тиша теж має значення."
+msgstr "Сканер мовчить, {name}."
 
 msgid "BOSS_LINE_INSTABILITY_0"
-msgstr "Не звикай до цих чисел."
+msgstr "{name}, правила зміняться."
 
 msgid "BOSS_LINE_INSTABILITY_1"
-msgstr "Ще мить — і все зміниться."
+msgstr "Три ходи, {name}. Потім усе інакше."
 
 msgid "BOSS_LINE_INSTABILITY_2"
-msgstr "Поле знову тремтить."
+msgstr "Забудь про діагоналі, {name}."
 
 msgid "BOSS_LINE_MAGNET_0"
-msgstr "Відчуваєш тяжіння?"
+msgstr "{name}, полюси змінилися."
 
 msgid "BOSS_LINE_MAGNET_1"
-msgstr "Ближче. Ще ближче."
+msgstr "Ці пари, {name}, притягуються."
 
 msgid "BOSS_LINE_MAGNET_2"
-msgstr "Спробуй змінити полюс."
+msgstr "Підтвердь обмін, {name}."
 
 msgid "BOSS_LINE_REWRITE_0"
-msgstr "Я вже змінив твій фінал."
+msgstr "{name}, наказ можна змінити."
 
 msgid "BOSS_LINE_REWRITE_1"
-msgstr "Кого ми зітремо першим?"
+msgstr "Один рядок, {name}, змінить усе."
 
 msgid "BOSS_LINE_REWRITE_2"
-msgstr "Твоя пам’ять доступна для запису."
+msgstr "Залиш свій підпис, {name}."
+
+msgid "PLAYER_NAME_TITLE"
+msgstr "ОПЕРАТОР // ІДЕНТИФІКАЦІЯ"
+
+msgid "PLAYER_NAME_DESC"
+msgstr "ВВЕДИ ПОЗИВНИЙ БУДЬ-ЯКОЮ МОВОЮ, КРІМ РОСІЙСЬКОЇ. СИСТЕМНІ СУТНОСТІ ЗВЕРТАТИМУТЬСЯ ДО ТЕБЕ ЗА НИМ."
+
+msgid "PLAYER_NAME_CONFIRM"
+msgstr "ПІДТВЕРДИТИ"
+
+msgid "PLAYER_NAME_PLACEHOLDER"
+msgstr "ОПЕРАТОР"
+
+msgid "PLAYER_NAME_INVALID"
+msgstr "НЕКОРЕКТНИЙ ПОЗИВНИЙ // СПРОБУЙ ЩЕ РАЗ"
+
+msgid "LEADERBOARD_TITLE"
+msgstr "РЕКОРДИ // ТАБЛИЦІ ЛІДЕРІВ"
+
+msgid "LEADERBOARD_BUTTON"
+msgstr "РЕКОРДИ // ТАБЛИЦІ ЛІДЕРІВ"
+
+msgid "LEADERBOARD_ENDLESS"
+msgstr "НЕСКІНЧЕННИЙ РЕЖИМ"
+
+msgid "LEADERBOARD_FREE"
+msgstr "ВІЛЬНА ГРА"
+
+msgid "MODE_FREE_BOSS"
+msgstr "ВИПАДКОВИЙ БОС"
+
+msgid "MIMIC_LOST"
+msgstr "Ти відкрив замасковану міну. Раунд програно."
+
+msgid "LIAR_STATUS"
+msgstr "Знак ! позначає хибне число. Під час наступної зміни попередні числа відновляться."
+
+msgid "LIAR_HARD"
+msgstr "Хардкор. Одне число змінюється на відкритій клітинці, друге — на закритій. Підміну видно після відкриття."
+
+msgid "SIGNAL_LOST"
+msgstr "Сигнал втрачено :("
+
+msgid "MODE_CLASSIC"
+msgstr "КЛАСИЧНИЙ РЕЖИМ"
+
+msgid "RULE_NORMAL"
+msgstr "Класичне правило"
+
+msgid "FREE_TITLE"
+msgstr "ВІЛЬНА ГРА"
+
+msgid "ENDLESS_TITLE"
+msgstr "НЕСКІНЧЕННИЙ РЕЖИМ"
+
+msgid "EASY_TITLE"
+msgstr "Легко"
+
+msgid "SUMMARY_TITLE"
+msgstr "РЕЗУЛЬТАТИ ЗАБІГУ"
+
+msgid "END_RUN"
+msgstr "Завершити гру"
+
+msgid "SHOW_RANKINGS"
+msgstr "Показати таблицю лідерів"
+
+msgid "SECTORS_CLEARED"
+msgstr "Завершено секторів"
+
+msgid "LAST_OPEN"
+msgstr "Відкрито в останньому секторі"
+
+msgid "STABLE_SECTOR"
+msgstr "У цьому секторі немає аномалій для блокування."
+
+msgid "ALL_MODES_READY"
+msgstr "Усі режими відкрито."
+
+msgid "WIN_126"
+msgstr "Перемога!"
+
+msgid "FIN_SHUTDOWN"
+msgstr "Вимкнення"
+
+msgid "FIN_CONTAINMENT"
+msgstr "Ізоляція"
+
+msgid "FIN_REWRITE"
+msgstr "Перезапис"
+
+msgid "FINAL_ACTION_SHUTDOWN"
+msgstr "Вимкнути станцію та припинити експеримент."
+
+msgid "FINAL_ACTION_CONTAINMENT"
+msgstr "Ізолювати ADMIN. Потрібні три записи."
+
+msgid "FINAL_ACTION_REWRITE"
+msgstr "Переписати наказ. Збери три записи та пройди фінальне випробування."
+
+msgid "MOD_IMPULSE"
+msgstr "Імпульс"
+
+msgid "MOD_REBOOT"
+msgstr "Перезавантаження"
+
+msgid "MOD_GUARD"
+msgstr "Протокол захисту"
+
+msgid "RC7_REWARD_IMPULSE"
+msgstr "Відкриває три випадкові безпечні клітинки."
+
+msgid "RC7_REWARD_REBOOT"
+msgstr "Почни сектор заново зі здоров’ям, яке мав на початку."
+
+msgid "RC7_REWARD_GUARD"
+msgstr "Додаткове серце до кінця сектора. Може перевищити межу здоров’я."
+
+msgid "LOG_NAME"
+msgstr "Журнал оператора"
+
+msgid "LOG_TOOLS"
+msgstr "Підсилення"
+
+msgid "LOG_BOSSES"
+msgstr "Боси"
+
+msgid "LOG_AID"
+msgstr "Підказка"
+
+msgid "LOG_UNDO"
+msgstr "Скасувати хід"
+
+msgid "LOG_DESC_AID"
+msgstr "Позначає безпечну клітинку або очищує перешкоду."
+
+msgid "LOG_DESC_UNDO"
+msgstr "Повертає стан поля перед останнім ходом."
+
+msgid "LOG_DESC_CLEAN"
+msgstr "Очищує зараження на полі."
+
+msgid "LOG_DESC_SHIELD"
+msgstr "Захист від одного вибуху."
+
+msgid "LOG_DESC_SCAN"
+msgstr "Обери клітинку на полі для аналізу."
+
+msgid "LOG_DESC_EYE"
+msgstr "Досліди приховану ділянку поля."
+
+msgid "LOG_DESC_SIGNAL"
+msgstr "Відновлює справжні значення на полі."
+
+msgid "LOG_DESC_NULL"
+msgstr "Один раз позначає безпечну клітинку поза зоною NULL."
+
+msgid "LOG_DESC_WATCH"
+msgstr "Показує числа, які приховав WATCHER."
+
+msgid "LOG_INSTRUCTIONS"
+msgstr "ЛКМ — використати    ПКМ — опис    TAB / ESC — закрити"
+
+msgid "LOG_R0"
+msgstr "Звичайне"
+
+msgid "LOG_R1"
+msgstr "Рідкісне"
+
+msgid "LOG_R2"
+msgstr "Легендарне"
+
+msgid "LOG_NA"
+msgstr "Зараз недоступно"
+
+msgid "LOG_BONUS"
+msgstr "Додаткове серце активне"
+
+msgid "ACH_TITLE"
+msgstr "Досягнення"
+
+msgid "ACH_HIDDEN"
+msgstr "Приховане досягнення"
+
+msgid "ACH_NEW"
+msgstr "СИСТЕМА // ДОСЯГНЕННЯ ОТРИМАНО"
+
+msgid "ACH_0"
+msgstr "Сюжет"
+
+msgid "ACH_1"
+msgstr "Боси"
+
+msgid "ACH_2"
+msgstr "Майстерність гравця"
+
+msgid "ACH_3"
+msgstr "Ігрові режими"
+
+msgid "ACH_4"
+msgstr "Кінцівки"
+
+msgid "ACH_5"
+msgstr "Секретні досягнення"
+
+msgid "BOSS_FAIL"
+msgstr "Сигнал втрачено :("
+
+msgid "DOSSIER_WATCHER"
+msgstr "Приховує числа на відкритих клітинках. Віднови сигнал через журнал або запам’ятай значення."
+
+msgid "DOSSIER_LIAR"
+msgstr "Кожні 1–4 ходи змінює два числа. Міни лишаються на місці. На хардкорі підміна може чекати під закритою клітинкою."
+
+msgid "DOSSIER_LOOP"
+msgstr "Повертає частину поля до попереднього стану. Відкрий ці клітинки ще раз. Втрачене здоров’я не повертається."
+
+msgid "DOSSIER_DOUBLE"
+msgstr "Очисти обидва поля. Перемикайся кнопкою під шкалою. Прогрес враховує обидва поля."
+
+msgid "DOSSIER_MIMIC"
+msgstr "Підміняє відкриті числа. Міна теж може виглядати як число. Про поразку дізнаєшся наприкінці раунду."
+
+msgid "DOSSIER_NULL"
+msgstr "Блокує сканування в позначеній зоні. Відкривай клітинки логічно й став прапорці. Сканер доступний у журналі."
+
+msgid "DOSSIER_INSTABILITY"
+msgstr "Через три ходи діє правило хреста. Враховуй лише сусідів згори, знизу, ліворуч і праворуч."
+
+msgid "DOSSIER_MAGNET"
+msgstr "Зв’язує клітинки парами. Підтвердь обмін перед першим ходом. Кількість мін не змінюється."
+
+msgid "DOSSIER_REWRITE"
+msgstr "Очисти фінальне поле пам’яті після збору трьох записів, щоб відкрити перезапис наказу."
+
+msgid "DOSSIER_ADMIN"
+msgstr "На полі 12×12 змінює перешкоди в міру проходження. Стеж за числами й відновлюй сигнал у журналі."
+
+msgid "BADGE_0"
+msgstr "Перший контакт"
+
+msgid "GOAL_0"
+msgstr "Уперше увімкнути термінал."
+
+msgid "BADGE_1"
+msgstr "Авторизація успішна"
+
+msgid "GOAL_1"
+msgstr "Завершити навчання."
+
+msgid "BADGE_2"
+msgstr "Система онлайн"
+
+msgid "GOAL_2"
+msgstr "Завершити акт BOOT."
+
+msgid "BADGE_3"
+msgstr "Порушення цілісності"
+
+msgid "GOAL_3"
+msgstr "Завершити акт CORRUPTION."
+
+msgid "BADGE_4"
+msgstr "Знайомий голос"
+
+msgid "GOAL_4"
+msgstr "Завершити акт ECHO."
+
+msgid "BADGE_5"
+msgstr "Кореневий доступ"
+
+msgid "GOAL_5"
+msgstr "Завершити акт ADMIN."
+
+msgid "BADGE_6"
+msgstr "Інцидент 17"
+
+msgid "GOAL_6"
+msgstr "Уперше завершити кампанію."
+
+msgid "BADGE_7"
+msgstr "Пам’ять відновлено"
+
+msgid "GOAL_7"
+msgstr "Зібрати всі сюжетні записи пам’яті."
+
+msgid "BADGE_8"
+msgstr "Сліпа зона"
+
+msgid "GOAL_8"
+msgstr "Перемогти WATCHER."
+
+msgid "BADGE_9"
+msgstr "Брехня розкрита"
+
+msgid "GOAL_9"
+msgstr "Перемогти LIAR."
+
+msgid "BADGE_10"
+msgstr "Розірване коло"
+
+msgid "GOAL_10"
+msgstr "Перемогти LOOP."
+
+msgid "BADGE_11"
+msgstr "Єдиний оригінал"
+
+msgid "GOAL_11"
+msgstr "Перемогти DOUBLE."
+
+msgid "BADGE_12"
+msgstr "Фальшива ідентичність"
+
+msgid "GOAL_12"
+msgstr "Перемогти MIMIC."
+
+msgid "BADGE_13"
+msgstr "Нульовий результат"
+
+msgid "GOAL_13"
+msgstr "Перемогти NULL."
+
+msgid "BADGE_14"
+msgstr "Сигнал стабілізовано"
+
+msgid "GOAL_14"
+msgstr "Перемогти INSTABILITY."
+
+msgid "BADGE_15"
+msgstr "Поза полем тяжіння"
+
+msgid "GOAL_15"
+msgstr "Перемогти MAGNET."
+
+msgid "BADGE_16"
+msgstr "Лише для читання"
+
+msgid "GOAL_16"
+msgstr "Перемогти REWRITE."
+
+msgid "BADGE_17"
+msgstr "Доступ заборонено"
+
+msgid "GOAL_17"
+msgstr "Перемогти ADMIN."
+
+msgid "BADGE_18"
+msgstr "Бездоганний оператор"
+
+msgid "GOAL_18"
+msgstr "Пройти сектор без втрати здоров’я."
+
+msgid "BADGE_19"
+msgstr "Чиста логіка"
+
+msgid "GOAL_19"
+msgstr "Пройти сектор без підказок і скасувань ходу."
+
+msgid "BADGE_20"
+msgstr "На межі"
+
+msgid "GOAL_20"
+msgstr "Завершити сектор з останнім серцем."
+
+msgid "BADGE_21"
+msgstr "Фатальна помилка"
+
+msgid "GOAL_21"
+msgstr "Уперше програти."
+
+msgid "BADGE_22"
+msgstr "Під контролем"
+
+msgid "GOAL_22"
+msgstr "Правильно позначити 100 мін."
+
+msgid "BADGE_23"
+msgstr "Досвідчений оператор"
+
+msgid "GOAL_23"
+msgstr "Відкрити 1 000 безпечних клітинок."
+
+msgid "BADGE_24"
+msgstr "Швидше за систему"
+
+msgid "GOAL_24"
+msgstr "Пройти класичне поле 8×8 менш ніж за 60 секунд."
+
+msgid "BADGE_25"
+msgstr "Без права на помилку"
+
+msgid "GOAL_25"
+msgstr "Завершити кампанію на хардкорі."
+
+msgid "BADGE_26"
+msgstr "Абсолютна цілісність"
+
+msgid "GOAL_26"
+msgstr "Завершити кампанію без жодного потрапляння на міну."
+
+msgid "BADGE_27"
+msgstr "Майстер протоколів"
+
+msgid "GOAL_27"
+msgstr "Перемогти всіх 10 босів."
+
+msgid "BADGE_28"
+msgstr "Стара школа"
+
+msgid "GOAL_28"
+msgstr "Уперше перемогти у класичному режимі."
+
+msgid "BADGE_29"
+msgstr "Вільний оператор"
+
+msgid "GOAL_29"
+msgstr "Пройти вільний забіг."
+
+msgid "BADGE_30"
+msgstr "Нескінченний цикл"
+
+msgid "GOAL_30"
+msgstr "Досягти 25-го сектора в нескінченному режимі."
+
+msgid "BADGE_31"
+msgstr "Піддослідний"
+
+msgid "GOAL_31"
+msgstr "Завершити всі випробування лабораторії."
+
+msgid "BADGE_32"
+msgstr "Повний архів"
+
+msgid "GOAL_32"
+msgstr "Повністю заповнити колекцію."
+
+msgid "BADGE_33"
+msgstr "Останній сигнал"
+
+msgid "GOAL_33"
+msgstr "Отримати кінцівку «Вимкнення»."
+
+msgid "BADGE_34"
+msgstr "Загрозу ізольовано"
+
+msgid "GOAL_34"
+msgstr "Отримати кінцівку «Ізоляція»."
+
+msgid "BADGE_35"
+msgstr "Нова реальність"
+
+msgid "GOAL_35"
+msgstr "Отримати кінцівку «Перезапис»."
+
+msgid "BADGE_36"
+msgstr "Усі можливі реальності"
+
+msgid "GOAL_36"
+msgstr "Відкрити всі три кінцівки."
+
+msgid "BADGE_37"
+msgstr "Несанкціонований доступ"
+
+msgid "GOAL_37"
+msgstr "Активувати секретний протокол K-30."
+
+msgid "BADGE_38"
+msgstr "Кава охолола"
+
+msgid "GOAL_38"
+msgstr "Не торкатися увімкненого термінала 5 хвилин."
+
+msgid "BADGE_39"
+msgstr "Система пам’ятає тебе"
+
+msgid "GOAL_39"
+msgstr "Повернутися після завершення кампанії та почати нову."
+
+msgid "BLOCK_DOUBLE"
+msgstr "На подвійній дошці заряд поглинає один вибух."
+
+msgid "BLOCK_REWRITE"
+msgstr "На фінальному полі заряд поглинає один вибух."
+
+msgid "BLOCK_NULL"
+msgstr "Знімає обмеження сканера в зоні NULL."
+
+msgid "BLOCK_MIMIC"
+msgstr "Повертає справжні числа та нейтралізує приховані влучання."
+
+msgid "BLOCK_MAGNET"
+msgstr "Скасовує обмін до першого ходу."
+
+msgid "BLOCK_INSTABILITY"
+msgstr "Зберігає або повертає класичне правило."

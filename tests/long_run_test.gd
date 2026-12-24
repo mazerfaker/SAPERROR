@@ -17,6 +17,12 @@ func check(ok: bool,message: String) -> void:
 	if not ok:
 		failures+=1
 		if failures<=30: printerr("FAIL: ",message)
+func settle_notifications(ui) -> void:
+	for step in range(90):
+		if not is_instance_valid(ui.badges.toast) and ui.badges.queue.is_empty(): return
+		ui.badges.tick(ui,5.0)
+		await process_frame
+	check(false,"achievement notifications did not clear")
 func _initialize() -> void:
 	create_timer(180.0).timeout.connect(func(): printerr("SOAK timeout"); quit(1))
 	call_deferred("run")
@@ -51,6 +57,7 @@ func run() -> void:
 	ui._show("menu")
 	await process_frame
 	await process_frame
+	await settle_notifications(ui)
 	var menu_nodes: int=get_node_count()
 	var menu_orphans: int=int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	var completed: int=0
@@ -96,6 +103,7 @@ func run() -> void:
 				await process_frame
 				await process_frame
 				check(old_page.get_ref()==null,"previous page released "+screen)
+			await settle_notifications(ui)
 			check(get_node_count()==menu_nodes,"same menu node count after navigation")
 			check(ui.style_bank.entries.size()<=StyleBank.LIMIT,"bounded UI cache")
 		check(ui.get_instance_id()==ui_id and game.raster.get_instance_id()==raster_id,"persistent terminal/raster")

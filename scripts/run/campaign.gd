@@ -1,6 +1,7 @@
 extends RefCounted
 const ACT_IDS := ["BOOT","CORRUPTION","ECHO","ADMIN"]
-const BOSSES := {3:"WATCHER",6:"LIAR",9:"LOOP",10:"ADMIN"}
+const BOSS_POOL := ["WATCHER","LIAR","LOOP","DOUBLE","MIMIC","NULL","INSTABILITY","MAGNET"]
+const LEGACY_BOSSES := {3:"WATCHER",6:"LIAR",9:"LOOP",10:"ADMIN"}
 const ARCHIVES := {2:"WATCHER",5:"LIAR",8:"DOUBLE"}
 var active: bool = false
 # Old campaign saves retain their original rules and purchases.
@@ -12,6 +13,7 @@ var seen: Array[int] = []
 var cleared: Array[int] = []
 var records: Array[String] = []
 var routes: Dictionary = {}
+var boss_choices: Dictionary = {}
 var loop_phase: int = 0
 var admin_phase: int = 0
 var admin_intro_seen: bool = false
@@ -29,7 +31,16 @@ func needs_intro(sector: int) -> bool:
 func acknowledge(sector: int) -> void:
 	if active and not seen.has(act_index(sector)): seen.append(act_index(sector))
 func boss_pending(sector: int) -> String:
-	return str(BOSSES.get(sector,"")) if active and not cleared.has(sector) else ""
+	if not active or cleared.has(sector): return ""
+	if sector==10: return "ADMIN"
+	if sector not in [3,6,9]: return ""
+	if not boss_choices.has(sector):
+		var rng:=RandomNumberGenerator.new()
+		rng.randomize()
+		var pool: Array=BOSS_POOL.duplicate()
+		for chosen in boss_choices.values(): pool.erase(chosen)
+		boss_choices[sector]=pool[rng.randi_range(0,pool.size()-1)] if reworked else LEGACY_BOSSES[sector]
+	return str(boss_choices[sector])
 func complete_boss(sector: int, id: String) -> bool:
 	if not active or id.is_empty() or boss_pending(sector)!=id: return false
 	if id=="LOOP" and loop_phase!=2: return false
@@ -72,7 +83,7 @@ func choose_route(sector: int, recovered: bool) -> bool:
 	if recovered: records.append("MEMORY_%02d" % sector)
 	return true
 func snapshot() -> Dictionary:
-	return {"active":active,"streamlined":streamlined,"compact":compact,"reworked":reworked,"seen":seen.duplicate(),"cleared":cleared.duplicate(),"records":records.duplicate(),"routes":routes.duplicate(),"loop_phase":loop_phase,"admin_phase":admin_phase,"admin_intro_seen":admin_intro_seen,"rewrite_done":rewrite_done,"ending":ending}
+	return {"active":active,"streamlined":streamlined,"compact":compact,"reworked":reworked,"seen":seen.duplicate(),"cleared":cleared.duplicate(),"records":records.duplicate(),"routes":routes.duplicate(),"boss_choices":boss_choices.duplicate(true),"loop_phase":loop_phase,"admin_phase":admin_phase,"admin_intro_seen":admin_intro_seen,"rewrite_done":rewrite_done,"ending":ending}
 func restore(raw: Variant, sector: int) -> bool:
 	if not raw is Dictionary or typeof(raw.get("active"))!=TYPE_BOOL: return false
 	if not raw["active"]: return true
@@ -90,6 +101,15 @@ func restore(raw: Variant, sector: int) -> bool:
 	for value in raw["cleared"]:
 		if typeof(value)!=TYPE_INT or value not in [3,6,9,10] or value>sector or c.has(value): return false
 		c.append(value)
+	var saved_bosses: Variant=raw.get("boss_choices",{})
+	if not saved_bosses is Dictionary: return false
+	var restored_bosses: Dictionary={}
+	for gate in saved_bosses:
+		if typeof(gate)!=TYPE_INT or gate not in [3,6,9] or gate>sector or str(saved_bosses[gate]) not in BOSS_POOL: return false
+		restored_bosses[gate]=str(saved_bosses[gate])
+	# Older saves retain their original deterministic boss sequence.
+	for gate in [3,6,9]:
+		if (gate<sector or c.has(gate)) and not restored_bosses.has(gate): restored_bosses[gate]=LEGACY_BOSSES[gate]
 	for gate in [3,6,9]:
 		if gate<sector and not c.has(gate): return false
 	for key in rt:
@@ -105,13 +125,16 @@ func restore(raw: Variant, sector: int) -> bool:
 	if r.size()!=expected.size(): return false
 	for value in expected:
 		if not r.has(value): return false
-	var lp: Variant=raw.get("loop_phase",2 if c.has(9) else 0)
+	var loop_gate: int=-1
+	for gate in restored_bosses:
+		if restored_bosses[gate]=="LOOP": loop_gate=int(gate)
+	var lp: Variant=raw.get("loop_phase",2 if c.has(loop_gate) else 0)
 	var ap: Variant=raw.get("admin_phase",3 if c.has(10) else 0)
 	var intro: Variant=raw.get("admin_intro_seen",false)
 	var rewrite: Variant=raw.get("rewrite_done",false)
 	var final_id: Variant=raw.get("ending","")
 	if typeof(lp)!=TYPE_INT or lp<0 or lp>2 or typeof(ap)!=TYPE_INT or ap<0 or ap>3 or typeof(intro)!=TYPE_BOOL or typeof(rewrite)!=TYPE_BOOL or typeof(final_id)!=TYPE_STRING: return false
-	if (lp==2)!=c.has(9) or (ap==3)!=c.has(10) or (lp>0 and sector<9) or (ap>0 and sector<10) or (intro and sector<10): return false
+	if (lp==2)!=c.has(loop_gate) or (ap==3)!=c.has(10) or (lp>0 and (loop_gate<0 or sector<loop_gate)) or (ap>0 and sector<10) or (intro and sector<10): return false
 	if rewrite and (not c.has(10) or r.size()!=3): return false
 	if not final_id.is_empty() and (not c.has(10) or final_id not in ENDINGS or (final_id!="SHUTDOWN" and r.size()!=3) or (final_id=="REWRITE" and not rewrite)): return false
 	loop_phase=lp
@@ -133,4 +156,5 @@ func restore(raw: Variant, sector: int) -> bool:
 	cleared=c
 	records=r
 	routes=rt.duplicate()
+	boss_choices=restored_bosses
 	return true

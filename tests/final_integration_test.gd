@@ -124,7 +124,11 @@ func run() -> void:
 	await process_frame
 	ui=open_ui()
 	ui._continue_run()
-	check(ui.screen=="campaign_boss" and ui.campaign.boss_pending(3)=="WATCHER","mandatory boss gate after reload")
+	var persisted_boss: String=ui.campaign.boss_pending(3)
+	if ui.screen=="boss_intro":
+		check(ui.intro_boss_id==persisted_boss,"restored boss matches intro")
+		ui._process(5.0)
+	check(ui.screen=="campaign_boss" and persisted_boss in Campaign.BOSS_POOL,"random mandatory boss gate after reload")
 	ui.queue_free()
 	await process_frame
 	clean()

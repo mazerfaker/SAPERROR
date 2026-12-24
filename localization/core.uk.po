@@ -27,7 +27,7 @@ msgid "CORE_READY"
 msgstr "Оберіть першу клітинку"
 
 msgid "CORE_ACTIVE"
-msgstr "CLASSIC / сертифіковано"
+msgstr "Класичний режим / перевірено"
 
 msgid "CORE_WIN"
 msgstr "Сектор очищено"

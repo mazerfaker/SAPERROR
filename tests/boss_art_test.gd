@@ -48,12 +48,13 @@ func run() -> void:
 		view.size=Vector2(1266,710)
 		root.add_child(view)
 		check(view.model.valid and view.tiles.size()==25,"unchanged board "+kind)
-		check(is_instance_valid(view.emblem),"boss art visible "+kind)
+		var show_art: bool=kind not in ["LIAR","MIMIC","DOUBLE","NULL","INSTABILITY"]
+		check(is_instance_valid(view.emblem)==show_art,"lab emblem "+kind)
 		if is_instance_valid(view.emblem):
 			check(view.emblem.position.x>=1060 and view.emblem.position.y+view.emblem.size.y<=164,"header only "+kind)
 			check(view.emblem.mouse_filter==Control.MOUSE_FILTER_IGNORE,"no input interception "+kind)
 		view.restart()
-		check(is_instance_valid(view.emblem) and view.tiles.size()==25,"retry preserves layout "+kind)
+		check(is_instance_valid(view.emblem)==show_art and view.tiles.size()==25,"retry preserves layout "+kind)
 		view.queue_free()
 		var host:=Control.new()
 		host.size=Vector2(110,88)
@@ -64,9 +65,9 @@ func run() -> void:
 		embedded.emblem_host=host
 		embedded.size=Vector2(1266,710)
 		root.add_child(embedded)
-		check(host.get_child_count()==1 and embedded.emblem.get_parent()==host,"external header "+kind)
+		check((host.get_child_count()==1 and embedded.emblem.get_parent()==host) if show_art else host.get_child_count()==0,"external header "+kind)
 		embedded.restart()
-		check(host.get_child_count()==1 and embedded.emblem.size==Vector2(110,88),"aspect and retry "+kind)
+		check((host.get_child_count()==1 and embedded.emblem.size==Vector2(110,88)) if show_art else host.get_child_count()==0,"aspect and retry "+kind)
 		embedded.queue_free()
 		host.queue_free()
 	print("BOSS_ART_QA checks=",checks," failures=",failures)

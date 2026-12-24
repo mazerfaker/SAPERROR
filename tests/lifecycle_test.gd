@@ -136,6 +136,11 @@ func run() -> void:
 		var advance:=startup.ui.page.find_child("StartupLanguageNext",true,false) as Button
 		check(is_instance_valid(advance) and advance.text=="Далі →","continue immediately translated")
 		if is_instance_valid(advance): advance.pressed.emit()
+		check(startup.ui.screen=="name_prompt","first launch asks for a player name")
+		if startup.ui.screen=="name_prompt":
+			startup.ui.name_entry.text="Січ1"
+			startup.ui._accept_player_name()
+			check(startup.ui.player_name=="Січ1","player name accepted")
 		check(startup.ui.screen=="menu" and not startup.ui.startup_language_pending and startup.ui.is_uk and startup.lifecycle.accepts_input() and not is_instance_valid(startup.ui.boot_overlay),"continue opens localized menu without replaying BIOS")
 		startup.queue_free()
 		await process_frame
@@ -151,6 +156,11 @@ func run() -> void:
 		check(warning_ui.screen=="startup_language" and not warning_ui.warning_pending and warning_ui.clear_display,"safety notice preserves startup language and safe display")
 		warning_ui._select_startup_language(false)
 		warning_ui._accept_startup_language()
+		check(warning_ui.screen=="name_prompt","first launch asks for a player name")
+		if warning_ui.screen=="name_prompt":
+			warning_ui.name_entry.text="Січ1"
+			warning_ui._accept_player_name()
+			check(warning_ui.player_name=="Січ1","player name accepted")
 		check(warning_ui.screen=="menu" and not warning_ui.is_uk,"first launch continues in selected language")
 		warning_ui.queue_free()
 	print("LIFECYCLE_QA checks=",checks," failures=",failures)

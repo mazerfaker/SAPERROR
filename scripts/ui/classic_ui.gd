@@ -78,6 +78,7 @@ func rebuild() -> void:
 		remove_child(body)
 		body.queue_free()
 	body=Control.new()
+	body.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	body.size=size
 	add_child(body)
 	tiles.clear()
@@ -227,8 +228,11 @@ func _update_readout() -> void:
 	if model.generation_failed: state="CH_INVALID"
 	elif b!=null: state="CH_VICTORY" if b.won() else ("CH_DEFEAT" if b.finished() else "CORE_ACTIVE")
 	readout.text=tr("REF_MINES")+" %d\n" % model.mines()+tr("REF_FLAGS")+" %d\n" % flags+tr("REF_OPENED")+" %d" % (b.opened if b!=null else 0)
-	if state in ["CH_INVALID","CH_VICTORY","CH_DEFEAT"]: readout.text+="\n\n"+tr(state)
-	readout.tooltip_text=tr(state)
+	if state=="CH_DEFEAT" and not body.has_meta("loss_shown"):
+		body.set_meta("loss_shown",true)
+		preload("res://scripts/ui/round_message.gd").show_on(body,tr("SIGNAL_LOST"),false)
+	if state in ["CH_INVALID","CH_VICTORY"]: readout.text+="\n\n"+tr(state)
+	readout.tooltip_text=tr("SIGNAL_LOST" if state=="CH_DEFEAT" else state)
 	readout.add_theme_font_size_override("font_size",Access.fit_font(get_theme_default_font(),readout.text,29,text_scale,readout.size,true))
 	if is_instance_valid(timer_readout):
 		timer_readout.text="%02d:%02d" % [floori(model.elapsed/60.0),int(model.elapsed)%60]
@@ -243,11 +247,11 @@ func refresh() -> void:
 		var state: int=Board.Cell.CLOSED if b==null else b.cells[i]
 		tile.text="·"
 		if state==Board.Cell.OPEN: tile.text="" if b.clue(i,0)==0 else str(b.clue(i,0))
-		elif state==Board.Cell.FLAG: tile.text="P"
+		elif state==Board.Cell.FLAG: tile.text="⚑"
 		elif state==Board.Cell.NEUTRALIZED: tile.text="×"
 		elif b!=null and b.finished() and not b.won() and b._mask[i]==1: tile.text="×"
 		var shown_mine: bool=tile.text=="×"
-		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="P",shown_mine)
+		NewUIAssets.cell_icon(tile,flag_tex,mine_tex,flag_tex!=null and tile.text=="⚑",shown_mine)
 		tile.disabled=not playing or (b!=null and b.finished())
 		var fill: Color=Color("081a11") if state in [Board.Cell.OPEN,Board.Cell.FLAG] else Color("183b27")
 		var ink: Color=Color("729b79") if state==Board.Cell.CLOSED else Color("b6edb1")

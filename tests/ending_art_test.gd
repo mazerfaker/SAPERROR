@@ -28,13 +28,13 @@ func run() -> void:
 			var dialogue:=ui.page.find_child("EndingDialogue",true,false) as Label
 			check(is_instance_valid(plate) and is_instance_valid(dialogue),"gallery scene "+locale+" "+id)
 			if not is_instance_valid(plate) or not is_instance_valid(dialogue): continue
-			check(plate.ending_id==id and EndingPlate.ART[id].get_size()==Vector2(480,380),"imported art")
+			check(plate.ending_id==id and plate.ascii_frames.size()==6,"imported art")
 			check(not plate.is_processing() and plate.mouse_filter==Control.MOUSE_FILTER_IGNORE,"static decoration")
 			check(dialogue.text==TranslationServer.translate("CAM_END_"+id) and not dialogue.text.begins_with("CAM_END_"),"localized story")
 			check(plate.position.y+plate.size.y<=dialogue.position.y and dialogue.position.y+dialogue.size.y<825,"centered art separated from story and controls")
 			check(ui.campaign.snapshot()==before and ui.ending_gallery==gallery,"view cannot change progression")
-			var back_button:=ui.page.find_child("EndingBack",true,false) as Button
-			check(is_instance_valid(back_button),"back control")
+			var back_button:=ui.page.find_child("EndingGallery",true,false) as Button
+			check(is_instance_valid(back_button) and back_button.get_rect().get_center().x==713 and not ui.page.has_node("EndingBack"),"centered gallery only")
 			if is_instance_valid(back_button): back_button.pressed.emit()
 			check(ui.screen=="gallery","return to gallery")
 			await process_frame

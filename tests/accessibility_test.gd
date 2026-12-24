@@ -159,7 +159,7 @@ func run() -> void:
 		check(ui.buttons[closed].text=="·" and ui.buttons[closed].icon==null,"hidden cell remains hidden")
 		ui.board.flag(closed)
 		ui._refresh()
-		check(ui.buttons[closed].text=="P" and ui.buttons[closed].icon==null,"explicit flag glyph")
+		check(ui.buttons[closed].text.is_empty() and ui.buttons[closed].icon!=null and ui.buttons[closed].icon==ui.NewUIAssets.texture("flag"),"explicit flag glyph")
 		check((ui.buttons[closed].get_theme_stylebox("normal") as StyleBoxFlat).bg_color==Access.CVD_FILL[Board.Cell.FLAG],"blue flag fill")
 		ui.board.flag(closed)
 	var hit: int=ui.board._mask.find(1)

@@ -96,72 +96,52 @@ metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="cam_act_range" type="Label" parent="."]
 layout_mode = 0
-offset_left = 124
-offset_top = 298
-offset_right = 1294
-offset_bottom = 346
+offset_left = 123
+offset_top = 235
+offset_right = 1303
+offset_bottom = 293
 mouse_filter = 2
 text = "SECTORS"
 theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
+horizontal_alignment = 1
 metadata/layout_slot = "cam_act_range"
-metadata/base_rect = Rect2(124, 298, 1170, 48)
+metadata/base_rect = Rect2(123, 235, 1180, 58)
 metadata/base_font = 25
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
 [node name="dialogue" type="Label" parent="."]
 layout_mode = 0
-offset_left = 124
-offset_top = 363
-offset_right = 820
-offset_bottom = 663
+offset_left = 123
+offset_top = 330
+offset_right = 1303
+offset_bottom = 660
 mouse_filter = 2
 text = "dialogue"
 theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(0.7137255, 0.9294118, 0.6941176, 1)
 autowrap_mode = 3
+horizontal_alignment = 1
 metadata/layout_slot = "dialogue"
-metadata/base_rect = Rect2(124, 363, 696, 300)
+metadata/base_rect = Rect2(123, 330, 1180, 330)
 metadata/base_font = 30
 metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
 
-[node name="plate" type="Panel" parent="."]
-layout_mode = 0
-offset_left = 850
-offset_top = 353
-offset_right = 1320
-offset_bottom = 725
-mouse_filter = 2
-self_modulate = Color(0.35, 0.65, 0.44, 0.45)
-metadata/layout_slot = "plate"
-metadata/base_rect = Rect2(850, 353, 470, 372)
-metadata/base_font = 0
-metadata/base_ink = Color(0.7137255, 0.9294118, 0.6941176, 1)
-
-[node name="PreviewCaption" type="Label" parent="plate"]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 466
-offset_bottom = 46
-mouse_filter = 2
-theme_override_font_sizes/font_size = 18
-text = "plate"
-
 [node name="cam_records_2" type="Label" parent="."]
 layout_mode = 0
-offset_left = 124
-offset_top = 705
-offset_right = 820
-offset_bottom = 757
+offset_left = 123
+offset_top = 706
+offset_right = 1303
+offset_bottom = 758
 mouse_filter = 2
 text = "Memory records"
 theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.4470588, 0.6078431, 0.4745098, 1)
 autowrap_mode = 3
+horizontal_alignment = 1
 metadata/layout_slot = "cam_records_2"
-metadata/base_rect = Rect2(124, 705, 696, 52)
+metadata/base_rect = Rect2(123, 706, 1180, 52)
 metadata/base_font = 27
 metadata/base_ink = Color(0.4470588, 0.6078431, 0.4745098, 1)
 

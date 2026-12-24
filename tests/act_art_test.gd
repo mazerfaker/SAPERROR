@@ -35,7 +35,7 @@ func run() -> void:
 				var start:=ui.page.find_child("BootStart",true,false) as Button
 				var back:=ui.page.find_child("BootBack",true,false) as Button
 				check(is_instance_valid(signal_text) and signal_text.get_rect()==Rect2(88,230,1258,48) and signal_text.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER,"BOOT signal slot")
-				check(is_instance_valid(records) and records.get_rect()==Rect2(124,705,696,52),"BOOT live archive count slot")
+				check(is_instance_valid(records) and records.get_rect()==Rect2(124,705,1170,52),"BOOT live archive count slot")
 				check(is_instance_valid(start) and start.get_rect()==Rect2(987,810,300,90),"BOOT start slot")
 				check(is_instance_valid(back) and back.get_rect()==Rect2(124,825,250,60),"BOOT back slot")
 				check(ui.header_title.get_theme_font("font").resource_path.ends_with("/DotGothic16-Regular.ttf"),"actual DotGothic16 title source")
@@ -50,12 +50,9 @@ func run() -> void:
 				check(ui.campaign.snapshot()==before,"ADMIN view does not change story")
 				await process_frame
 				continue
-			check(is_instance_valid(plate) and is_instance_valid(dialogue),"intro nodes "+locale+" "+str(act))
-			if not is_instance_valid(plate) or not is_instance_valid(dialogue): continue
-			check(plate.act_index==act and plate.ART[act].get_size()==Vector2(480,380),"imported plate")
-			check(not plate.is_processing() and plate.mouse_filter==Control.MOUSE_FILTER_IGNORE,"static accessible art")
-			check(dialogue.text==TranslationServer.translate("CAM_ACT_%d" % act) and not dialogue.text.begins_with("CAM_ACT_"),"localized live text")
-			check(dialogue.position.x+dialogue.size.x<=plate.position.x and plate.position.y+plate.size.y<810,"separate art and controls")
+			check(not is_instance_valid(plate) and is_instance_valid(dialogue),"text-only intro "+locale+" "+str(act))
+			check(dialogue.text==TranslationServer.translate("CAM_ACT_%d" % act) and dialogue.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER,"centered localized dialogue")
+			check(ui.speech==dialogue,"typewriter active")
 			check(ui.campaign.snapshot()==before,"view does not change story")
 			await process_frame
 	ui.queue_free()
